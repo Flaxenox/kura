@@ -6,6 +6,7 @@ import "../shared"
 import "../state"
 import "../logic"
 import "../shared/Utils.js" as Utils
+import "../shared/SmoothScroll.js" as SmoothScroll
 
 // Delegate of the "background" panels (all tabs except the active one),
 // nineteenth component extracted from core. Each one has its
@@ -251,6 +252,19 @@ Item {
     TabsState.tabs = next
   }
 
+  // Drives the smooth wheel scrolling of this panel's list/grid
+  // (SmoothScroll.scrollTo from the wheel MouseArea below). Its target
+  // switches between bgList and bgGrid with ViewState.mode, so it's
+  // retargeted on every call instead of being bound to one view.
+  // onFinished persists wherever the glide actually landed -- a glide
+  // cut short by the next wheel notch is not yet a final position.
+  NumberAnimation {
+    id: bgScrollAnim
+    duration: 160
+    easing.type: Easing.OutCubic
+    onFinished: bgPanel._saveScroll()
+  }
+
   DropArea {
     anchors.fill: parent
     keys: ["text/uri-list"]
@@ -310,6 +324,11 @@ Item {
     model: bgPanel.bgSearching ? bgPanel.bgVisibleSearchEntries : bgPanel._content
     boundsBehavior: Flickable.StopAtBounds
     onMovementEnded: bgPanel._saveScroll()
+    // Like the active panel's list: `interactive: false` so the wheel is
+    // handled by the shared wheel MouseArea below (SmoothScroll) instead of
+    // Flickable's instant notches; there are no scrollbars here and no drag
+    // scrolling needed (no lasso in background panels).
+    interactive: false
 
     delegate: BackgroundListDelegate {
       // V1.2 general-perf audit (docs/audits/V1_2_GENERAL_PERFORMANCE_REPORT.md):
@@ -372,6 +391,8 @@ Item {
     model: bgPanel.bgSearching ? bgPanel.bgVisibleSearchEntries : bgPanel._content
     boundsBehavior: Flickable.StopAtBounds
     onMovementEnded: bgPanel._saveScroll()
+    // Same rationale as bgList above.
+    interactive: false
 
     delegate: BackgroundGridCell {
       panelPath: bgPanel.effectivePath
@@ -382,6 +403,29 @@ Item {
       hostTabOps: bgPanel.hostTabOps
       hostNavController: bgPanel.hostNavController
       bgPanelIndex: bgPanel.index
+    }
+  }
+
+  // Wheel handling for the two views above (both `interactive: false`
+  // now): same trick as the active panel -- acceptedButtons: Qt.NoButton
+  // so it only catches wheel, never swallows clicks/drags on the rows.
+  // Scrolls whichever view bgActiveView points at, glided by
+  // SmoothScroll.scrollTo.
+  MouseArea {
+    anchors.top: bgErrorText.visible ? bgErrorText.bottom : bgHeaderSep.bottom
+    anchors.topMargin: Style.spacing.md
+    anchors.bottom: bgStatusText.top
+    anchors.bottomMargin: Style.spacing.rowGap
+    anchors.left: parent.left
+    anchors.right: parent.right
+    acceptedButtons: Qt.NoButton
+    z: 1
+    property real wheelAccumulator: 0
+    onWheel: function (wheel) {
+      var step = Util.wheelSteps(wheelAccumulator, wheel.angleDelta.y)
+      wheelAccumulator = step.remainder
+      if (step.steps === 0) return
+      SmoothScroll.scrollTo(bgScrollAnim, bgActiveView, bgActiveView.contentY - step.steps * 60)
     }
   }
 

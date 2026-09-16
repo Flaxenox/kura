@@ -6,6 +6,7 @@ import "../shared"
 import "../logic"
 import "../state"
 import "../shared/Utils.js" as Utils
+import "../shared/SmoothScroll.js" as SmoothScroll
 
 // The main ListView of the active panel (lasso selection, drag and
 // drop, keyboard shortcuts, inline rename, per-row context menu) +
@@ -89,6 +90,18 @@ Item {
     hostGTimer: gTimer
   }
 
+  // Drives the glided wheel scrolling below (SmoothScroll.scrollTo). Lives
+  // here, outside listScroll/fileGrid's own scopes, because its target
+  // (`activeView`) switches between the ListView and the GridView with
+  // ViewState.mode -- retargeted on every call. Instant writes elsewhere
+  // (setContentY/positionViewAtIndex/marquee auto-scroll) are unaffected:
+  // only the wheel handler goes through this.
+  NumberAnimation {
+    id: scrollAnim
+    duration: 160
+    easing.type: Easing.OutCubic
+  }
+
             // Same line that separates header and list in the background
             // panels (bgHeaderSep) -- it goes in here, not as a sibling in the
             // Column, so the gap between separator and list is the
@@ -159,9 +172,7 @@ Item {
                 wheelAccumulator = step.remainder
                 if (step.steps === 0) return
                 listScroll.noteScroll()
-                var minY = activeView.originY
-                var maxY = minY + Math.max(0, activeView.contentHeight - activeView.height)
-                activeView.contentY = Math.max(minY, Math.min(maxY, activeView.contentY - step.steps * 60))
+                SmoothScroll.scrollTo(scrollAnim, activeView, activeView.contentY - step.steps * 60)
               }
             }
 
