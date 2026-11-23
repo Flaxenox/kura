@@ -1,5 +1,5 @@
 pragma Singleton
-import QtQuick
+import QtQuick 2.15
 import Omafiles.Backend as Backend
 
 // Canonical XDG paths and persistent storage locations for Omafiles.

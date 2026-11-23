@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import QtQuick.Controls
 import qs.Commons
 import Omafiles.Backend as Backend

@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Holds the state of the active file chooser portal request
 QtObject {
   property bool active: false

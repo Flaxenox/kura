@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import qs.Commons
 
 // Empty state ("Nothing here yet" / "Trash is empty" / "No results

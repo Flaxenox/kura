@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import qs.Commons
 import qs.Ui
 import "GitStatusColors.js" as GitStatusColors

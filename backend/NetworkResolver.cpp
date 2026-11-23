@@ -3,7 +3,55 @@
 #include "GioCompat.h"
 
 #include <QDebug>
+#include <QDir>
 #include <QUrl>
+#include <unistd.h>
+
+namespace {
+QString findGvfsFusePath(GMount *mount) {
+  if (!mount) return QString();
+  GFile *root = g_mount_get_root(mount);
+  if (!root) return QString();
+  char *path = g_file_get_path(root);
+  if (path) {
+    QString p = QString::fromUtf8(path);
+    g_free(path);
+    g_object_unref(root);
+    return p;
+  }
+  char *uri = g_file_get_uri(root);
+  QString rootUri = uri ? QString::fromUtf8(uri) : QString();
+  if (uri) g_free(uri);
+  g_object_unref(root);
+
+  QUrl parsed(rootUri);
+  QString host = parsed.host();
+  QString scheme = parsed.scheme();
+
+  const QString runtime = qEnvironmentVariable(
+      "XDG_RUNTIME_DIR",
+      QStringLiteral("/run/user/%1").arg(::getuid()));
+  QDir gvfs(runtime + QStringLiteral("/gvfs"));
+  if (!gvfs.exists()) return QString();
+
+  const auto dirs = gvfs.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
+  for (const QFileInfo &fi : dirs) {
+    const QString name = fi.fileName();
+    if (!scheme.isEmpty() && !name.startsWith(scheme) && !name.startsWith(scheme + QLatin1String("-share"))) {
+      continue;
+    }
+    if (!host.isEmpty() && (name.contains(QLatin1String("host=") + host) || name.contains(QLatin1String("server=") + host))) {
+      return fi.absoluteFilePath();
+    }
+  }
+  for (const QFileInfo &fi : dirs) {
+    if (!scheme.isEmpty() && (fi.fileName().startsWith(scheme) || fi.fileName().startsWith(scheme + QLatin1String("-share")))) {
+      return fi.absoluteFilePath();
+    }
+  }
+  return QString();
+}
+} // namespace
 
 class NetworkResolver::Private {
 public:
@@ -35,31 +83,25 @@ public:
     if (success) {
       GMount *mount = g_file_find_enclosing_mount(G_FILE(source), nullptr, nullptr);
       if (mount) {
+        localPath = findGvfsFusePath(mount);
         GFile *root = g_mount_get_root(mount);
-        char *path = g_file_get_path(root);
-        if (path) {
-          localPath = QString::fromUtf8(path);
-          g_free(path);
-        }
-        g_object_unref(root);
-
-        // Nautilus-like default location: shining through the GVfs-fuse
-        // path so a fresh sftp mount opens the remote HOME instead of the
-        // remote filesystem ROOT (2026-08-30). For sftp, g_mount_get_
-        // default_location() is the logged-in user's home dir; the other
-        // schemes report their root, which yields the mount root itself.
         GFile *def = static_cast<GFile *>(g_mount_get_default_location(mount));
-        if (def) {
-          QUrl defUrl(QString::fromUtf8(g_file_get_uri(def)));
-          const QString defaultPath = defUrl.path();
-          if (!defaultPath.isEmpty() && defaultPath != QLatin1String("/"))
-            homePath = localPath + defaultPath;
-          else
+        if (root && def) {
+          char *rel = g_file_get_relative_path(root, def);
+          if (rel && *rel) {
+            homePath = !localPath.isEmpty() ? (localPath + QLatin1Char('/') + QString::fromUtf8(rel)) : QString::fromUtf8(rel);
+            g_free(rel);
+          } else {
             homePath = localPath;
+          }
           g_object_unref(def);
+        } else if (def) {
+          g_object_unref(def);
+          homePath = localPath;
         } else {
           homePath = localPath;
         }
+        if (root) g_object_unref(root);
         g_object_unref(mount);
       }
     }
@@ -95,13 +137,21 @@ NetworkResolver::~NetworkResolver() {
 }
 
 void NetworkResolver::mountUrl(const QString &url) {
-  // Normalize URL
-  QUrl parsed(url);
-  if (parsed.scheme().isEmpty()) {
-    // If user typed "10.0.0.1/share", default to smb
-    parsed.setScheme(QStringLiteral("smb"));
-  } else if (parsed.scheme() == QLatin1String("ssh")) {
-    // ssh:// is not a valid GIO scheme -- map to sftp
+  QString raw = url.trimmed();
+  if (raw.isEmpty()) return;
+
+  raw.replace(QLatin1Char('\\'), QLatin1Char('/'));
+
+  if (!raw.contains(QLatin1String("://"))) {
+    if (raw.startsWith(QLatin1String("//"))) {
+      raw = QStringLiteral("smb:") + raw;
+    } else {
+      raw = QStringLiteral("smb://") + raw;
+    }
+  }
+
+  QUrl parsed(raw);
+  if (parsed.scheme() == QLatin1String("ssh")) {
     parsed.setScheme(QStringLiteral("sftp"));
   }
 
@@ -138,6 +188,29 @@ void NetworkResolver::disconnectMount(const QString &url) {
   GError *error = nullptr;
   GMount *mount = g_file_find_enclosing_mount(file, nullptr, &error);
   
+  if (!mount) {
+    if (error) { g_error_free(error); error = nullptr; }
+    GVolumeMonitor *mon = g_volume_monitor_get();
+    GList *mounts = g_volume_monitor_get_mounts(mon);
+    for (GList *l = mounts; l != nullptr; l = l->next) {
+      GMount *m = static_cast<GMount *>(l->data);
+      GFile *root = g_mount_get_root(m);
+      if (root) {
+        char *rootUri = g_file_get_uri(root);
+        char *rootPath = g_file_get_path(root);
+        if ((rootUri && url == QString::fromUtf8(rootUri)) ||
+            (rootPath && url == QString::fromUtf8(rootPath))) {
+          mount = static_cast<GMount *>(g_object_ref(m));
+        }
+        if (rootUri) g_free(rootUri);
+        if (rootPath) g_free(rootPath);
+      }
+      if (mount) break;
+    }
+    g_list_free_full(mounts, g_object_unref);
+    g_object_unref(mon);
+  }
+
   if (mount) {
     g_mount_unmount_with_operation(mount, G_MOUNT_UNMOUNT_NONE, nullptr, nullptr, Private::onUnmountDone, d);
   } else {

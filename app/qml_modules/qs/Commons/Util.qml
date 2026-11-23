@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Shared utility helpers used across plugins. Pure functions only — no
 // state. Anything stateful belongs on Color, Style, or a service.
 QtObject {

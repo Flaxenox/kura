@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Queue and cache of video thumbnails (ffmpegthumbnailer, one at a time)
 // -- fourteenth singleton of the state/ layer, completes
 // logic/VideoThumbnails.qml. thumbCacheDir stays in core --

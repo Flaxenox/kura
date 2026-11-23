@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import "../state"
 
 // Search (live filter + deep search in subfolders), hidden files,

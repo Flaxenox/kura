@@ -1,5 +1,5 @@
 pragma Singleton
-import QtQuick
+import QtQuick 2.15
 import Omafiles.Backend as Backend
 
 // Tabs (each one a visible panel, side by side) + back/forward history

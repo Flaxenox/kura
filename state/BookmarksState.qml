@@ -1,5 +1,5 @@
 pragma Singleton
-import QtQuick
+import QtQuick 2.15
 import "../shared/Utils.js" as Utils
 import Omafiles.Backend as Backend
 

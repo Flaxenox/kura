@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import qs.Commons
 import "../shared/Utils.js" as Utils
 import "../state"

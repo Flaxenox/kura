@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Local drives and network mounts listed in the sidebar --
 // fifteenth singleton of the state/ layer, completes
 // logic/MountActions.qml.

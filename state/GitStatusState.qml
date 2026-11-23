@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Cache of git status per repo, keyed by repo root -- fed by the async
 // path logic/GitStatusBackend.qml (which shells out to `git` via
 // Backend.ProcessRunner); read by FileRowVisual/FileGridCell's git-status

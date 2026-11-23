@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // qs.Commons Color for the Qt6 frontend. It's the SAME
 // real Omarchy Color.qml (same surface resolution: pick/flatColor/
 // composed + the per-surface QtObject), except that the foundational palette and

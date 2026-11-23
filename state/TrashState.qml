@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Trash metadata ({ "<name>": { origPath, epoch } }, read
 // from ~/.local/share/Trash/info/*.trashinfo by trash-info.sh) --
 // nineteenth singleton of the state/ layer. SHARED on purpose between

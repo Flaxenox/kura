@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Flags for standalone dialogs that are independent of each other (bulk
 // rename, shortcuts help, connect to server, notification history) --
 // twelfth "dialog" singleton of the state/ layer. Each of

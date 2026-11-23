@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of the command palette (":" or Ctrl+P) -- sixth singleton of the
 // state/ layer. dialogs/CommandPalettePanel.qml is purely presentational
 // (its own local `open`/`query`/`index`, fed by binding

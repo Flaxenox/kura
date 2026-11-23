@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of the permissions (chmod) dialog -- eighth singleton of the
 // state/ layer. dialogs/ChmodPanel.qml is purely presentational (its own
 // local `id: root`, fed by binding from core), so it

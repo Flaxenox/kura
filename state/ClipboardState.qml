@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of the internal clipboard (copy/cut/paste) -- second
 // singleton of the state/ layer, same pattern validated with
 // SelectionState.qml (pragma Singleton + its own qmldir). The logic that

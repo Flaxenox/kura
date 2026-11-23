@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Row selection state (single + drag marquee) --
 // first singleton of the state/ layer, a pilot to validate the
 // Selection state singleton for active file listing.

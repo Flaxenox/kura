@@ -94,14 +94,19 @@ QVariantList NetworkMounts::list() const {
       GFile *file = g_file_new_for_uri(uri.toString().toUtf8().constData());
       GMount *mount = g_file_find_enclosing_mount(file, nullptr, &probeError);
       if (mount) {
+        GFile *root = g_mount_get_root(mount);
         GFile *def = static_cast<GFile *>(g_mount_get_default_location(mount));
-        if (def) {
-          QUrl defUrl(QString::fromUtf8(g_file_get_uri(def)));
-          const QString defaultPath = defUrl.path();
-          if (!defaultPath.isEmpty() && defaultPath != QLatin1String("/"))
-            homePath += defaultPath;
+        if (root && def) {
+          char *rel = g_file_get_relative_path(root, def);
+          if (rel && *rel) {
+            homePath = fi.absoluteFilePath() + QLatin1Char('/') + QString::fromUtf8(rel);
+            g_free(rel);
+          }
+          g_object_unref(def);
+        } else if (def) {
           g_object_unref(def);
         }
+        if (root) g_object_unref(root);
         g_object_unref(mount);
       }
       g_object_unref(file);

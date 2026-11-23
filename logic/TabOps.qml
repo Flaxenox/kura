@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import "../state"
 
 // Tab/panel lifecycle: create, close, switch active,

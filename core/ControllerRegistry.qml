@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import "../logic"
 import Omafiles.Backend as Backend
 

@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import "../state"
 import Omafiles.Backend as Backend
 

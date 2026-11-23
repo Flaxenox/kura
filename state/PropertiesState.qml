@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of the Properties panel (size/permissions/owner/date) --
 // ninth singleton of the state/ layer. dialogs/PropertiesPanel.qml is
 // purely presentational (its own local `id: root`, fed by

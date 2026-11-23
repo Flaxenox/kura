@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of the six conflict dialogs (rename/paste/extract/
 // compress/bulk-rename/drop) -- fourth singleton of the
 // state/ layer, same pattern validated with Selection/Clipboard/Undo. The

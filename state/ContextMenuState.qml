@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of the context menu (right-click on an item or empty area) --
 // fifth singleton of the state/ layer, same pattern as Selection/
 // Clipboard/Undo/Conflict. contextMenuActions is computed in core

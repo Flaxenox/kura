@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import Omafiles.Backend as Backend
 
 // GLOBAL search service. Abstracts three backends behind a SINGLE contract

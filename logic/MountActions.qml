@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import "../state"
 import Omafiles.Backend as Backend
 import "../shared/Utils.js" as Utils
@@ -113,6 +113,7 @@ Item {
     // the panel that requested it, not whichever happens to be active when it
     // finishes.
     mountProc.tabIndex = TabsState.activeTabIndex
+    mountProc.device = mount.device
     mountProc.start(["udisksctl", "mount", "-b", mount.device])
   }
 
@@ -175,11 +176,20 @@ Item {
   Backend.ProcessRunner {
     id: mountProc
     property int tabIndex: -1
+    property string device: ""
     onFinished: function (result) {
       refreshMounts()
       if (result.exitCode === 0) {
-        var match = result.stdout.match(/ at (\/[^\s.]+)/)
-        if (match) tabOps.navigateTabTo(mountProc.tabIndex, match[1])
+        var targetPath = ""
+        var match = result.stdout.match(/ at (.+?)\.?\s*$/m)
+        if (match && match[1].startsWith("/")) {
+          targetPath = match[1]
+        }
+        if (!targetPath && mountProc.device) {
+          var found = MountsState.mounts.find(function (m) { return m.device === mountProc.device && m.mounted })
+          if (found && found.path) targetPath = found.path
+        }
+        if (targetPath) tabOps.navigateTabTo(mountProc.tabIndex, targetPath)
       } else {
         Backend.Notifier.notify(result.stderr || "Couldn't mount drive")
       }
@@ -192,8 +202,8 @@ Item {
     onFinished: function (result) {
       refreshMounts()
       if (result.exitCode === 0) {
-        var match = result.stdout.match(/ at (\/[^\s.]+)/)
-        if (match) tabOps.navigateTabTo(mountIsoProc.tabIndex, match[1])
+        var match = result.stdout.match(/ at (.+?)\.?\s*$/m)
+        if (match && match[1].startsWith("/")) tabOps.navigateTabTo(mountIsoProc.tabIndex, match[1])
       } else {
         Backend.Notifier.notify(result.stderr || "Couldn't mount ISO")
       }
@@ -229,7 +239,7 @@ Item {
         // for sftp) rather than the mount root "/". backend exposes it via
         // NetworkResolver (g_mount_get_default_location).
         var target = homePath
-        if (!target && fresh.length > 0) target = fresh[0].path
+        if (!target && fresh.length > 0) target = fresh[0].homePath || fresh[0].path
         if (!target) target = localPath
         if (target) navController.navigateTo(target)
       } else {

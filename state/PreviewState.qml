@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of "viewing" a file: quick preview (Space) and the "Open with"
 // selector -- seventh singleton of the state/ layer. They go together because
 // both are ways of interacting with the selected item and share

@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State of the action engine (runAction/cancelAction/copy/move
 // progress) -- twelfth singleton of the state/ layer, completes
 // the migration of logic/ActionEngine.qml (whose undoStack/redoStack already

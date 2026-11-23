@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import qs.Commons
 
 // 1px horizontal divider for panel sections. The alpha-on-foreground tint

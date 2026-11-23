@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Extension lists per file type: static configuration for
 // logic/PreviewLoader.qml and logic/ActionEngine.qml (corrected
 // 2026-08-17, P2.1 follow-up -- ArchiveActions.qml/ConflictActions.qml

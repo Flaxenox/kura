@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import "../state"
 import Omafiles.Backend as Backend
 
@@ -11,7 +11,7 @@ import Omafiles.Backend as Backend
 // marked here just like before, ActiveFileList only delegates the whole
 // call.
 Item {
-  property Item hostRoot: null
+  property var hostRoot: null
   property var hostControllers: null
   property var hostCommandFacade: null
   property var hostDialogs: null

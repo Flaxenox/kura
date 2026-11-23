@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Cache of item count per folder. path -> number of direct
 // entries (or -1 if it could not be opened). Fed by the async path
 // FolderCounter.counted; read by the row subtitles via FileMeta.metaFor.

@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Visual "dragging over..." feedback during a
 // drag&drop -- seventeenth singleton of the state/ layer. dropHoverIndex
 // is for rows of the main list (FileListRow.qml, indexed by

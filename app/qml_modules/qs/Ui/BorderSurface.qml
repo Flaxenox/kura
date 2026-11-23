@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import qs.Commons
 
 // Rectangle-compatible surface with Omarchy border specs. Uses native

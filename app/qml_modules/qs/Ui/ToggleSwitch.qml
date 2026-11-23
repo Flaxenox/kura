@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 import qs.Commons
 
 // Bare on/off switch: a track with a sliding knob and no label. This is the

@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Undo/redo stacks (Ctrl+Z / Ctrl+Shift+Z) -- third singleton
 // of the state/ layer, same pattern validated with SelectionState/
 // ClipboardState. Reversible actions: rename, new folder/file,

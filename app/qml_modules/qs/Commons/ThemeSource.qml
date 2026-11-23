@@ -1,5 +1,5 @@
 pragma Singleton
-import QtQuick
+import QtQuick 2.15
 import Omafiles.Backend as Backend
 
 // Theme source of the Qt6 frontend. SYSTEM PARITY, not

@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Inline edit mode of the active panel -- rename a row, new
 // folder, new file, edit the path by hand -- eighteenth singleton
 // of the state/ layer. Mutually exclusive (each startX() in

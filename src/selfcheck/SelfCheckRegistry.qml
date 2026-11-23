@@ -1,5 +1,4 @@
-import QtQuick
-
+import QtQuick 2.15
 // Central registry — preserves exact registration order of the monolithic _register().
 QtObject {
   id: registryRoot

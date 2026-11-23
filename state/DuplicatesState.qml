@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // State for the "Find duplicates..." dialog (dialogs/DuplicateFinderPanel.qml),
 // fed by Backend.DuplicateFinder (backend/DuplicateFinder.h) via
 // logic/ActionEngine.qml's startDuplicateFinder()/Connections. Same

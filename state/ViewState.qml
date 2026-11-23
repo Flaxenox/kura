@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Active-panel view mode (list vs grid), global (not per-tab/per-folder --
 // same convention SortState/NavState.showHidden already use). Grid
 // geometry (columnsPerRow/cellWidth/cellHeight) lives here rather than

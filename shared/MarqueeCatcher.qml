@@ -1,5 +1,4 @@
-import QtQuick
-
+import QtQuick 2.15
 // Selection marquee catcher (press+drag draws a selection
 // rectangle, like Nautilus/any icon manager) -- the same block
 // of 4 handlers was repeated 4 times before this extraction (the

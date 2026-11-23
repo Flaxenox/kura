@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Default keyboard bindings for the active-panel shortcut surface
 // (logic/KeyboardShortcuts.qml) -- P2.5, 2026-08-17. Pure data, no
 // functions: the one authoritative list every consumer reads instead of

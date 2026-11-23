@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // Loaded content of the preview (text/highlight/PDF/audio) --
 // tenth singleton of the state/ layer. Different from state/PreviewState.qml
 // (which only stores whether the panel is open/closed): this is the

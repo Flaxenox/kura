@@ -1,5 +1,5 @@
 import "../state"
-import QtQuick
+import QtQuick 2.15
 import Omafiles.Backend as Backend
 
 // AppBindings -- lifecycle and timer wiring of Omafiles (Phase

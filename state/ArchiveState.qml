@@ -1,6 +1,5 @@
 pragma Singleton
-import QtQuick
-
+import QtQuick 2.15
 // "Inside an archive" mode (.zip/.7z/.rar/.tar browsed without extracting)
 // -- twentieth singleton of the state/ layer, owned (writes) by
 // logic/ArchiveBrowser.qml (moved out of logic/ActionEngine.qml,
