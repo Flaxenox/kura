@@ -59,18 +59,30 @@ public:
   GMountOperation *currentOp = nullptr;
   GMountOperation *pendingOp = nullptr; // kept alive until onMountDone
   QString currentDefaultDomain;
+  QString currentUsername;
   GAskPasswordFlags currentFlags = static_cast<GAskPasswordFlags>(0);
   bool wasCancelled = false;
 
   static void onAskPassword(GMountOperation *op, const gchar *message, const gchar *defaultUser, const gchar *defaultDomain, GAskPasswordFlags flags, gpointer userData) {
     auto *self = static_cast<NetworkResolver::Private *>(userData);
+    // CRITICAL: Stop signal emission so GMountOperation's default class handler
+    // does not schedule an idle reply with G_MOUNT_OPERATION_UNHANDLED, which would
+    // immediately cancel the mount before the user can provide credentials.
+    g_signal_stop_emission_by_name(op, "ask-password");
+
     self->currentOp = op; // Store the active operation waiting for credentials
     self->currentDefaultDomain = defaultDomain ? QString::fromUtf8(defaultDomain) : QString();
     self->currentFlags = flags;
     bool anonymousSupported = (flags & G_ASK_PASSWORD_ANONYMOUS_SUPPORTED) != 0;
+
+    QString user = defaultUser ? QString::fromUtf8(defaultUser) : QString();
+    if (user.isEmpty() && !self->currentUsername.isEmpty()) {
+      user = self->currentUsername;
+    }
+
     emit self->q->authRequested(
         QString::fromUtf8(message),
-        QString::fromUtf8(defaultUser),
+        user,
         self->currentDefaultDomain,
         anonymousSupported);
   }
@@ -79,6 +91,7 @@ public:
   // Auto-accept: the user explicitly asked to connect to this server.
   static void onAskQuestion(GMountOperation *op, const gchar *message, const gchar **choices, gpointer userData) {
     Q_UNUSED(message) Q_UNUSED(choices) Q_UNUSED(userData)
+    g_signal_stop_emission_by_name(op, "ask-question");
     g_mount_operation_set_choice(op, 0);
     g_mount_operation_reply(op, G_MOUNT_OPERATION_HANDLED);
   }
@@ -196,6 +209,8 @@ void NetworkResolver::mountUrl(const QString &url) {
     cleanUri.setPassword(QString());
   }
 
+  d->currentUsername = initialUser;
+
   GFile *file = g_file_new_for_uri(cleanUri.toString().toUtf8().constData());
   
   g_signal_connect(op, "ask-password", G_CALLBACK(Private::onAskPassword), d);
@@ -235,6 +250,7 @@ void NetworkResolver::submitAuth(const QString &username, const QString &passwor
       }
     }
 
+    d->currentUsername = u;
     g_mount_operation_set_username(d->currentOp, u.toUtf8().constData());
     g_mount_operation_set_password(d->currentOp, password.toUtf8().constData());
     if (!dName.isEmpty()) {
