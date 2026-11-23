@@ -58,11 +58,21 @@ public:
   NetworkResolver *q;
   GMountOperation *currentOp = nullptr;
   GMountOperation *pendingOp = nullptr; // kept alive until onMountDone
+  QString currentDefaultDomain;
+  GAskPasswordFlags currentFlags = static_cast<GAskPasswordFlags>(0);
+  bool wasCancelled = false;
 
   static void onAskPassword(GMountOperation *op, const gchar *message, const gchar *defaultUser, const gchar *defaultDomain, GAskPasswordFlags flags, gpointer userData) {
     auto *self = static_cast<NetworkResolver::Private *>(userData);
     self->currentOp = op; // Store the active operation waiting for credentials
-    emit self->q->authRequested(QString::fromUtf8(message), QString::fromUtf8(defaultUser));
+    self->currentDefaultDomain = defaultDomain ? QString::fromUtf8(defaultDomain) : QString();
+    self->currentFlags = flags;
+    bool anonymousSupported = (flags & G_ASK_PASSWORD_ANONYMOUS_SUPPORTED) != 0;
+    emit self->q->authRequested(
+        QString::fromUtf8(message),
+        QString::fromUtf8(defaultUser),
+        self->currentDefaultDomain,
+        anonymousSupported);
   }
 
   // Handle SSH host key verification (and other yes/no questions from GIO).
@@ -109,6 +119,7 @@ public:
     QString errorMsg = error ? QString::fromUtf8(error->message) : QString();
     if (error) g_error_free(error);
 
+    self->wasCancelled = false;
     self->currentOp = nullptr;
     if (self->pendingOp) { g_object_unref(self->pendingOp); self->pendingOp = nullptr; }
     emit self->q->mountFinished(success, errorMsg, localPath, homePath);
@@ -155,21 +166,82 @@ void NetworkResolver::mountUrl(const QString &url) {
     parsed.setScheme(QStringLiteral("sftp"));
   }
 
-  GFile *file = g_file_new_for_uri(parsed.toString().toUtf8().constData());
   GMountOperation *op = g_mount_operation_new();
+
+  // If credentials were provided in the URI, extract them to pre-set on GMountOperation
+  QString initialUser = parsed.userName();
+  QString initialPass = parsed.password();
+  QString initialDomain;
+
+  if (!initialUser.isEmpty()) {
+    if (initialUser.contains(QLatin1Char('\\'))) {
+      initialDomain = initialUser.section(QLatin1Char('\\'), 0, 0);
+      initialUser = initialUser.section(QLatin1Char('\\'), 1);
+    } else if (initialUser.contains(QLatin1Char(';'))) {
+      initialDomain = initialUser.section(QLatin1Char(';'), 0, 0);
+      initialUser = initialUser.section(QLatin1Char(';'), 1);
+    }
+    g_mount_operation_set_username(op, initialUser.toUtf8().constData());
+    if (!initialDomain.isEmpty()) {
+      g_mount_operation_set_domain(op, initialDomain.toUtf8().constData());
+    }
+  }
+  if (!initialPass.isEmpty()) {
+    g_mount_operation_set_password(op, initialPass.toUtf8().constData());
+  }
+
+  // Strip password from the URI so GVfs backends don't fail immediately on URI credentials
+  QUrl cleanUri = parsed;
+  if (!initialPass.isEmpty()) {
+    cleanUri.setPassword(QString());
+  }
+
+  GFile *file = g_file_new_for_uri(cleanUri.toString().toUtf8().constData());
   
   g_signal_connect(op, "ask-password", G_CALLBACK(Private::onAskPassword), d);
   g_signal_connect(op, "ask-question", G_CALLBACK(Private::onAskQuestion), d);
 
+  if (d->pendingOp) {
+    g_object_unref(d->pendingOp);
+  }
   d->pendingOp = op;
   g_file_mount_enclosing_volume(file, G_MOUNT_MOUNT_NONE, op, nullptr, Private::onMountDone, d);
 }
 
 void NetworkResolver::submitAuth(const QString &username, const QString &password, bool rememberSession) {
+  submitAuth(username, password, QString(), false, rememberSession);
+}
+
+void NetworkResolver::submitAuth(const QString &username, const QString &password, const QString &domain, bool anonymous, bool rememberSession) {
   if (!d->currentOp) return;
   
-  g_mount_operation_set_username(d->currentOp, username.toUtf8().constData());
-  g_mount_operation_set_password(d->currentOp, password.toUtf8().constData());
+  if (anonymous) {
+    g_mount_operation_set_anonymous(d->currentOp, TRUE);
+  } else {
+    g_mount_operation_set_anonymous(d->currentOp, FALSE);
+
+    QString u = username.trimmed();
+    QString dName = domain.trimmed();
+
+    if (dName.isEmpty()) {
+      if (u.contains(QLatin1Char('\\'))) {
+        dName = u.section(QLatin1Char('\\'), 0, 0);
+        u = u.section(QLatin1Char('\\'), 1);
+      } else if (u.contains(QLatin1Char(';'))) {
+        dName = u.section(QLatin1Char(';'), 0, 0);
+        u = u.section(QLatin1Char(';'), 1);
+      } else if (!d->currentDefaultDomain.isEmpty()) {
+        dName = d->currentDefaultDomain;
+      }
+    }
+
+    g_mount_operation_set_username(d->currentOp, u.toUtf8().constData());
+    g_mount_operation_set_password(d->currentOp, password.toUtf8().constData());
+    if (!dName.isEmpty()) {
+      g_mount_operation_set_domain(d->currentOp, dName.toUtf8().constData());
+    }
+  }
+
   g_mount_operation_set_password_save(d->currentOp, rememberSession ? G_PASSWORD_SAVE_FOR_SESSION : G_PASSWORD_SAVE_NEVER);
   
   g_mount_operation_reply(d->currentOp, G_MOUNT_OPERATION_HANDLED);
@@ -179,6 +251,7 @@ void NetworkResolver::submitAuth(const QString &username, const QString &passwor
 void NetworkResolver::cancelAuth() {
   if (!d->currentOp) return;
   
+  d->wasCancelled = true;
   g_mount_operation_reply(d->currentOp, G_MOUNT_OPERATION_ABORTED);
   d->currentOp = nullptr;
 }

@@ -18,6 +18,7 @@ public:
 
   // Submits credentials after an authRequested signal
   Q_INVOKABLE void submitAuth(const QString &username, const QString &password, bool rememberSession);
+  Q_INVOKABLE void submitAuth(const QString &username, const QString &password, const QString &domain, bool anonymous, bool rememberSession);
 
   // Cancels the ongoing authentication request
   Q_INVOKABLE void cancelAuth();
@@ -27,7 +28,7 @@ public:
 
 Q_SIGNALS:
   // Emitted when the server requires credentials (ephemeral interaction)
-  void authRequested(const QString &message, const QString &defaultUser);
+  void authRequested(const QString &message, const QString &defaultUser, const QString &defaultDomain, bool anonymousSupported);
 
   // Emitted when the mount completes (success or failure). On success
   // `localPath` is the gvfs FUSE path of the mount ROOT and `homePath` is

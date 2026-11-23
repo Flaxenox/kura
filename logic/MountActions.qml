@@ -55,6 +55,7 @@ Item {
 
   function cancelConnectToServer() {
     DialogsState.connectServerOpen = false
+    DialogsState.connectServerError = ""
     DialogsState.networkAuthRequested = false
     cancelNetworkConnect()
   }
@@ -68,6 +69,7 @@ Item {
     var uri = DialogsState.connectServerUri.trim()
     if (!uri) return
     DialogsState.connectServerError = ""
+    DialogsState.networkAuthRequested = false
     DialogsState.networkConnecting = true
     _lastConnectUri = uri
     Backend.NetworkResolver.mountUrl(uri)
@@ -225,6 +227,8 @@ Item {
     function onMountFinished(success, errorMessage, localPath, homePath) {
       DialogsState.networkConnecting = false
       if (success) {
+        DialogsState.networkAuthRequested = false
+        DialogsState.connectServerError = ""
         // Saved connection profiles (V1.1, headline #4): only the URI (no
         // password, see BookmarksState.addNetworkProfile's doc comment),
         // only on a REAL successful connect -- a failed/cancelled attempt
@@ -243,17 +247,32 @@ Item {
         if (!target) target = localPath
         if (target) navController.navigateTo(target)
       } else {
-        DialogsState.connectServerError = errorMessage || "Connection failed"
+        if (errorMessage === "Password dialog cancelled" || errorMessage === "Login dialog cancelled") {
+          if (!DialogsState.connectServerOpen) {
+            DialogsState.connectServerError = ""
+          } else {
+            DialogsState.connectServerError = "Connection cancelled"
+          }
+        } else {
+          DialogsState.connectServerError = errorMessage || "Connection failed"
+        }
       }
     }
 
-    function onAuthRequested(message, defaultUser) {
+    function onAuthRequested(message, defaultUser, defaultDomain, anonymousSupported) {
       // The backend needs credentials. We can use the same dialog but show auth fields.
       // Since DialogsState.connectServerOpen is already true, we can signal the UI to show password fields.
+      if (DialogsState.networkAuthRequested) {
+        DialogsState.connectServerError = "Invalid credentials. Please try again."
+      } else {
+        DialogsState.connectServerError = ""
+      }
       DialogsState.networkConnecting = false
       DialogsState.networkAuthRequested = true
       DialogsState.networkAuthMessage = message
       if (defaultUser) DialogsState.networkAuthUser = defaultUser
+      if (defaultDomain) DialogsState.networkAuthDomain = defaultDomain
+      DialogsState.networkAnonymousSupported = !!anonymousSupported
     }
   }
 }

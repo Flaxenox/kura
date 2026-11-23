@@ -29,4 +29,6 @@ QtObject {
   property bool networkAuthRequested: false
   property string networkAuthMessage: ""
   property string networkAuthUser: ""
+  property string networkAuthDomain: ""
+  property bool networkAnonymousSupported: false
 }

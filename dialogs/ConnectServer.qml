@@ -45,14 +45,35 @@ Item {
     property bool authRequested: false
     property string authMessage: ""
     property string authUser: ""
+    property string authDomain: ""
+    property bool anonymousSupported: false
+    property bool isAnonymous: false
 
     // Auth submission
     signal authSubmitted(string user, string password, bool remember)
 
+    function submitCurrentAuth() {
+      var isAnon = root.anonymousSupported && anonymousCheckbox.checked
+      root.isAnonymous = isAnon
+      root.authDomain = isAnon ? "" : (authDomainField.visible ? authDomainField.text : root.authDomain)
+      root.authSubmitted(
+        isAnon ? "" : authUserField.text,
+        isAnon ? "" : authPasswordField.text,
+        rememberSessionCheckbox.checked
+      )
+    }
+
+    onAuthRequestedChanged: {
+      if (authRequested) {
+        authPasswordField.text = ""
+        if (anonymousCheckbox) anonymousCheckbox.checked = false
+      }
+    }
+
     ModalSurface {
       open: root.open
       maxWidth: Style.space(420)
-      dismissable: !root.connecting
+      dismissable: !root.connecting && !root.authRequested
       onDismissed: root.closeRequested()
 
       Text {
@@ -150,14 +171,65 @@ Item {
         wrapMode: Text.Wrap
       }
 
+      // Guest / Anonymous checkbox (when supported)
+      Row {
+        visible: root.authRequested && root.anonymousSupported
+        spacing: Style.spacing.sm
+        Rectangle {
+          id: anonymousCheckbox
+          width: Style.space(20)
+          height: Style.space(20)
+          color: checked ? Color.accent : "transparent"
+          border.color: Color.menu.border
+          property bool checked: false
+          MouseArea {
+            anchors.fill: parent
+            onClicked: anonymousCheckbox.checked = !anonymousCheckbox.checked
+          }
+          Text {
+            anchors.centerIn: parent
+            visible: anonymousCheckbox.checked
+            text: "✓"
+            color: Color.menu.background
+            font.pixelSize: Style.font.bodySmall
+          }
+        }
+        Text {
+          text: "Connect as Guest / Anonymous"
+          font.pixelSize: Style.font.bodySmall
+          color: Color.menu.text
+          anchors.verticalCenter: parent.verticalCenter
+          MouseArea {
+            anchors.fill: parent
+            onClicked: anonymousCheckbox.checked = !anonymousCheckbox.checked
+          }
+        }
+      }
+
       TextField {
         id: authUserField
         width: parent.width
-        visible: root.authRequested
+        visible: root.authRequested && (!root.anonymousSupported || !anonymousCheckbox.checked)
         placeholderText: "Username"
         text: root.authUser
         enabled: !root.connecting
         onVisibleChanged: if (visible) { forceActiveFocus(); selectAll() }
+        Keys.onPressed: function (event) {
+          if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (authDomainField.visible && authDomainField.text.length === 0) authDomainField.forceActiveFocus()
+            else authPasswordField.forceActiveFocus()
+            event.accepted = true
+          }
+        }
+      }
+
+      TextField {
+        id: authDomainField
+        width: parent.width
+        visible: root.authRequested && (!root.anonymousSupported || !anonymousCheckbox.checked) && (root.authDomain.length > 0 || (root.uri && (root.uri.indexOf("smb:") === 0 || root.uri.indexOf("//") === 0 || root.uri.indexOf("\\\\") === 0)))
+        placeholderText: "Domain / Workgroup"
+        text: root.authDomain
+        enabled: !root.connecting
         Keys.onPressed: function (event) {
           if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             authPasswordField.forceActiveFocus()
@@ -169,20 +241,21 @@ Item {
       TextField {
         id: authPasswordField
         width: parent.width
-        visible: root.authRequested
+        visible: root.authRequested && (!root.anonymousSupported || !anonymousCheckbox.checked)
         placeholderText: "Password"
+        password: true
         echoMode: TextInput.Password
         enabled: !root.connecting
         Keys.onPressed: function (event) {
           if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            root.authSubmitted(authUserField.text, authPasswordField.text, rememberSessionCheckbox.checked)
+            root.submitCurrentAuth()
             event.accepted = true
           }
         }
       }
 
       Row {
-        visible: root.authRequested
+        visible: root.authRequested && (!root.anonymousSupported || !anonymousCheckbox.checked)
         spacing: Style.spacing.sm
         Rectangle {
           id: rememberSessionCheckbox
@@ -232,7 +305,7 @@ Item {
           Accessible.name: text
           onClicked: {
             if (root.authRequested) {
-              root.authSubmitted(authUserField.text, authPasswordField.text, rememberSessionCheckbox.checked)
+              root.submitCurrentAuth()
             } else {
               root.connectRequested(connectServerField.text)
             }

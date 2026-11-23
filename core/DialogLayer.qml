@@ -84,6 +84,8 @@ Item {
     authRequested: DialogsState.networkAuthRequested
     authMessage: DialogsState.networkAuthMessage
     authUser: DialogsState.networkAuthUser
+    authDomain: DialogsState.networkAuthDomain
+    anonymousSupported: DialogsState.networkAnonymousSupported
     profiles: BookmarksState.networkProfiles
 
     onConnectRequested: function (uri) {
@@ -95,7 +97,13 @@ Item {
 
     onAuthSubmitted: function (user, password, remember) {
       DialogsState.networkConnecting = true
-      Backend.NetworkResolver.submitAuth(user, password, remember)
+      Backend.NetworkResolver.submitAuth(
+        user,
+        password,
+        connectServerDialog.authDomain,
+        connectServerDialog.isAnonymous,
+        remember
+      )
     }
 
     onCancelConnectingRequested: if (controllers && controllers.mountOps) controllers.mountOps.cancelNetworkConnect()
