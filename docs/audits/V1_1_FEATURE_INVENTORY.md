@@ -15,15 +15,15 @@ specific piece of code or prose.
 
 ---
 
-## 1. Audit of current state — what OmaFiles can actually do today
+## 1. Audit of current state — what Kura can actually do today
 
 Summarized from a full pass over `core/`, `panels/`, `dialogs/`, `shared/`,
 `logic/`, `state/`, `backend/` (C++), `src/selfcheck/`, `scripts/`,
 `CMakeLists.txt`, `packaging/`, and all 19 `docs/audits/*.md` + 35
 `docs/historical/*.md` reports.
 
-OmaFiles is a Qt6/QML file manager with a shared native C++ backend
-(`Omafiles.Backend`, one `.so`). As of `v1.0.0` it has, confirmed by reading
+Kura is a Qt6/QML file manager with a shared native C++ backend
+(`Kura.Backend`, one `.so`). As of `v1.0.0` it has, confirmed by reading
 the actual implementation (not just the README):
 
 - **File operations**: native async copy/move/remove/mkdir/rename/trash
@@ -185,7 +185,7 @@ for its own sake.
 | Missing regression coverage: `search-index.sh` end-to-end, the 3 D-Bus integration scripts, `NetworkResolver` end-to-end, `CustomActions.qml` (zero coverage), `PathCompleter`, clipboard/system-clipboard sync, drag & drop | These are exactly the areas most likely to silently regress across Qt/distro updates, and none of them are covered by the 124-check suite today | Regressions in these areas would currently ship undetected |
 | `-Wall -Wextra` not enabled anywhere in `CMakeLists.txt` | Zero-cost way to surface latent bugs the compiler can already see; explicitly named as deferred in 3 separate audit reports | Low, but free to fix |
 | `packaging/arch/PKGBUILD` `sha256sums` still holds the **0.9.0** tarball's hash under a `pkgver=1.0.0` declaration (`PKGBUILD:20`, explicit `FIXME`) | Trivial, now-unblocked fix — the `v1.0.0` tag was created and published earlier in this same session, so the real hash (`44118a4be1cd449d4e932d2aa94dcd6244926c65eab37a405f5a52fdb9c537af`, computed against GitHub's generated source archive during that publication) is already known and just needs writing in | Anyone attempting to build this PKGBUILD as-is today gets a checksum mismatch against the real v1.0.0 tarball |
-| `scripts/install-integrations.sh` hardcodes `${XDG_DATA_HOME:-$HOME/.local/share}/omafiles` even under a hypothetical `/usr`-prefixed system install | Blocks real AUR publication — flagged as such in `FINAL_RELEASE_AUDIT.md:114-115` and `RELEASE_PREPARATION_REPORT.md:101` | AUR package (if published as-is) would install its desktop/D-Bus integration files to the wrong, user-specific path regardless of who actually installed it |
+| `scripts/install-integrations.sh` hardcodes `${XDG_DATA_HOME:-$HOME/.local/share}/kura` even under a hypothetical `/usr`-prefixed system install | Blocks real AUR publication — flagged as such in `FINAL_RELEASE_AUDIT.md:114-115` and `RELEASE_PREPARATION_REPORT.md:101` | AUR package (if published as-is) would install its desktop/D-Bus integration files to the wrong, user-specific path regardless of who actually installed it |
 | `CommandFacade.qml` internal duplication, flagged in P2.1 for its own follow-up audit, never done | Unknown size/benefit until someone actually looks — do **not** blindly refactor; do a short scoped investigation first | Low — nothing is broken today, this is speculative debt |
 | `ActionEngine.qml` is 1220 lines, the product of two prior merges (`DragDropOps.qml`, `ConflictActions.qml`, archive logic folded in) | **Explicitly audited and deliberately kept intact** by P2.1 — re-splitting it was already considered and rejected once | See §10 — don't propose this again without new justification |
 
@@ -211,7 +211,7 @@ for its own sake.
 
 ## 7. Update mechanism investigation
 
-**How OmaFiles is installed today:** almost exclusively manual/source
+**How Kura is installed today:** almost exclusively manual/source
 (`git clone` → `cmake --install` to `~/.local/...`, README.md:229-254). A
 Arch `PKGBUILD` exists in-tree but **has never actually been published to
 AUR** (confirmed by three independent audit reports, see §1). The PKGBUILD
@@ -221,13 +221,13 @@ still hardcodes the per-user path regardless — a real blocker for AUR
 publication (§5).
 
 **Where version info lives today:** only `CMakeLists.txt:2`
-(`project(omafiles VERSION 1.0.0 ...)`). It is **not** plumbed into the
+(`project(kura VERSION 1.0.0 ...)`). It is **not** plumbed into the
 running application at all — no `Q_PROPERTY`, no QML singleton, no
 `app.setApplicationVersion()` call. This is a real, small prerequisite that
 doesn't exist yet, confirmed by grep across the entire QML/C++ tree and
 independently flagged in `docs/audits/P2_6_FINAL_1_0_SCOPE_AUDIT.md:132`.
 
-**GitHub Releases:** now genuinely in use — `v1.0.0` tag and "OmaFiles 1.0.0"
+**GitHub Releases:** now genuinely in use — `v1.0.0` tag and "Kura 1.0.0"
 GitHub Release were published earlier in this session. No code anywhere
 queries the GitHub API, AUR RPC, or any remote version source today — this
 would be entirely new.
@@ -248,7 +248,7 @@ independent review:
 - On click: query AUR RPC (once actually published) or the GitHub Releases
   API for the latest tag, compare against the compiled-in `APP_VERSION`.
 - If a pacman-owned install and an update exists: **open a terminal with
-  `pacman -Syu omafiles` pre-filled, never auto-execute it.** Reuses the
+  `pacman -Syu kura` pre-filled, never auto-execute it.** Reuses the
   existing `Backend.TerminalResolver.launchTerminal()` (already used for
   "open terminal here").
 - If ownership detection fails (unmanaged install, unknown path): the
@@ -330,11 +330,11 @@ from, not an oversight in this audit.
 Four candidates, chosen for genuine user-visibility, not for being the
 easiest items on the list.
 
-### 1. Publish OmaFiles on AUR
+### 1. Publish Kura on AUR
 **Why it belongs in v1.1:** this is the single highest-leverage thing that
 could happen to this project's reach — right now the *only* real
 installation path is "clone and build from source," which is a hard barrier
-for the average Arch/CachyOS/Omarchy user this app is aimed at. Everything
+for the average Arch/CachyOS user this app is aimed at. Everything
 needed is already 90% built (`PKGBUILD` exists, the release tag/checksum
 problem is now trivially fixable, per §8).
 **MVP:** fix `install-integrations.sh`'s hardcoded path, regenerate the
@@ -362,7 +362,7 @@ scope creep for what's fundamentally a reliability fix.
 ### 3. Inline video & audio preview playback
 **Why it belongs in v1.1:** this is the most concretely "users would
 actually notice" gap in the current feature set — every comparable file
-manager (Nautilus, Dolphin, PCManFM) plays media inline, and OmaFiles today
+manager (Nautilus, Dolphin, PCManFM) plays media inline, and Kura today
 only shows a static thumbnail/metadata. It's a real feature gap, not
 polish.
 **MVP:** basic play/pause inline playback in the existing Preview panel for

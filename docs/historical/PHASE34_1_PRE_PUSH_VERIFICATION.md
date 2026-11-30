@@ -1,4 +1,4 @@
-# OmaFiles — Final Pre-Push Verification Report (Phase 34.1)
+# Kura — Final Pre-Push Verification Report (Phase 34.1)
 
 ## Verification Date: 2026-08-14
 ## Target Commit: `e6abf80` (`refactor: remove obsolete services proxy layer`)
@@ -29,15 +29,15 @@ A repository-wide AST/regex analysis audited every invocation of backend types (
 ALL CLEAR: Zero un-namespaced Backend types found in active QML/JS code!
 ```
 
-All references are properly qualified under `Backend.*` (`import Omafiles.Backend as Backend`).
+All references are properly qualified under `Backend.*` (`import Kura.Backend as Backend`).
 
 ---
 
 ## 3. CMake & Resource Cleanup
 
-- **`CMakeLists.txt`**: `services` was cleanly removed from `install(DIRECTORY core logic state panels dialogs shared app src DESTINATION "${OMAFILES_RES_DEST}")`.
-- **Installed Tree**: Verified that `${CMAKE_INSTALL_PREFIX}/share/omafiles/` contains no `services/` directory and no stale `qmldir` files.
-- **Native Module**: Native Qt6 QML module `Omafiles.Backend` registers singletons and classes cleanly without any dependency on proxy files.
+- **`CMakeLists.txt`**: `services` was cleanly removed from `install(DIRECTORY core logic state panels dialogs shared app src DESTINATION "${KURA_RES_DEST}")`.
+- **Installed Tree**: Verified that `${CMAKE_INSTALL_PREFIX}/share/kura/` contains no `services/` directory and no stale `qmldir` files.
+- **Native Module**: Native Qt6 QML module `Kura.Backend` registers singletons and classes cleanly without any dependency on proxy files.
 
 ---
 
@@ -45,17 +45,17 @@ All references are properly qualified under `Backend.*` (`import Omafiles.Backen
 
 Executed:
 ```bash
-cmake --build build && cmake --install build && ~/.local/bin/omafiles --selfcheck
+cmake --build build && cmake --install build && ~/.local/bin/kura --selfcheck
 ```
 
 **Result:**
 ```
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (Fase 20, no polling) (0ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async, Fase 23) (0ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (Fase 23) (0ms)
-[PASS] Composition root creates (OmafilesContent) (79ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (79ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (0ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0
@@ -136,7 +136,7 @@ cmake --build build && cmake --install build && ~/.local/bin/omafiles --selfchec
 
 ## 5. Portal & D-Bus Validation
 
-- **FileChooser Portal**: `scripts/dbus-filechooser.py` was validated against `~/.local/bin/omafiles`.
+- **FileChooser Portal**: `scripts/dbus-filechooser.py` was validated against `~/.local/bin/kura`.
 - **Response Handling**: In `core/MainLayout.qml`, portal response dispatch via `dbus-send` now uses `Backend.Detached.run` correctly.
 - **Integration Script**: `scripts/install-integrations.sh` executed cleanly and registered the version 8 integration files.
 

@@ -1,4 +1,4 @@
-# OmaFiles — Phase 34: API & State Simplification Audit
+# Kura — Phase 34: API & State Simplification Audit
 
 **Lead Architect & Maintainer Audit**  
 **Date**: 2026-08-14  
@@ -9,15 +9,15 @@
 
 ## Executive Summary
 
-OmaFiles has successfully transitioned from an experimental QuickShell desktop plugin into an independent, canonical Qt6 desktop application. However, because this evolution occurred across 33 progressive, backward-compatible phases, the codebase still carries significant structural and architectural artifacts:
+Kura has successfully transitioned from an experimental QuickShell desktop plugin into an independent, canonical Qt6 desktop application. However, because this evolution occurred across 33 progressive, backward-compatible phases, the codebase still carries significant structural and architectural artifacts:
 
-1. **The Obsolete `services/` Proxy Layer**: 17 QML files exist solely to proxy C++ singletons because of a retired architectural rule ("Rule 8: logic must not import Omafiles.Backend").
+1. **The Obsolete `services/` Proxy Layer**: 17 QML files exist solely to proxy C++ singletons because of a retired architectural rule ("Rule 8: logic must not import Kura.Backend").
 2. **Extreme State Fragmentation**: 26 global singleton QML files in `state/` fracture cohesive domains into disconnected properties, necessitating complex snapshotting, serialization, and deserialization routines.
-3. **Controller & Facade Over-Abstraction**: `core/ControllerRegistry.qml` instantiates 24 separate controller objects which are then drilled through `MainLayout` and `DialogLayer` across 30+ property bindings, while `OmafilesContent.qml` maintains ~30 delegating pass-through functions.
+3. **Controller & Facade Over-Abstraction**: `core/ControllerRegistry.qml` instantiates 24 separate controller objects which are then drilled through `MainLayout` and `DialogLayer` across 30+ property bindings, while `KuraContent.qml` maintains ~30 delegating pass-through functions.
 4. **Redundant UI & Conflict Instances**: 9 separate dialog overlays (7 `ConfirmDialog` and 2 `ConflictResolveDialog`) are instantiated in `DialogLayer.qml`, each paired with individual state flags in `ConflictState.qml`.
 5. **Fragile Dynamic Signal Plumbing**: `ActionEngine.qml` dynamically connects and disconnects JavaScript closures on every single item in a batch operation queue.
 
-This audit outlines a concrete, phased roadmap to remove **~2,800–3,500 lines of code** (~12–14% of the codebase), eliminate **35+ unnecessary files**, simplify state synchronization to a single source of truth, and make OmaFiles significantly easier to onboard, review, and maintain without altering a single user-facing behavior.
+This audit outlines a concrete, phased roadmap to remove **~2,800–3,500 lines of code** (~12–14% of the codebase), eliminate **35+ unnecessary files**, simplify state synchronization to a single source of truth, and make Kura significantly easier to onboard, review, and maintain without altering a single user-facing behavior.
 
 ---
 
@@ -30,9 +30,9 @@ This audit outlines a concrete, phased roadmap to remove **~2,800–3,500 lines 
 | **3** | **Unify 9 modal dialog instances into a single dynamic DialogManager** | `core/DialogLayer.qml`, `state/ConflictState.qml`, `logic/ConflictActions.qml` | ~420 | Medium | Low | **High**: Eliminates 9 static overlay instances and 8 separate boolean open flags in favor of a single promise/callback dialog manager. |
 | **4** | **Eliminate Tab Snapshot Serialization / Deserialization Pyramid** | `logic/TabOps.qml`, `state/TabsState.qml`, `state/NavState.qml` | ~250 | Medium | Low | **Very High**: Eliminates manual 15-property packing/unpacking on tab switch; tab properties remain scoped to the active tab object. |
 | **5** | **Merge 5 fragmented file operation controllers into `FileActionController`** | `logic/FileOps.qml`, `logic/RenameOps.qml`, `logic/DeleteOps.qml`, `logic/ClipboardOps.qml`, `logic/DragDropOps.qml` | ~380 | Medium | Low | **Very High**: Consolidates 5 micro-controllers into a single cohesive controller for disk mutations, paste, drag-and-drop, and deletion. |
-| **6** | **Eliminate controller prop-drilling in `MainLayout` and `DialogLayer`** | `core/MainLayout.qml`, `core/DialogLayer.qml`, `core/OmafilesContent.qml`, `panels/*.qml` | ~280 | Low | Very Low | **High**: Removes 35+ alias/property injection lines; components access domain controllers directly from context. |
+| **6** | **Eliminate controller prop-drilling in `MainLayout` and `DialogLayer`** | `core/MainLayout.qml`, `core/DialogLayer.qml`, `core/KuraContent.qml`, `panels/*.qml` | ~280 | Low | Very Low | **High**: Removes 35+ alias/property injection lines; components access domain controllers directly from context. |
 | **7** | **Replace `ActionEngine` dynamic signal connect/disconnect with batch worker** | `logic/ActionEngine.qml`, `backend/FileOperations.h/.cpp` | ~160 | Medium | Low | **High**: Eliminates recursive JS callback chains and dynamic signal listener churn on batch operations. |
-| **8** | **Purge pass-through delegation wrappers in `OmafilesContent.qml`** | `core/OmafilesContent.qml`, `core/CommandFacade.qml` | ~180 | Low | Very Low | **Medium**: Eliminates ~25 forwarding wrapper methods in the composition root. |
+| **8** | **Purge pass-through delegation wrappers in `KuraContent.qml`** | `core/KuraContent.qml`, `core/CommandFacade.qml` | ~180 | Low | Very Low | **Medium**: Eliminates ~25 forwarding wrapper methods in the composition root. |
 | **9** | **Consolidate `NavigationController` and prune legacy inotifywait fallback** | `logic/NavigationController.qml`, `logic/DirLister.qml` | ~140 | Medium | Low | **Medium**: Native `QFileSystemWatcher` in `DirectoryModel.cpp` renders shell-based watcher debouncing and process monitoring redundant. |
 | **10** | **Retire external shell utility scripts into native backend methods** | `empty-trash.sh`, `list-archive.sh`, `list-mounts.sh`, `mount-iso.sh`, `open-with-list.sh` | ~220 | Medium | Low | **High**: Reduces process forks and packaging footprint; centralizes utility logic in C++ backend. |
 
@@ -41,12 +41,12 @@ This audit outlines a concrete, phased roadmap to remove **~2,800–3,500 lines 
 ## 1. Navigation Simplification
 
 ### Current Issues & Redundancies
-- **Scattered Navigation Ownership**: Navigation logic is split across `logic/NavigationController.qml` (355 lines), `logic/DirLister.qml` (160 lines), `state/NavState.qml` (76 lines), and pass-through wrappers in `core/OmafilesContent.qml` (`navigateTo`, `_goToPath`, `navBack`, `navForward`, `enter`, `goUp`, `refresh`, `startDirWatch`, `stopDirWatch`).
+- **Scattered Navigation Ownership**: Navigation logic is split across `logic/NavigationController.qml` (355 lines), `logic/DirLister.qml` (160 lines), `state/NavState.qml` (76 lines), and pass-through wrappers in `core/KuraContent.qml` (`navigateTo`, `_goToPath`, `navBack`, `navForward`, `enter`, `goUp`, `refresh`, `startDirWatch`, `stopDirWatch`).
 - **Scroll Restoration Race Conditions**: `NavigationController.qml` maintains 3 separate pending scroll properties (`_pendingScrollY`, `_pendingScrollIndex`, `_pendingScrollOffset`) in `root` to survive asynchronous model resets triggered by `DirLister`.
 - **Legacy Inotify Shell Fallback**: `startDirWatch()` retains fallback code attempting to spawn `inotifywait` processes via `ProcessWatcher.qml`, even though `DirectoryModel.cpp` natively integrates `QFileSystemWatcher` on the Linux inotify kernel subsystem.
 
 ### Simplification Strategy
-1. **Direct Navigation API**: Make `NavigationController` the sole caller and updater of navigation state. Eliminate the pass-through functions in `OmafilesContent.qml`.
+1. **Direct Navigation API**: Make `NavigationController` the sole caller and updater of navigation state. Eliminate the pass-through functions in `KuraContent.qml`.
 2. **Prune Dead Watcher Fallback**: Strip all `inotify-tools` / `inotifywait` shell fallback code from `NavigationController.qml` and `DirLister.qml`. Rely 100% on `DirectoryModel`'s native `QFileSystemWatcher`.
 3. **Synchronous Scroll State Coupling**: Bind list scroll position directly to the active tab model instead of passing integer sentinels through `root._pendingScrollIndex`.
 
@@ -161,7 +161,7 @@ Consolidate the 26 micro-singletons into **4 cohesive Domain State Singletons**:
 2. **Synthetic Event Tick Properties**:
    - `NavState.refreshTick` is an integer incremented simply to force background panels to reload when disk changes occur.
 3. **Redundant Facade Signals**:
-   - `OmafilesContent.qml` declares `signal closeRequested()` and `function requestClose()` which only calls `root.closeRequested()`.
+   - `KuraContent.qml` declares `signal closeRequested()` and `function requestClose()` which only calls `root.closeRequested()`.
 
 ### Simplification Strategy
 1. **Direct Signal Consumption**: Components connect directly to native C++ backend signals without intermediate QML re-emitters.
@@ -185,7 +185,7 @@ Consolidate the 26 micro-singletons into **4 cohesive Domain State Singletons**:
 
 ### Simplification Strategy
 1. **Delete `services/` Entirely**: Remove all 17 files in `services/`.
-2. **Direct Import**: Logic and UI components use `import Omafiles.Backend as Backend` directly.
+2. **Direct Import**: Logic and UI components use `import Kura.Backend as Backend` directly.
 3. **Consolidate C++ Singletons**:
    - Merge `Env`, `Detached`, and `Notifier` into a cohesive `SystemUtils` C++ singleton.
    - Merge `FolderCounter` and `PathCompleter` into `DirectoryModel` / `FileOperations`.
@@ -205,7 +205,7 @@ graph TD
 ```
 
 1. **Sub-Phase 34.1: Delete `services/` Proxy Layer**
-   - Update call sites from `import "../services"` to `import Omafiles.Backend as Backend`.
+   - Update call sites from `import "../services"` to `import Kura.Backend as Backend`.
    - Remove the `services/` directory and update `CMakeLists.txt`.
    - *Risk*: Near Zero. Completely mechanical.
 2. **Sub-Phase 34.2: Domain State Consolidation**
@@ -221,7 +221,7 @@ graph TD
    - *Risk*: Low-Medium. Verified by 35+ file operation tests.
 5. **Sub-Phase 34.5: Tabs & Navigation Controller Streamlining**
    - Remove active tab property duplication in `TabsState`.
-   - Prune delegator methods from `OmafilesContent.qml` and dead inotifywait fallback from `NavigationController.qml`.
+   - Prune delegator methods from `KuraContent.qml` and dead inotifywait fallback from `NavigationController.qml`.
    - *Risk*: Low. Verified by tab switching and session restore selfchecks.
 
 ---
@@ -237,7 +237,7 @@ graph TD
 | **Root Shell Utilities & Scripts** | 8 | 4 | 730 | 450 | **-280 lines (-38%)** |
 | **Total** | **84 files** | **25 files** | **8,069 lines** | **4,800 lines** | **-3,269 lines (-40.5%)** |
 
-*(Note: The entire OmaFiles repository will shrink from ~25,500 lines to ~22,200 lines, with the QML frontend code shrinking by over 40%).*
+*(Note: The entire Kura repository will shrink from ~25,500 lines to ~22,200 lines, with the QML frontend code shrinking by over 40%).*
 
 ---
 
@@ -257,4 +257,4 @@ graph TD
 3. **Step 3: Sub-Phase 34.2 (Domain State Consolidation)**: Group state into 4 domain singletons.
 4. **Step 4: Sub-Phase 34.3 (Dialog & Action Consolidation)**: Unify overlay management and file action dispatching.
 5. **Step 5: Sub-Phase 34.4 (Tabs & Navigation Cleanup)**: Streamline active tab state and purge root forwarding wrappers.
-6. **Step 6: Final Autonomy & Regression Validation**: Execute full double-validation (`build/omafiles-standalone --selfcheck` and `~/.local/bin/omafiles --selfcheck`, ensuring 77/77 tests pass).
+6. **Step 6: Final Autonomy & Regression Validation**: Execute full double-validation (`build/kura-standalone --selfcheck` and `~/.local/bin/kura --selfcheck`, ensuring 77/77 tests pass).

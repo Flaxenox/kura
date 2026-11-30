@@ -1,4 +1,4 @@
-# OmaFiles — Phase 34.3.1: RC1 Release Blockers Resolution Report
+# Kura — Phase 34.3.1: RC1 Release Blockers Resolution Report
 
 **Date:** 2026-08-14  
 **Role:** Release Engineer & Maintainer  
@@ -12,27 +12,27 @@
 
 Following the independent verification audit, three release blockers were identified prior to tagging `v0.4.0-rc1`. All three blockers have been addressed with minimal, high-precision patches:
 
-1. **Fix 1 (D-Bus Portability):** Replaced hardcoded `~/.local/bin/omafiles` in `dbus-filechooser.py`, `dbus-filemanager1.py`, and `dbus-app-open.py` with dynamic `shutil.which("omafiles")` lookup, enabling robust system-wide distro package support (`/usr/bin/omafiles`).
-2. **Fix 2 (QML Null Safety):** Added a defensive null-guard to `hostSortOps` in [`panels/BackgroundPanel.qml`](file:///home/josema/Projects/omafiles/panels/BackgroundPanel.qml) footer text binding.
-3. **Fix 3 (Version Synchronization):** Standardized canonical versioning on `v0.4.0-rc1` across [`CMakeLists.txt`](file:///home/josema/Projects/omafiles/CMakeLists.txt) and [`README.md`](file:///home/josema/Projects/omafiles/README.md), removing lingering references to old beta tags and deleted `services/` layers.
+1. **Fix 1 (D-Bus Portability):** Replaced hardcoded `~/.local/bin/kura` in `dbus-filechooser.py`, `dbus-filemanager1.py`, and `dbus-app-open.py` with dynamic `shutil.which("kura")` lookup, enabling robust system-wide distro package support (`/usr/bin/kura`).
+2. **Fix 2 (QML Null Safety):** Added a defensive null-guard to `hostSortOps` in [`panels/BackgroundPanel.qml`](file:///home/josema/Projects/kura/panels/BackgroundPanel.qml) footer text binding.
+3. **Fix 3 (Version Synchronization):** Standardized canonical versioning on `v0.4.0-rc1` across [`CMakeLists.txt`](file:///home/josema/Projects/kura/CMakeLists.txt) and [`README.md`](file:///home/josema/Projects/kura/README.md), removing lingering references to old beta tags and deleted `services/` layers.
 
 ---
 
 ## 2. Modified Files & Exact Patches
 
 ### A. D-Bus Integration Scripts
-Updated [`scripts/dbus-filechooser.py`](file:///home/josema/Projects/omafiles/scripts/dbus-filechooser.py), [`scripts/dbus-filemanager1.py`](file:///home/josema/Projects/omafiles/scripts/dbus-filemanager1.py), and [`scripts/dbus-app-open.py`](file:///home/josema/Projects/omafiles/scripts/dbus-app-open.py):
+Updated [`scripts/dbus-filechooser.py`](file:///home/josema/Projects/kura/scripts/dbus-filechooser.py), [`scripts/dbus-filemanager1.py`](file:///home/josema/Projects/kura/scripts/dbus-filemanager1.py), and [`scripts/dbus-app-open.py`](file:///home/josema/Projects/kura/scripts/dbus-app-open.py):
 
 ```python
 import shutil
 from pathlib import Path
 
 # The standalone Qt6 binary (single instance) is launched from its portable path.
-OMAFILES_BIN = shutil.which("omafiles") or str(Path.home() / ".local" / "bin" / "omafiles")
+KURA_BIN = shutil.which("kura") or str(Path.home() / ".local" / "bin" / "kura")
 ```
 
 ### B. QML Null-Safety Guard
-In [`panels/BackgroundPanel.qml`](file:///home/josema/Projects/omafiles/panels/BackgroundPanel.qml#L560):
+In [`panels/BackgroundPanel.qml`](file:///home/josema/Projects/kura/panels/BackgroundPanel.qml#L560):
 
 ```diff
 --- i/panels/BackgroundPanel.qml
@@ -49,17 +49,17 @@ In [`panels/BackgroundPanel.qml`](file:///home/josema/Projects/omafiles/panels/B
 ```
 
 ### C. Version Synchronization
-In [`CMakeLists.txt`](file:///home/josema/Projects/omafiles/CMakeLists.txt):
+In [`CMakeLists.txt`](file:///home/josema/Projects/kura/CMakeLists.txt):
 ```diff
 --- i/CMakeLists.txt
 +++ w/CMakeLists.txt
 @@ -1,5 +1,5 @@
  cmake_minimum_required(VERSION 3.21)
--project(omafiles LANGUAGES CXX)
-+project(omafiles VERSION 0.4.0 LANGUAGES CXX)
+-project(kura LANGUAGES CXX)
++project(kura VERSION 0.4.0 LANGUAGES CXX)
 ```
 
-In [`README.md`](file:///home/josema/Projects/omafiles/README.md):
+In [`README.md`](file:///home/josema/Projects/kura/README.md):
 - Standardized header and status to `v0.4.0-rc1`.
 - Cleaned legacy `services/` mention from architecture breakdown.
 
@@ -68,14 +68,14 @@ In [`README.md`](file:///home/josema/Projects/omafiles/README.md):
 ## 3. Validation Results
 
 ```bash
-$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/omafiles --selfcheck
+$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/kura --selfcheck
 
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck-BeJeIp ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck-BeJeIp ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (0ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async, Fase 23) (0ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (1ms)
-[PASS] Composition root creates (OmafilesContent) (78ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (78ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (1ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0

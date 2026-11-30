@@ -5,9 +5,9 @@
 #include <qqmlregistration.h>
 
 // "Fire and forget" execution of an external process -- no result tracking.
-// QML singleton (Omafiles.Backend.Detached): stateless, consumed as Detached.run([...]).
+// QML singleton (Kura.Backend.Detached): stateless, consumed as Detached.run([...]).
 //
-// QML singleton (Omafiles.Backend.Detached): stateless, consumed as
+// QML singleton (Kura.Backend.Detached): stateless, consumed as
 // Detached.run([...]).
 class Detached : public QObject {
   Q_OBJECT

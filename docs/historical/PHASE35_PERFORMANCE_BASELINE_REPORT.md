@@ -1,4 +1,4 @@
-# OmaFiles — Phase 35: Real-World Performance & Profiling Baseline Report
+# Kura — Phase 35: Real-World Performance & Profiling Baseline Report
 
 **Author:** Performance Engineer & Release Architect  
 **Target Release:** `v0.9.0-rc1`  
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This report establishes the empirical performance baseline for OmaFiles `v0.9.0-rc1` using the dedicated in-tree benchmark harness (`bench/`) and system profiling tools under realistic Linux desktop workloads.
+This report establishes the empirical performance baseline for Kura `v0.9.0-rc1` using the dedicated in-tree benchmark harness (`bench/`) and system profiling tools under realistic Linux desktop workloads.
 
 ### Primary Benchmark Results:
 - **Startup:** **460.8 ms** warm wall-clock time (including full QML tree instantiation and headless self-check execution), peak RSS **93.5 MB**.
@@ -50,7 +50,7 @@ Measurements were gathered using:
 ### Startup Phase Breakdown
 - **Dynamic Linker & Qt Core Init:** ~25 ms
 - **QML Module Import & Registration:** ~90 ms
-- **Composition Root (`OmafilesContent.qml`):** ~102 ms
+- **Composition Root (`KuraContent.qml`):** ~102 ms
 - **Initial Directory Model Scan:** ~2.2 ms
 - **D-Bus & UDisks Registration:** ~1 ms
 
@@ -183,4 +183,4 @@ Tested on local NVMe filesystem with kernel page cache.
 ### **Production-Ready & Fully Validated**
 
 **Summary:**  
-OmaFiles demonstrates excellent responsiveness, sub-second startup, low memory footprint (93 MB peak RSS), and linear scalability up to 100,000 files. All performance requirements for `v0.9.0-rc1` are met.
+Kura demonstrates excellent responsiveness, sub-second startup, low memory footprint (93 MB peak RSS), and linear scalability up to 100,000 files. All performance requirements for `v0.9.0-rc1` are met.

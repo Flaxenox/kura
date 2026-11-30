@@ -5,9 +5,9 @@
 #include <qqmlregistration.h>
 
 // Access to environment variables, plus the app's own version string.
-// QML singleton (Omafiles.Backend.Env): consumed as Env.get("VAR").
+// QML singleton (Kura.Backend.Env): consumed as Env.get("VAR").
 //
-// QML singleton (Omafiles.Backend.Env): stateless, a single instance is
+// QML singleton (Kura.Backend.Env): stateless, a single instance is
 // enough and it is consumed as Env.get("HOME").
 class Env : public QObject {
   Q_OBJECT

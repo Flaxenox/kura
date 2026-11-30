@@ -39,7 +39,7 @@ class QFileSystemWatcher;
 //   - folder size forced to 0, like the script;
 //   - error codes equivalent to the exit codes (2/3/4/1).
 //
-// It is registered as the QML type Omafiles.Backend.DirectoryModel; consumed by
+// It is registered as the QML type Kura.Backend.DirectoryModel; consumed by
 // list different paths at once, each its own instance).
 class DirectoryModel : public QObject {
   Q_OBJECT

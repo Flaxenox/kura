@@ -356,7 +356,7 @@ void DirectoryModel::apply(Result result, quint64 generation) {
   // initial directory listing becoming visible -- see
   // docs/audits/V1_2_STARTUP_PERFORMANCE_REPORT.md. Every apply() logs (not
   // just the first) since this instance serves every DirLister (active tab,
-  // background tabs, trash); OMAFILES_STARTUP_TRACE=1 runs are single-window
+  // background tabs, trash); KURA_STARTUP_TRACE=1 runs are single-window
   // fresh launches, so in practice the first line IS the initial listing.
   startupTrace("DirectoryModel::apply (a listing became visible)");
   emit listed();

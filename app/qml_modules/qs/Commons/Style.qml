@@ -280,14 +280,13 @@ QtObject {
   // ---------------------------------------------------------- typography
   //
   // `fontFamily` defaults to "monospace" so the bar and every qs.Ui
-  // component follows the fontconfig alias `omarchy-font-set` writes.
+  // component follows the system monospace fontconfig alias.
   // Themes can override per-token via [font] in shell.toml, but the
   // family stays system-wide.
   property string fontFamily: "monospace"
 
   // The concrete family `monospace` resolves to right now, e.g.
-  // "JetBrainsMono Nerd Font". Bind `font.family` to `fontFamily` (so the
-  // alias path keeps working when the user runs `omarchy font set`), but
+  // "JetBrainsMono Nerd Font". Bind `font.family` to `fontFamily`, but
   // read `resolvedFontFamily` when you want to *display* what's drawing.
   property string resolvedFontFamily: "monospace"
 
@@ -326,11 +325,8 @@ QtObject {
     return fallback
   }
 
-  // The menu, polkit, emojis, and clipboard surfaces honor an
-  // OMARCHY_MENU_FONT override for users who want a different family on the
-  // summoned popups than on the bar. Resolved once at startup; an empty env
-  // value falls back to the shared fontconfig alias.
-  // menuFontFamily without OMARCHY_MENU_FONT (no Quickshell env here).
+  // The menu, polkit, emojis, and clipboard surfaces share the same font
+  // family as the bar; resolved once at startup.
   readonly property string menuFontFamily: fontFamily
 
   readonly property QtObject font: QtObject {
@@ -423,16 +419,11 @@ QtObject {
     styleOverrides = styleOut
   }
 
-  // Resolve the fontconfig alias to a concrete family name. `omarchy font
-  // set <name>` rewrites ~/.config/fontconfig/fonts.conf and restarts the
-  // shell, but rerun on file change anyway so manual edits propagate too.
+  // Resolve the fontconfig alias to a concrete family name on startup.
   // Re-poll Hyprland a beat after either input file changes. Hyprland's
   // auto-reload runs asynchronously when its sourced .lua files change,
   // so racing it with an immediate hyprctl gives the old value. 200ms is
   // generous enough for Hyprland to settle without being user-visible.
-  // `omarchy toggle window-gaps` creates/removes this flag file. Hyprland
-  // reloads its config when sourced files change, then hyprctl reflects
-  // the new effective value.
   Component.onCompleted: applyShellValues(ThemeSource.shellValues)
   property Connections _themeConn: Connections {
     target: ThemeSource

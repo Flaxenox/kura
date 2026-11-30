@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 import "../../../shared/Utils.js" as Utils
 
@@ -116,10 +116,10 @@ QtObject {
         // scheme change (which would invalidate the whole on-disk cache)
         // breaks the harness instead of going unnoticed.
         sc.add("Thumbnail cache key is canonical SHA-1 (B1)", function (done) {
-          var k = Backend.ThumbnailProvider.cacheKey("omafiles-b1|42")
-          var expected = "244adfd729888c0a4499250ebb2e9f41d7243600" // sha1("omafiles-b1|42")
+          var k = Backend.ThumbnailProvider.cacheKey("kura-b1|42")
+          var expected = "7d7b8b9200f4696970479207cefc4305e8959ec8" // sha1("kura-b1|42")
           var hexOk = /^[0-9a-f]{40}$/.test(k)
-          var stable = Backend.ThumbnailProvider.cacheKey("omafiles-b1|42") === k
+          var stable = Backend.ThumbnailProvider.cacheKey("kura-b1|42") === k
           done(hexOk && stable && k === expected,
                "cacheKey=" + k + (k === expected ? "" : " (expected " + expected + ")"))
         })

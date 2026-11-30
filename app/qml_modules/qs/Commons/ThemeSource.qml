@@ -1,18 +1,18 @@
 pragma Singleton
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // Theme source of the Qt6 frontend. SYSTEM PARITY, not
-// of a specific theme: instead of fixed colors, it reads EXACTLY the same
-// sources as the real Omarchy qs.Commons —
-//   ~/.local/state/omarchy/current/theme/colors.toml  (foundational palette)
-//   ~/.local/state/omarchy/current/theme/shell.toml    (surfaces/typography)
-//   ~/.config/omarchy/shell.toml                        (machine override)
+// of a specific theme: instead of fixed colors, it reads the system's
+// matugen-generated palette —
+//   $XDG_CONFIG_HOME/kura/colors.toml       (Kura template, preferred)
+//   $XDG_CONFIG_HOME/quickshell/Colors.qml   (fallback: same palette)
+//   $XDG_STATE_HOME/kura/current/theme/...   (optional per-theme palette)
+//   $XDG_CONFIG_HOME/kura/shell.toml         (machine overrides)
 // — replicating its parsing (loadColors/parseShell of Color.qml). A Timer
-// polls the files and, if they change, reloads: on switching theme in Omarchy,
-// the standalone Qt6 follows it LIVE just like Quickshell (which uses FileView).
-// Quickshell.Io doesn't exist here; a synchronous XMLHttpRequest reads the
-// local files (they're ~KB, polled every 1.5 s: negligible cost).
+// polls the files and, if they change, reloads: on switching theme,
+// the standalone Qt6 follows it LIVE. A synchronous XMLHttpRequest reads
+// the local files (they're ~KB, polled every 1.5 s: negligible cost).
 //
 // cornerRadius and gapsOut mirror Hyprland's decoration:rounding and
 // general:gaps_out, read via hyprctl -j (async, same as the real shell).
@@ -22,10 +22,23 @@ QtObject {
   id: src
 
   readonly property string home: Backend.Env.get("HOME")
-  readonly property string themeDir: home + "/.local/state/omarchy/current/theme"
+  readonly property string configHome: {
+    var v = Backend.Env.get("XDG_CONFIG_HOME")
+    return (v && v.charAt(0) === "/") ? v : home + "/.config"
+  }
+  readonly property string stateHome: {
+    var v = Backend.Env.get("XDG_STATE_HOME")
+    return (v && v.charAt(0) === "/") ? v : home + "/.local/state"
+  }
+  readonly property string themeDir: stateHome + "/kura/current/theme"
   readonly property string colorsPath: themeDir + "/colors.toml"
   readonly property string shellPath: themeDir + "/shell.toml"
-  readonly property string userShellPath: home + "/.config/omarchy/shell.toml"
+  readonly property string userShellPath: configHome + "/kura/shell.toml"
+  // Matugen outputs (the system theme pipeline): a Kura-specific palette
+  // when the template is installed, and the Quickshell Colors.qml fallback
+  // that every themed app on this desktop already follows.
+  readonly property string kuraColorsPath: configHome + "/kura/colors.toml"
+  readonly property string quickshellColorsPath: configHome + "/quickshell/Colors.qml"
 
   // Foundational palette (colors.toml). Fallbacks = those of the real Color.qml.
   property color foreground: "#cacccc"
@@ -82,6 +95,21 @@ QtObject {
     if (urg) urgent = urg
   }
 
+  // Matugen also renders a Qt singleton (Colors.qml) for the shell. Parse
+  // its `readonly property color name: "#hex"` lines so Kura follows the
+  // same palette even when the Kura-specific template isn't installed.
+  function _loadQmlColors(raw) {
+    var map = ({})
+    var re = /property\s+color\s+([A-Za-z0-9_]+)\s*:\s*["'](#[0-9A-Fa-f]{6})["']/g
+    var m
+    while ((m = re.exec(String(raw || ""))) !== null)
+      map[m[1]] = m[2]
+    if (map.background) background = map.background
+    if (map.text) foreground = map.text
+    if (map.primary) accent = map.primary
+    if (map.textMuted) muted = map.textMuted
+  }
+
   function _parseShell(raw) {
     var parsed = ({})
     var text = String(raw || "")
@@ -106,11 +134,18 @@ QtObject {
     var colorsRaw = _read(colorsPath)
     var shellRaw = _read(shellPath)
     var userRaw = _read(userShellPath)
-    var combined = colorsRaw + "" + shellRaw + "" + userRaw
+    var kuraRaw = _read(kuraColorsPath)
+    var quickshellRaw = _read(quickshellColorsPath)
+    var combined = colorsRaw + "|" + shellRaw + "|" + userRaw + "|"
+      + kuraRaw + "|" + quickshellRaw
     if (combined === _lastRaw)
       return
     _lastRaw = combined
-    _loadColors(colorsRaw)
+    // Prefer the Kura-specific matugen template, then the shared Quickshell
+    // palette, then a per-theme colors.toml.
+    if (kuraRaw) _loadColors(kuraRaw)
+    else if (quickshellRaw) _loadQmlColors(quickshellRaw)
+    else _loadColors(colorsRaw)
     var merged = ({})
     var themeDict = _parseShell(shellRaw)
     var userDict = _parseShell(userRaw)
@@ -163,8 +198,8 @@ QtObject {
     }
   }
 
-  // Polling of the active theme: on switching theme in Omarchy (or running
-  // `omarchy display text size`), the standalone picks it up in <=1.5 s.
+  // Polling of the active theme: on switching theme (or changing the
+  // configured text size), the standalone picks it up in <=1.5 s.
   property Timer _poll: Timer {
     interval: 1500
     running: true

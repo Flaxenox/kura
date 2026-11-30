@@ -39,7 +39,7 @@ void TerminalResolver::launchTerminal(const QString &directory) {
       // desktop (test-hygiene finding, architectural audit 2026-08-17 --
       // same class of bug as NavigationController::openWithDefault()'s
       // identical fix earlier the same day).
-      if (qEnvironmentVariable("OMAFILES_SELFCHECK") == "1") return;
+      if (qEnvironmentVariable("KURA_SELFCHECK") == "1") return;
 
       QProcess process;
       process.setProgram(exe);
@@ -59,7 +59,7 @@ void TerminalResolver::launchTerminal(const QString &directory) {
 
 void TerminalResolver::copyText(const QString &text) {
   emit copied(text);
-  if (qEnvironmentVariable("OMAFILES_SELFCHECK") == "1") return;
+  if (qEnvironmentVariable("KURA_SELFCHECK") == "1") return;
   if (QClipboard *clipboard = QGuiApplication::clipboard()) {
     clipboard->setText(text);
   }
@@ -92,7 +92,7 @@ void TerminalResolver::copyPathsRelative(const QStringList &paths, const QString
 #include <QMimeData>
 
 void TerminalResolver::copyPathsUri(const QStringList &paths) {
-  if (qgetenv("OMAFILES_SELFCHECK") == "1") return;
+  if (qgetenv("KURA_SELFCHECK") == "1") return;
   QList<QUrl> urls;
   for (const QString &p : paths) {
     urls << QUrl::fromLocalFile(p);

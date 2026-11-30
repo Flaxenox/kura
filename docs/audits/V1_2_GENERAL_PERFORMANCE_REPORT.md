@@ -1,6 +1,6 @@
-# V1.2 General Performance Audit — OmaFiles
+# V1.2 General Performance Audit — Kura
 
-**Repo**: `/home/josema/Projects/omafiles`, branch `v1.2-dev`
+**Repo**: `/home/josema/Projects/kura`, branch `v1.2-dev`
 **Date**: 2026-08-19
 **Scope**: follow-up to the startup-performance audit (`V1_2_STARTUP_PERFORMANCE_REPORT.md`) — general runtime performance (navigation, listing, search, file ops, v1.1/v1.2 feature runtime cost), per josema's "sí, rendimiento en general". Extended afterward with a general code-quality review ("algo que veas mal, innecesario, optimizable") — the "Code-quality fixes" section below covers that follow-up work. No commits/pushes/tags/merges — everything below is uncommitted on `v1.2-dev`.
 
@@ -45,7 +45,7 @@ Running the full `--selfcheck` suite with that test in place **segfaulted 100% o
 ### Root-cause work done
 
 **Round 1 (plain build):**
-- **`gdb --batch -ex run -ex "thread apply all bt" -ex quit --args ./build/omafiles-standalone --selfcheck`** (launching as a direct child of gdb sidesteps this system's `ptrace_scope=1`, which blocks attaching to an already-running process). Crash: **Thread 1 (main thread)**, inside `QV4::Object::insertMember` → `QV4::Object::internalPut` → `QV4::Runtime::StoreElement::call` — the QML JS engine crashing during a plain property/array store, not inside any of this app's own C++ code. All background threads (thread-pool workers, `QDBusConnection`, `WaylandEventThr`, `QQmlThread`) were idle/waiting at the time, arguing against a simple "two threads touch the same memory at once" race.
+- **`gdb --batch -ex run -ex "thread apply all bt" -ex quit --args ./build/kura-standalone --selfcheck`** (launching as a direct child of gdb sidesteps this system's `ptrace_scope=1`, which blocks attaching to an already-running process). Crash: **Thread 1 (main thread)**, inside `QV4::Object::insertMember` → `QV4::Object::internalPut` → `QV4::Runtime::StoreElement::call` — the QML JS engine crashing during a plain property/array store, not inside any of this app's own C++ code. All background threads (thread-pool workers, `QDBusConnection`, `WaylandEventThr`, `QQmlThread`) were idle/waiting at the time, arguing against a simple "two threads touch the same memory at once" race.
 - **Isolation 1**: disabled just the new test (kept the fix) → **147/147 clean, 3/3**. The *test's* real-navigation pattern triggers it, not the fix.
 - **Isolation 2** (decisive): reverted `FolderCountState.qml` to its pre-fix code, kept the test → **crashed 3/3, identical symptom**. Conclusively pre-existing, unrelated to the fix.
 - **Isolation 3**: added navigate-away cleanup at the end of the test → crash persisted, just shifted to a different later test.
@@ -96,7 +96,7 @@ For the **active-slot** panel (the always-alive, opacity:0 panel that preloads w
 ### Verification
 
 - **15-run ASan batch** (background job, `build-asan/` — `-fsanitize=address,undefined -g -O1`) with the fix applied: **0 crashes across all 15** (`DEADLYSIGNAL` appears in none of the 15 stdout logs) — versus 100% (7+/7+) before the fix, across every prior reproduction attempt this session.
-- **5 consecutive clean runs** of the normal Release `build/omafiles-standalone --selfcheck`: **148/148 passing every time**, 0 crashes, 0 flakes.
+- **5 consecutive clean runs** of the normal Release `build/kura-standalone --selfcheck`: **148/148 passing every time**, 0 crashes, 0 flakes.
 - All temporary diagnostic traces (`SelfCheckOut.line()` calls added to `FolderCountState.qml`/`FileListRow.qml` for this investigation) and the temporary crash-repro selfcheck test were fully removed afterward — confirmed via `git diff` that `FileListRow.qml` is byte-identical to its pre-investigation state (the fix touches only `BackgroundPanel.qml`).
 - A dedicated regression test for this specific fix was **not** added: the crash was inherently timing-sensitive to reproduce reliably even *with* the bug present (needed a specific point deep in a long, multi-test run), so a fast, deterministic unit test asserting "no crash" isn't practical, and a test asserting `panelPath === effectivePath` structurally would need new alias plumbing into `BackgroundPanel`/`BackgroundListDelegate` purely for testability with no other benefit. The fix is small, self-evidently correct (both branches of `effectivePath` are what `panelPath` should have meant all along), and covered by the general "the whole suite must not crash" bar every run already enforces.
 

@@ -1,10 +1,10 @@
 # Maintainer: Josema <josema@example.com>
-pkgname=omafiles
+pkgname=kura
 pkgver=1.0.1
 pkgrel=1
 pkgdesc="A high-performance, native Qt6 file manager designed around the DHH philosophy"
 arch=('x86_64')
-url="https://github.com/Flaxenox/omafiles"
+url="https://github.com/Flaxenox/kura"
 license=('MIT')
 # qt6-base: Core/Gui/Qml/Quick/DBus/Network. qt6-declarative: Quick/
 # QuickControls2/the QML tooling (qmltyperegistrar/qmlcachegen) CMakeLists.txt
@@ -47,11 +47,11 @@ optdepends=('tracker3: faster global filename search'
 # qt6-declarative, already in `depends` above (confirmed via `pacman -Qo`,
 # V1_1_P1_PACKAGING). Dropped.
 makedepends=('cmake' 'ninja')
-source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Flaxenox/omafiles/archive/v${pkgver}.tar.gz")
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/Flaxenox/kura/archive/v${pkgver}.tar.gz")
 # NOTE: the v1.0.1 tag referenced below exists on the upstream (Percius04)
 # repository; update pkgver/tag and the sha256sums below if packaging a fork
 # tag. Real hash of the v1.0.1 tag's actual GitHub archive -- verified against
-# the EXACT source= URL above (https://github.com/Flaxenox/omafiles/archive/v1.0.1.tar.gz),
+# the EXACT source= URL above (https://github.com/Flaxenox/kura/archive/v1.0.1.tar.gz),
 # not the GitHub API's /tarball/ endpoint, which produces a byte-different
 # (but content-identical) archive under a different top-level dir naming --
 # confirmed empirically, not assumed (V1_1_RELEASE_1_0_1). Tag v1.0.1 points
@@ -66,7 +66,7 @@ sha256sums=('97978f01887d412ca4b521fbe6001af80a73ba23bc00e05dadbad68b42c9af67')
 build() {
   cd "${pkgname}-${pkgver}"
   # CMAKE_INSTALL_PREFIX alone does NOT control where this project installs --
-  # OMAFILES_{BIN,DATA,QML}_INSTALL_DIR are separate CACHE variables that
+  # KURA_{BIN,DATA,QML}_INSTALL_DIR are separate CACHE variables that
   # default to $HOME/.local/... for the documented no-root per-user dev
   # workflow. Without overriding them here, `DESTDIR="$pkgdir" cmake --install`
   # would write into the PACKAGE BUILDER's own home directory instead of
@@ -74,9 +74,9 @@ build() {
   # audit 2026-08-16).
   cmake -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
-    -DOMAFILES_BIN_INSTALL_DIR=/usr/bin \
-    -DOMAFILES_DATA_INSTALL_DIR=/usr/share \
-    -DOMAFILES_QML_INSTALL_DIR=/usr/lib/qt6/qml
+    -DKURA_BIN_INSTALL_DIR=/usr/bin \
+    -DKURA_DATA_INSTALL_DIR=/usr/share \
+    -DKURA_QML_INSTALL_DIR=/usr/lib/qt6/qml
   cmake --build build
 }
 

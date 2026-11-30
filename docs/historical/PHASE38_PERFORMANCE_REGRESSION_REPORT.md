@@ -1,4 +1,4 @@
-# OmaFiles — Phase 38: Performance Regression Gate Report
+# Kura — Phase 38: Performance Regression Gate Report
 
 **Harness:** `bench/bench-gate.py`  
 **Baseline Snapshot:** v0.9.0-rc1-pre2 (2026-08-15T00:14:43Z)  

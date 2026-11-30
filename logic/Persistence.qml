@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // On-disk persistence -- sixteenth component extracted from core, and the
 // first that takes a group of Process out of the main file. Owns the
@@ -18,7 +18,7 @@ import Omafiles.Backend as Backend
 // Phase 6.A (josema): the I/O no longer launches shell processes. Previously each
 // read was a `cat` (ProcessRunner→QProcess) and each write a
 // `bash -c 'mkdir -p ... && printf > ...'` (Detached); now everything goes
-// through Omafiles.Services.JsonStore, a thin adapter over the C++ backend
+// through Kura.Services.JsonStore, a thin adapter over the C++ backend
 // (QFile/QSaveFile/QJsonDocument). The parsing is in C++, the write is
 // atomic and there are no forks. The observable contract is the same: read() is still
 // async (loaded arrives on the next cycle). loadSession() was removed with
@@ -30,7 +30,7 @@ Item {
   property Item tabOps: null
 
   // Fire-and-forget write of a JSON to disk -- JsonStore.write creates the
-  // folder ~/.local/state/omafiles/ if needed and writes
+  // folder ~/.local/state/kura/ if needed and writes
   // atomically. None of the 4 calls below needs to know when
   // it finishes, so the return value and the saved signal are ignored.
   function _saveJson(path, data) {
@@ -54,7 +54,7 @@ Item {
   // session persistence across restarts.
   // restoring it after a real restart of the shell.
   // Written for compatibility only -- startup never restores it (a plain
-  // launch always opens a single "$HOME" panel, see OmafilesContent.open()).
+  // launch always opens a single "$HOME" panel, see KuraContent.open()).
   function saveSession() {
     tabOps.saveActiveTab()
     var snapshot = TabsState.tabs.map(function (t) { return { path: t.path } })

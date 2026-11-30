@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Indexed GLOBAL search for the Omafiles magnifier: queries the index that the
+# Indexed GLOBAL search for the Kura magnifier: queries the index that the
 # system already maintains (doesn't walk the disk) and returns absolute paths.
 #
 # Backends, in order of preference (Priority 1/2 of the assignment):

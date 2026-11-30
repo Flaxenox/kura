@@ -1,4 +1,4 @@
-# OmaFiles v1.0.1 — Release Report
+# Kura v1.0.1 — Release Report
 
 Tag `v1.0.1` created and pushed. This document records exactly what was
 tagged, what the real checksum is, and — critically — what this release
@@ -22,7 +22,7 @@ the packaging work already done on `v1.1-dev`.
 
 **Version-consistency check — result: inconsistent, by design (see §5).**
 `master@8ecdb80`'s own `CMakeLists.txt` still declares
-`project(omafiles VERSION 1.0.0 ...)`. The `1.0.1` version this release is
+`project(kura VERSION 1.0.0 ...)`. The `1.0.1` version this release is
 tagged and packaged as exists only in the tag name, the `CHANGELOG.md`
 entry, and `packaging/arch/PKGBUILD`'s `pkgver` — **not** inside the
 tagged source tree's own build-system version declaration. This was found
@@ -40,7 +40,7 @@ scoping choice for `1.0.1`, not a defect to silently work around.
 | Type | Annotated (`git cat-file -t v1.0.1` → `tag`) |
 | Target commit | `8ecdb800f12d375dd400fa58f8fc7cc983b96902` |
 | Tag object | `8939cf72702a8b4ff2c095ef640544769a6142d9` |
-| Message | `OmaFiles 1.0.1 - Trash freeze hotfix` |
+| Message | `Kura 1.0.1 - Trash freeze hotfix` |
 | Pushed | Yes — `origin/v1.0.1` (confirmed via `git ls-remote`; explicitly confirmed with josema first, since pushing wasn't blanket-authorized and was needed specifically to fetch the real GitHub archive for the checksum in §3) |
 
 ---
@@ -48,7 +48,7 @@ scoping choice for `1.0.1`, not a defect to silently work around.
 ## 3. Source tarball & checksum
 
 **Source URL** (exactly matching `PKGBUILD`'s `source=` line):
-`https://github.com/Percius04/omafiles/archive/v1.0.1.tar.gz`
+`https://github.com/Percius04/kura/archive/v1.0.1.tar.gz`
 
 **Real SHA256**: `97978f01887d412ca4b521fbe6001af80a73ba23bc00e05dadbad68b42c9af67`
 
@@ -59,7 +59,7 @@ Verified carefully, not assumed:
   URL `PKGBUILD` actually uses (`archive/v1.0.1.tar.gz`).
 - **Found a real gotcha**: the API endpoint produces a **byte-different**
   archive (different top-level directory naming convention:
-  `Percius04-omafiles-<short-sha>` vs. `omafiles-1.0.1`), with a different
+  `Percius04-kura-<short-sha>` vs. `kura-1.0.1`), with a different
   SHA256 (`630d446d...`) despite identical decompressed content. The two
   plain-archive URLs (`archive/v1.0.1.tar.gz` and
   `archive/refs/tags/v1.0.1.tar.gz`) are byte-identical
@@ -68,7 +68,7 @@ Verified carefully, not assumed:
   download fail checksum verification, despite both artifacts being
   "correct" in a content sense — the task's own explicit warning ("must
   correspond to the actual source= URL") was directly validated by this.
-- Manually inspected the tarball's contents: top-level dir `omafiles-1.0.1/`
+- Manually inspected the tarball's contents: top-level dir `kura-1.0.1/`
   (matches `${pkgname}-${pkgver}` that `PKGBUILD`'s `build()`/`package()`
   `cd` into), `CMakeLists.txt` inside confirms `VERSION 1.0.0` (§1's
   finding, independently re-confirmed from the actual downloaded artifact).
@@ -102,9 +102,9 @@ Re-verified against the actual downloaded/built source, not just re-read:
   `qt6-webengine`, `glib2`, `zip`, `unzip`, `python-gobject`; all 8
   `optdepends` entries matching README's table.
 - Install paths / `CMake` arguments: confirmed via the actual package file
-  listing (`pacman -Qlp`) — binary at `/usr/bin/omafiles`, backend plugin
-  at `/usr/lib/qt6/qml/Omafiles/Backend/`, full resource tree at
-  `/usr/share/omafiles/`, icons at `/usr/share/icons/hicolor/...`.
+  listing (`pacman -Qlp`) — binary at `/usr/bin/kura`, backend plugin
+  at `/usr/lib/qt6/qml/Kura/Backend/`, full resource tree at
+  `/usr/share/kura/`, icons at `/usr/share/icons/hicolor/...`.
 
 ---
 
@@ -124,13 +124,13 @@ download rather than reusing any locally cached source).
 source download (from the real, now-public `v1.0.1` tag) → checksum
 verification (would have hard-failed on any mismatch — didn't) →
 `cmake`/`ninja` build → `package()` → `.PKGINFO`/`.BUILDINFO`/`.MTREE`
-generation → `omafiles-1.0.1-1-x86_64.pkg.tar.zst` produced.
+generation → `kura-1.0.1-1-x86_64.pkg.tar.zst` produced.
 
 Verified from the real build artifacts:
 - **Installed file layout**: full listing above (§4), matches expectations
   exactly.
 - **Python D-Bus integrations**: `dbus-app-open.py`, `dbus-filechooser.py`,
-  `dbus-filemanager1.py` present under `/usr/share/omafiles/scripts/`,
+  `dbus-filemanager1.py` present under `/usr/share/kura/scripts/`,
   executable (`-rwxr-xr-x`, preserved through the whole pipeline).
 - **Desktop integration**: `install-integrations.sh` present, executable.
   **Not** re-run live for this specific check (already isolated-tested
@@ -141,13 +141,13 @@ Verified from the real build artifacts:
   information.
 - **`/usr` paths**: confirmed via `pacman -Qlp` — everything under `/usr`,
   nothing elsewhere.
-- **No `$HOME` modification**: `find ~/.local/share/omafiles
-  ~/.config/omafiles ~/.local/state/omafiles -mmin -5` immediately after
+- **No `$HOME` modification**: `find ~/.local/share/kura
+  ~/.config/kura ~/.local/state/kura -mmin -5` immediately after
   the build returned nothing — confirmed empty, not assumed.
 - **No files escaping the package staging root**: `makepkg`'s own fakeroot
   containment plus the `$HOME` check above both confirm this; the one
   warning `makepkg` itself raised — "El paquete contiene referencias a
-  $srcdir" for `omafiles-backend_qml_module_dir_map.qrc` — is a pre-existing
+  $srcdir" for `kura-backend_qml_module_dir_map.qrc` — is a pre-existing
   Qt/CMake `qt_add_qml_module` build artifact (present before any change in
   this session, unrelated to this task's edits) that embeds the ephemeral
   build path as a string inside a `.qrc` resource-map file. Not a
@@ -169,7 +169,7 @@ built package's own metadata:
 
 | Check | Result |
 |---|---|
-| `pkgname` | `omafiles` — matches the project, lowercase, no illegal characters ✓ |
+| `pkgname` | `kura` — matches the project, lowercase, no illegal characters ✓ |
 | `pkgver` | `1.0.1` — matches the tag (`v` prefix correctly stripped) ✓ |
 | `pkgrel` | `1` — correct for a first package of this `pkgver` ✓ |
 | `source` | Resolves to a real, public, tagged GitHub archive ✓ |
@@ -205,8 +205,8 @@ time of this report):
 - `install-integrations.sh`'s path fix — a `/usr`-installed `v1.0.1`
   package would still hit the pre-existing bug where "open folder"/"show in
   file manager"/the FileChooser portal silently break, because `Exec=`
-  paths get generated pointing at `$HOME/.local/share/omafiles` instead of
-  the real `/usr/share/omafiles` install.
+  paths get generated pointing at `$HOME/.local/share/kura` instead of
+  the real `/usr/share/kura` install.
 - `APP_VERSION` exposure to QML — `Backend.Env.version()` does not exist in
   this tagged source; nothing in the running app can report its own
   version at runtime.

@@ -1,8 +1,8 @@
-# Informe de remediación P0 — OmaFiles
+# Informe de remediación P0 — Kura
 
 **Fecha:** 2026-08-16 · **Rama:** `v1.0-dev` · **Alcance:** exclusivamente los 5 hallazgos P0 de `FINAL_HEALTH_REPORT.md`. Ningún P1/P2 tocado. Ninguna refactorización ni consolidación/descomposición fuera de lo estrictamente necesario para cerrar cada hallazgo.
 
-Metodología seguida en los cinco casos: reproducir primero contra el código real (no confiar en el hallazgo del audit sin verificarlo), aplicar el cambio mínimo robusto, instalar de verdad (`cmake --install`, ya que la app carga QML/scripts desde `~/.local/share/omafiles`, no desde el árbol fuente salvo en modo desarrollo), y verificar con un selfcheck de regresión nuevo que además se demostró que **detecta** el fallo revirtiendo temporalmente el fix y confirmando que el test pasa a FAIL.
+Metodología seguida en los cinco casos: reproducir primero contra el código real (no confiar en el hallazgo del audit sin verificarlo), aplicar el cambio mínimo robusto, instalar de verdad (`cmake --install`, ya que la app carga QML/scripts desde `~/.local/share/kura`, no desde el árbol fuente salvo en modo desarrollo), y verificar con un selfcheck de regresión nuevo que además se demostró que **detecta** el fallo revirtiendo temporalmente el fix y confirmando que el test pasa a FAIL.
 
 ---
 
@@ -28,7 +28,7 @@ Metodología seguida en los cinco casos: reproducir primero contra el código re
 
 **Causa raíz según el audit:** `logic/ActionEngine.qml` usa `list.contentY`/`list.positionViewAtBeginning()` sin declarar `property Item list` ni recibirlo de `ControllerRegistry.qml` (a diferencia de `SearchOps`/`TabOps`/`NavigationController`, que sí lo hacen) → se afirmaba que provocaba un `ReferenceError` en cada `enterArchive()`.
 
-**Lo que encontré al reproducirlo de verdad:** revertí el fix, reinstalé el binario real y ejecuté un selfcheck que entra en un .zip real — **no crashea**. QML resuelve `list` en tiempo de ejecución porque los `id` se propagan a través de la cadena de contextos de objetos anidados declarativamente (`ActionEngine` se instancia dentro de `ControllerRegistry.qml`, que se instancia dentro de `OmafilesContent.qml`, que también contiene `MainLayout.qml` con `id: list`) — el mismo motivo por el que el propio código comenta que `root: registry.root` sí necesita cualificarse explícitamente (por colisión de nombre con una propiedad local; `list` no colisiona con nada, así que se resuelve solo). Verificado con trazas (`SelfCheckOut.line`) en el binario real, no solo leyendo código.
+**Lo que encontré al reproducirlo de verdad:** revertí el fix, reinstalé el binario real y ejecuté un selfcheck que entra en un .zip real — **no crashea**. QML resuelve `list` en tiempo de ejecución porque los `id` se propagan a través de la cadena de contextos de objetos anidados declarativamente (`ActionEngine` se instancia dentro de `ControllerRegistry.qml`, que se instancia dentro de `KuraContent.qml`, que también contiene `MainLayout.qml` con `id: list`) — el mismo motivo por el que el propio código comenta que `root: registry.root` sí necesita cualificarse explícitamente (por colisión de nombre con una propiedad local; `list` no colisiona con nada, así que se resuelve solo). Verificado con trazas (`SelfCheckOut.line`) en el binario real, no solo leyendo código.
 
 **Qué hice de todos modos:** apliqué el fix igualmente — `property Item list: null` en `ActionEngine.qml` + `list: registry.list` en `ControllerRegistry.qml` — porque es la práctica correcta, consistente con sus tres hermanos, y de riesgo cero. Es endurecimiento defensivo (deja de depender de una resolución implícita de contexto QML, frágil ante refactors futuros), no la corrección de un crash real.
 
@@ -54,7 +54,7 @@ Metodología seguida en los cinco casos: reproducir primero contra el código re
 
 ## P0-3 — Symlink en extracción de archivos comprimidos: FIXED
 
-**Causa raíz confirmada:** `logic/ActionEngine.qml::openFileInArchive()` calcula la ruta de caché como `~/.cache/omafiles/archive-open/<SHA-1(archivePath+miembro)>/<nombre>` — determinista, sin sal, calculable offline por cualquiera que conozca esos dos strings — y extrae con `unzip -p ... > out` (redirección de shell). Si `out` ya existe como symlink, la redirección **sigue el enlace** y escribe a través de él.
+**Causa raíz confirmada:** `logic/ActionEngine.qml::openFileInArchive()` calcula la ruta de caché como `~/.cache/kura/archive-open/<SHA-1(archivePath+miembro)>/<nombre>` — determinista, sin sal, calculable offline por cualquiera que conozca esos dos strings — y extrae con `unzip -p ... > out` (redirección de shell). Si `out` ya existe como symlink, la redirección **sigue el enlace** y escribe a través de él.
 
 **Explotación reproducida:** planté un symlink en la ruta de caché exacta apuntando a un fichero "víctima"; llamé a `openFileInArchive()` sobre un .zip real con un miembro cuyo contenido era `PWNED_CONTENT`; el fichero víctima terminó con ese contenido — **confirmado explotable antes del fix**.
 
@@ -87,25 +87,25 @@ Metodología seguida en los cinco casos: reproducir primero contra el código re
 
 Hallazgos confirmados empíricamente, todos reales:
 
-1. **URL/`source=` del PKGBUILD apuntaban a `github.com/omafiles/omafiles`** → `curl` confirma **404** real. El remoto real es `github.com/Percius04/omafiles` → `curl` confirma **200**.
+1. **URL/`source=` del PKGBUILD apuntaban a `github.com/kura/kura`** → `curl` confirma **404** real. El remoto real es `github.com/Percius04/kura` → `curl` confirma **200**.
 2. **`license=('GPL3')`** era incorrecto — el `LICENSE` del repo es **MIT**.
 3. **Falta la dependencia de `Qt6::Pdf`** — en Arch la provee el paquete `qt6-webengine` (confirmado: `pacman -Qo` sobre `libQt6Pdf.so` real en este sistema), y no estaba en `depends`. Sin ella, `find_package(Qt6 REQUIRED COMPONENTS ... Pdf ...)` falla al configurar en una máquina limpia.
-4. **`CMAKE_INSTALL_PREFIX` no controla las rutas de instalación** — confirmado: son variables `CACHE PATH` independientes (`OMAFILES_BIN_INSTALL_DIR`, `OMAFILES_DATA_INSTALL_DIR`, `OMAFILES_QML_INSTALL_DIR`) que por defecto apuntan a `$HOME/.local/...` (diseño intencional para el flujo de desarrollo sin root, documentado en el propio `CMakeLists.txt` y en `README.md`). El PKGBUILD nunca las sobreescribía → `DESTDIR="$pkgdir" cmake --install` habría escrito en el **`$HOME` real de quien compila el paquete** en lugar de en `$pkgdir`, rompiendo `makepkg` por completo.
+4. **`CMAKE_INSTALL_PREFIX` no controla las rutas de instalación** — confirmado: son variables `CACHE PATH` independientes (`KURA_BIN_INSTALL_DIR`, `KURA_DATA_INSTALL_DIR`, `KURA_QML_INSTALL_DIR`) que por defecto apuntan a `$HOME/.local/...` (diseño intencional para el flujo de desarrollo sin root, documentado en el propio `CMakeLists.txt` y en `README.md`). El PKGBUILD nunca las sobreescribía → `DESTDIR="$pkgdir" cmake --install` habría escrito en el **`$HOME` real de quien compila el paquete** en lugar de en `$pkgdir`, rompiendo `makepkg` por completo.
 5. **Tag `v0.9.0` no es ancestro de `v1.0-dev`** — confirmado con `git merge-base --is-ancestor`. El `sha256sums` del PKGBUILD, aunque se corrigiera la URL, apuntaría a una versión anterior a estos mismos fixes.
 
 **Fix aplicado en `packaging/arch/PKGBUILD`:**
-- `url=`/`source=` → `Percius04/omafiles`.
+- `url=`/`source=` → `Percius04/kura`.
 - `license=('MIT')`.
 - `depends+=('qt6-webengine')`.
-- `build()` ahora pasa `-DOMAFILES_BIN_INSTALL_DIR=/usr/bin -DOMAFILES_DATA_INSTALL_DIR=/usr/share -DOMAFILES_QML_INSTALL_DIR=/usr/lib/qt6/qml` — **sin tocar los valores por defecto en `CMakeLists.txt`**, que siguen siendo `$HOME/.local/...` para no romper el flujo de desarrollo documentado. Es el PKGBUILD el que estaba mal, no el CMake.
+- `build()` ahora pasa `-DKURA_BIN_INSTALL_DIR=/usr/bin -DKURA_DATA_INSTALL_DIR=/usr/share -DKURA_QML_INSTALL_DIR=/usr/lib/qt6/qml` — **sin tocar los valores por defecto en `CMakeLists.txt`**, que siguen siendo `$HOME/.local/...` para no romper el flujo de desarrollo documentado. Es el PKGBUILD el que estaba mal, no el CMake.
 - `sha256sums` se deja como estaba, marcado `FIXME` en el propio fichero: **decisión que corresponde a josema** (cortar un tag nuevo de `v1.0-dev` con estos fixes y regenerar el hash), no algo que deba decidir ni ejecutar yo — crear/empujar tags es una acción de release, fuera del alcance de "arreglar bugs P0".
 
 **Verificación real, no solo lectura de código:**
-- `cmake -S . -B <tmp> -G Ninja -DCMAKE_BUILD_TYPE=Release -DOMAFILES_BIN_INSTALL_DIR=/usr/bin -DOMAFILES_DATA_INSTALL_DIR=/usr/share -DOMAFILES_QML_INSTALL_DIR=/usr/lib/qt6/qml` → configura limpio (solo el aviso benigno de política `QTP0001` de Qt).
+- `cmake -S . -B <tmp> -G Ninja -DCMAKE_BUILD_TYPE=Release -DKURA_BIN_INSTALL_DIR=/usr/bin -DKURA_DATA_INSTALL_DIR=/usr/share -DKURA_QML_INSTALL_DIR=/usr/lib/qt6/qml` → configura limpio (solo el aviso benigno de política `QTP0001` de Qt).
 - `cmake --build <tmp>` → build limpio, 0 errores, 55/55 objetivos.
-- `DESTDIR=<tmp-pkgroot> cmake --install <tmp>` → todo el árbol queda bajo `<tmp-pkgroot>/usr/{bin,lib/qt6/qml,share/omafiles,share/icons}/...`, confirmado con `find`. **Confirmado que el `$HOME` real no se tocó** (ningún fichero más reciente que el build en `~/.local/...`).
-- Binario instalado presente y con permisos de ejecución en `<tmp-pkgroot>/usr/bin/omafiles`; `.so` del backend presente en la ruta QML correcta.
-- **Límite honesto:** no pude probar el fallback de `resolveResourceDir()` a `/usr/share/omafiles` en tiempo de ejecución en *esta* máquina, porque el candidato 1 (`OMAFILES_SOURCE_DIR`, el árbol fuente de desarrollo) sigue existiendo aquí y siempre gana. Esto es inherente a probar en la máquina de desarrollo, no un hueco del fix: para un usuario final real que instale un paquete precompilado, esa ruta de build-time nunca existirá en su máquina, por lo que el candidato 2 (`/usr/share/omafiles`) se usará correctamente — verificado por lectura del código y por la correcta puesta en escena bajo DESTDIR.
+- `DESTDIR=<tmp-pkgroot> cmake --install <tmp>` → todo el árbol queda bajo `<tmp-pkgroot>/usr/{bin,lib/qt6/qml,share/kura,share/icons}/...`, confirmado con `find`. **Confirmado que el `$HOME` real no se tocó** (ningún fichero más reciente que el build en `~/.local/...`).
+- Binario instalado presente y con permisos de ejecución en `<tmp-pkgroot>/usr/bin/kura`; `.so` del backend presente en la ruta QML correcta.
+- **Límite honesto:** no pude probar el fallback de `resolveResourceDir()` a `/usr/share/kura` en tiempo de ejecución en *esta* máquina, porque el candidato 1 (`KURA_SOURCE_DIR`, el árbol fuente de desarrollo) sigue existiendo aquí y siempre gana. Esto es inherente a probar en la máquina de desarrollo, no un hueco del fix: para un usuario final real que instale un paquete precompilado, esa ruta de build-time nunca existirá en su máquina, por lo que el candidato 2 (`/usr/share/kura`) se usará correctamente — verificado por lectura del código y por la correcta puesta en escena bajo DESTDIR.
 
 ---
 
@@ -116,9 +116,9 @@ Hallazgos confirmados empíricamente, todos reales:
 - **Selfchecks:** **89/89**, estables en múltiples ejecuciones repetidas (antes: 85). Los 4 nuevos protegen exactamente los 4 hallazgos reproducibles (P0-2, P0-3, P0-4, y el endurecimiento de P0-1).
 - **Reproducción manual de seguridad/integridad:** hecha para P0-2 (ciclo revertir→falla→restaurar→pasa), P0-3 (mismo ciclo, exploit real confirmado con contenido `PWNED_CONTENT`), P0-4 (exploit real confirmado, fichero víctima creado antes del fix).
 - **Instalación limpia:** verificada con DESTDIR real, `$HOME` del desarrollador confirmado intacto.
-- **Rendimiento:** ninguno de los cambios toca las rutas calientes que mide `bench-gate.py` (listado de directorios, `SearchWorker`, guarda de UI) — todas dentro de ruido (±10%) en las mediciones. Las únicas rutas tocadas (copiar/mover) mostraron variación dentro de ruido salvo la tasa de borrado (`Delete Rate`, -12% a -14% en dos ejecuciones) — **no la toqué en absoluto** (`FileOperations_Remove.cpp` no aparece en el diff), así que no es atribuible a estos fixes; más probable contención de disco por las decenas de builds/instalaciones consecutivas de esta sesión. La primera medición de "Startup Wall Time" mostró una regresión disparatada (+12000%) que rastreé hasta mi propio borrado repetido de `~/.cache/omafiles/qmlcache` durante las pruebas (JIT-compilación de QML en frío) — con caché caliente, una ejecución completa de selfcheck tarda ~2s, coherente con el baseline. No hay evidencia de regresión de rendimiento real causada por estos 5 fixes.
+- **Rendimiento:** ninguno de los cambios toca las rutas calientes que mide `bench-gate.py` (listado de directorios, `SearchWorker`, guarda de UI) — todas dentro de ruido (±10%) en las mediciones. Las únicas rutas tocadas (copiar/mover) mostraron variación dentro de ruido salvo la tasa de borrado (`Delete Rate`, -12% a -14% en dos ejecuciones) — **no la toqué en absoluto** (`FileOperations_Remove.cpp` no aparece en el diff), así que no es atribuible a estos fixes; más probable contención de disco por las decenas de builds/instalaciones consecutivas de esta sesión. La primera medición de "Startup Wall Time" mostró una regresión disparatada (+12000%) que rastreé hasta mi propio borrado repetido de `~/.cache/kura/qmlcache` durante las pruebas (JIT-compilación de QML en frío) — con caché caliente, una ejecución completa de selfcheck tarda ~2s, coherente con el baseline. No hay evidencia de regresión de rendimiento real causada por estos 5 fixes.
 - **Efecto secundario observado (no un bug, nota de higiene de test):** el selfcheck de P0-3 dispara `navController.openWithDefault()` de verdad (vía `Backend.Detached.run` + `gtk-launch`), lo que abrió una ventana de terminal+editor real en el escritorio durante la verificación — limpiado manualmente. El arnés de selfcheck no es 100% inerte para esta función concreta; no se ha tocado (fuera de alcance P0).
-- **Árbol de git:** diff limpio y acotado — 11 ficheros, exactamente los relacionados con los 5 hallazgos (7 de código + 4 de selfcheck). `docs/audits/` y `omafiles-0.9.0.tar.gz` siguen sin trackear, preexistentes de la fase de auditoría anterior, no tocados en esta remediación.
+- **Árbol de git:** diff limpio y acotado — 11 ficheros, exactamente los relacionados con los 5 hallazgos (7 de código + 4 de selfcheck). `docs/audits/` y `kura-0.9.0.tar.gz` siguen sin trackear, preexistentes de la fase de auditoría anterior, no tocados en esta remediación.
 
 **¿Algún P0 sigue sin resolver?** No. **¿Riesgos nuevos introducidos?** Ninguno identificado — todos los cambios son aditivos (una comprobación más, una limpieza incondicional en vez de condicional, una propiedad explícita) sin eliminar ni debilitar ningún comportamiento existente.
 

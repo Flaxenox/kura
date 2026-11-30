@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# org.freedesktop.impl.portal.FileChooser backend for Omafiles.
+# org.freedesktop.impl.portal.FileChooser backend for Kura.
 
 import sys
 import json
@@ -12,9 +12,9 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib
 
-BUS_NAME = "org.freedesktop.impl.portal.desktop.omafiles"
+BUS_NAME = "org.freedesktop.impl.portal.desktop.kura"
 OBJECT_PATH = "/org/freedesktop/portal/desktop"
-OMAFILES_BIN = shutil.which("omafiles") or str(Path.home() / ".local" / "bin" / "omafiles")
+KURA_BIN = shutil.which("kura") or str(Path.home() / ".local" / "bin" / "kura")
 
 INTROSPECTION_XML = """
 <node>
@@ -48,7 +48,7 @@ INTROSPECTION_XML = """
     </method>
   </interface>
   
-  <interface name="org.freedesktop.impl.portal.desktop.omafiles">
+  <interface name="org.freedesktop.impl.portal.desktop.kura">
     <method name="SubmitResponse">
       <arg type="s" name="requestId" direction="in"/>
       <arg type="u" name="responseCode" direction="in"/>
@@ -84,14 +84,14 @@ def cleanup_request(handle):
         try:
             dbus_connection.unregister_object(req['registration_id'])
         except Exception as e:
-            print(f"omafiles FileChooser: failed to unregister request object at {handle}: {e}", file=sys.stderr)
+            print(f"kura FileChooser: failed to unregister request object at {handle}: {e}", file=sys.stderr)
 
 # "Re-open window" for the FileChooser portal: the picker remembers the last
 # folder it was in, and when opened again within this many seconds it jumps
 # straight back to that folder instead of resetting to $HOME (the portal
 # default for apps that don't suggest a current_folder, e.g. Brave).
 REOPEN_WINDOW_SEC = 4
-PICKER_STATE_FILE = Path.home() / ".local" / "state" / "omafiles" / "filechooser.json"
+PICKER_STATE_FILE = Path.home() / ".local" / "state" / "kura" / "filechooser.json"
 
 def load_state():
     try:
@@ -107,7 +107,7 @@ def save_state(state):
         with open(PICKER_STATE_FILE, "w") as _f:
             json.dump(state, _f)
     except Exception as e:
-        print(f"omafiles FileChooser: failed to write picker state: {e}", file=sys.stderr)
+        print(f"kura FileChooser: failed to write picker state: {e}", file=sys.stderr)
 
 def resolve_folder(folder_path, state):
     """Folder to open: an existing suggested path as-is; else the picker's
@@ -223,13 +223,13 @@ def on_filechooser_method_call(connection, sender, object_path, interface_name, 
             req['invocation'].return_value(GLib.Variant('(ua{sv})', (1, {})))
             cleanup_request(req_handle)
 
-    # Summon Omafiles (single instance)
+    # Summon Kura (single instance)
     payload = f"{folder_path}\npicker:{handle}:{mode}:{multiple_str}:{suggested_name_str}"
     try:
-        proc = Gio.Subprocess.new([OMAFILES_BIN, payload], Gio.SubprocessFlags.NONE)
+        proc = Gio.Subprocess.new([KURA_BIN, payload], Gio.SubprocessFlags.NONE)
         proc.wait_async(None, on_proc_finished, handle)
     except GLib.Error as e:
-        print(f"omafiles FileChooser: failed to launch omafiles: {e}", file=sys.stderr)
+        print(f"kura FileChooser: failed to launch kura: {e}", file=sys.stderr)
         # Return error/other code 2
         invocation.return_value(GLib.Variant('(ua{sv})', (2, {})))
         cleanup_request(handle)

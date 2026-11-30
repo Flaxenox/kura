@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../shared/Utils.js" as Utils
 
 // Navigation/history of the active panel -- twenty-second component
@@ -224,7 +224,7 @@ Item {
     // test (which legitimately calls this on success) opened a real
     // terminal+editor window on the developer's desktop (test-hygiene
     // finding, architectural audit 2026-08-17).
-    if (Backend.Env.get("OMAFILES_SELFCHECK") === "1") return
+    if (Backend.Env.get("KURA_SELFCHECK") === "1") return
     Backend.Detached.run(["bash", "-c", 'id=$(xdg-mime query default "$(xdg-mime query filetype "$1")"); [ -n "$id" ] && exec gtk-launch "$id" "$1"', "_", path])
   }
 

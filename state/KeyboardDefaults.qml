@@ -12,7 +12,7 @@ import QtQuick 2.15
 // that belongs in state/ specifically because both logic/KeyboardShortcuts.qml
 // AND core/DialogLayer.qml (for the help overlay) already import "../state"
 // freely -- putting this here needs zero new cross-layer edges. The
-// business logic that PARSES ~/.config/omafiles/keybindings.toml and
+// business logic that PARSES ~/.config/kura/keybindings.toml and
 // resolves an event against this list lives in logic/KeybindingResolver.qml
 // (state/ stays a property bag; parsing/validation is orchestration, which
 // belongs in logic/ per this project's own architecture rules).

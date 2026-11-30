@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 import "../../../shared/Utils.js" as Utils
 
@@ -202,7 +202,7 @@ QtObject {
 
         sc.add("Backend.FileOperations move cross-filesystem (best-effort /tmp)", function (done) {
           var work = sc.opsDir + "/xfs-src.txt"
-          var xfsDst = "/tmp/omafiles-selfcheck-xfs-" + Date.now() + ".txt"
+          var xfsDst = "/tmp/kura-selfcheck-xfs-" + Date.now() + ".txt"
           sc._fileOp(done, function () {
             sc._fileOp(done, function () {
               var destInfo = Backend.PreviewProvider.info(xfsDst)

@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../shared/Utils.js" as Utils
 
 // File metadata: row subtitle (size + date, or trash
@@ -10,8 +10,8 @@ Item {
   property Item root: null
 
   // Row subtitle -- size + relative date for files, only
-  // date for folders (same spirit as the "Connected" of the real
-  // composed-row examples of Omarchy: name + one line of context).
+  // date for folders (same spirit as the real
+  // composed-row examples: name + one line of context).
   // basePath: the path of the panel painting this row -- by
   // default NavState.currentPath (active panel), but a background panel must
   // pass its own (bgPanel.modelData.path) or the "in the

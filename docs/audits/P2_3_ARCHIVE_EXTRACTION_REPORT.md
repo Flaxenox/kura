@@ -21,7 +21,7 @@
 
 **Navigating inside the archive:** `NavigationController.enter(entry)`, when `ArchiveState.inArchive` was already true, branched *inline* (not by calling a named function): a folder row mutated `ArchiveState.archiveSubPath` directly and called `actionEngine.refreshArchiveListing()`; a file row called `actionEngine.openFileInArchive(entry)`.
 
-**Opening a file inside the archive:** `openFileInArchive(entry)` extracted *only that member* to a SHA-1-keyed cache path under `~/.cache/omafiles/archive-open/` via a shell one-liner (`unzip -p`/`7z x -so`/`unrar p`/`tar xf -O`, redirected with `rm -rf -- outDir && mkdir -p -- outDir && ...` — the P0-3 symlink-safety fix from the forensic audit), then on success called `navController.openWithDefault(outPath)` from `archiveOpenProc.onFinished`.
+**Opening a file inside the archive:** `openFileInArchive(entry)` extracted *only that member* to a SHA-1-keyed cache path under `~/.cache/kura/archive-open/` via a shell one-liner (`unzip -p`/`7z x -so`/`unrar p`/`tar xf -O`, redirected with `rm -rf -- outDir && mkdir -p -- outDir && ...` — the P0-3 symlink-safety fix from the forensic audit), then on success called `navController.openWithDefault(outPath)` from `archiveOpenProc.onFinished`.
 
 **Leaving the archive:** two different real paths, doing two different things —
 - `NavigationController.goUp()`, inline: if at the archive root, called `actionEngine.exitArchive()` (resets `ArchiveState`, then explicitly calls `navController.refresh()` to re-list the real directory the archive lives in, since `NavState.currentPath` never changes while browsing an archive); otherwise ascended one path segment and called `refreshArchiveListing()`.
@@ -34,7 +34,7 @@
 **Callers beyond `NavigationController`, found by tracing, not assumed:**
 - `logic/TabOps.qml`: `saveActiveTab()` read `ArchiveState.*` into a per-tab snapshot (read-only, not part of the extraction); `_restoreTabArchive(tab)` wrote `ArchiveState.*` directly and called `actionEngine.refreshArchiveListing()` on tab switch/close — the *only* thing `TabOps` used `ActionEngine` for.
 - `core/CommandFacade.qml`: `actionEngine.isArchive(entry)` (palette + context menu gating for "Extract here"), `ArchiveState.inArchive` (archive-mode command filtering, path-segments/breadcrumb rendering for the fake archive "path").
-- `logic/Persistence.qml`, `core/OmafilesContent.qml`: `ArchiveState.inArchive` read-only guard on `startDirWatch` (don't watch a real path while browsing a fake one).
+- `logic/Persistence.qml`, `core/KuraContent.qml`: `ArchiveState.inArchive` read-only guard on `startDirWatch` (don't watch a real path while browsing a fake one).
 - `logic/PropertiesLoader.qml`, `logic/SearchOps.qml`: `ArchiveState.inArchive` read-only guard, feature disabled while in archive mode.
 
 \* `scripts/runtime/list-archive.sh` was **not modified** — see §8 for a pre-existing, unrelated bug found (not fixed) while writing the empty-archive regression test.
@@ -85,7 +85,7 @@ What the trace in §1 added to the P2.1 hypothesis: the boundary in the *pre-ext
 | `logic/TabOps.qml` | `property Item actionEngine: null` → `property Item archiveBrowser: null` (its *only* use of `actionEngine` was the archive-restore call — `TabOps` now has zero remaining references to `ActionEngine`). `_restoreTabArchive()` is now a one-line call to `archiveBrowser.restore(...)`. |
 | `core/CommandFacade.qml` | New `property var archiveBrowser`. Both `actionEngine.isArchive(...)` call sites → `archiveBrowser.isArchive(...)`. `actionEngine.isIso(...)` unchanged. |
 | `core/ControllerRegistry.qml` | New `ArchiveBrowser { id: archiveBrowser; list: registry.list; navController: navController }` block + `readonly property alias archiveBrowser`. `TabOps`'s binding switched from `actionEngine: actionEngine` to `archiveBrowser: archiveBrowser`. `NavigationController`'s block gained `archiveBrowser: archiveBrowser`. `ActionEngine`'s block lost its now-dead `list: registry.list` binding. |
-| `core/OmafilesContent.qml` | New `readonly property alias archiveBrowser: registry.archiveBrowser` (for selfcheck/dialog reach, mirroring `actionEngine`/`navController`) + wired into the `CommandFacade` instantiation. |
+| `core/KuraContent.qml` | New `readonly property alias archiveBrowser: registry.archiveBrowser` (for selfcheck/dialog reach, mirroring `actionEngine`/`navController`) + wired into the `CommandFacade` instantiation. |
 | `logic/ActionEngine.qml` | Archive block removed (see §5). Dead `property Item list: null` removed (its only two uses were both inside the removed code). |
 
 ---
@@ -127,7 +127,7 @@ What the trace in §1 added to the P2.1 hypothesis: the boundary in the *pre-ext
 
 **Clean build:** `ninja: no work to do` (no C++ changed; this is a pure-QML move, picked up live from the source tree as this whole session's dev workflow has established).
 
-**DESTDIR install:** verified — `cmake --install` with a scratch `DESTDIR` places `logic/ArchiveBrowser.qml` correctly under `.../omafiles/logic/`, via the existing plain `install(DIRECTORY core logic state panels dialogs shared app src ...)` rule (no `CMakeLists.txt` change needed — it installs whole directories, not an enumerated file list).
+**DESTDIR install:** verified — `cmake --install` with a scratch `DESTDIR` places `logic/ArchiveBrowser.qml` correctly under `.../kura/logic/`, via the existing plain `install(DIRECTORY core logic state panels dialogs shared app src ...)` rule (no `CMakeLists.txt` change needed — it installs whole directories, not an enumerated file list).
 
 ---
 
@@ -189,7 +189,7 @@ Both were verified directly against the unmodified script (`git blame`/diff conf
 ```
  core/CommandFacade.qml                    |   5 +-
  core/ControllerRegistry.qml               |  10 +-
- core/OmafilesContent.qml                  |   2 +
+ core/KuraContent.qml                  |   2 +
  docs/architecture/ARCHITECTURE.md         |  22 ++-
  docs/architecture/DEPENDENCY_GRAPH.md     |  37 ++++-
  logic/ActionEngine.qml                    |  94 +-----------
@@ -203,7 +203,7 @@ Both were verified directly against the unmodified script (`git blame`/diff conf
  13 files changed
 ```
 
-No file outside this list was modified. `omafiles-0.9.0.tar.gz` (untracked, pre-existing, unrelated) was left untouched.
+No file outside this list was modified. `kura-0.9.0.tar.gz` (untracked, pre-existing, unrelated) was left untouched.
 
 ## Verification
 
@@ -211,7 +211,7 @@ No file outside this list was modified. `omafiles-0.9.0.tar.gz` (untracked, pre-
 $ git status --short
  M core/CommandFacade.qml
  M core/ControllerRegistry.qml
- M core/OmafilesContent.qml
+ M core/KuraContent.qml
  M docs/architecture/ARCHITECTURE.md
  M docs/architecture/DEPENDENCY_GRAPH.md
  M logic/ActionEngine.qml
@@ -222,7 +222,7 @@ $ git status --short
  M src/selfcheck/checks/CheckPreview.qml
  M state/ArchiveState.qml
 ?? logic/ArchiveBrowser.qml
-?? omafiles-0.9.0.tar.gz
+?? kura-0.9.0.tar.gz
 ```
 
 **No commit was made.**

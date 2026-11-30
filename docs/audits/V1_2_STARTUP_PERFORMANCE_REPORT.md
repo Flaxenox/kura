@@ -1,6 +1,6 @@
-# V1.2 Startup Performance Audit — OmaFiles
+# V1.2 Startup Performance Audit — Kura
 
-**Repo**: `/home/josema/Projects/omafiles`, branch `v1.2-dev`, base commit `a12c519` (2026-08-19)
+**Repo**: `/home/josema/Projects/kura`, branch `v1.2-dev`, base commit `a12c519` (2026-08-19)
 **Date of audit**: 2026-08-19
 **Scope**: measure real startup time end to end, find the actual bottleneck via reproducible bisection (not guessing), fix it, verify with the same benchmark + the full selfcheck suite. No commits/pushes/tags/merges were made — everything below lives uncommitted on `v1.2-dev`.
 
@@ -26,11 +26,11 @@ No other candidate came close. Sections 2–4 below show the bisection that rule
 
 ### Methodology
 
-A new benchmark harness, `bench/startup_bench.py`, launches the real `build/omafiles-standalone` binary (Release build, real Wayland session — not `offscreen`) repeatedly with `OMAFILES_STARTUP_TRACE=1` set, captures its stderr trace, and kills it (`SIGTERM`, ~1.5s after launch — Qt's default `SIGTERM` handling doesn't run `onClosing`, so no session file is touched). Each run is a **cold, single-window launch**: the single-instance socket is confirmed empty before benchmarking starts, so every run genuinely constructs a fresh `QGuiApplication`/`QQmlApplicationEngine`/window, never a "deliver to existing instance and exit" no-op.
+A new benchmark harness, `bench/startup_bench.py`, launches the real `build/kura-standalone` binary (Release build, real Wayland session — not `offscreen`) repeatedly with `KURA_STARTUP_TRACE=1` set, captures its stderr trace, and kills it (`SIGTERM`, ~1.5s after launch — Qt's default `SIGTERM` handling doesn't run `onClosing`, so no session file is touched). Each run is a **cold, single-window launch**: the single-instance socket is confirmed empty before benchmarking starts, so every run genuinely constructs a fresh `QGuiApplication`/`QQmlApplicationEngine`/window, never a "deliver to existing instance and exit" no-op.
 
-Timing instrumentation (new, `backend/StartupTrace.h` + marks in `main.cpp`/`DirectoryModel.cpp`/`OmafilesContent.qml`, all opt-in via `OMAFILES_STARTUP_TRACE=1`, effectively free when unset — see "Changes implemented"):
+Timing instrumentation (new, `backend/StartupTrace.h` + marks in `main.cpp`/`DirectoryModel.cpp`/`KuraContent.qml`, all opt-in via `KURA_STARTUP_TRACE=1`, effectively free when unset — see "Changes implemented"):
 
-- **process launch → `main()` reached**: the harness reads its own `CLOCK_MONOTONIC` right before spawning; `main()` writes its own `CLOCK_MONOTONIC` reading to `OMAFILES_T0_NS` as the very first thing it does. Both clocks are the same domain machine-wide on Linux, so the difference is real dynamic-linker + libc/Qt static-init overhead — something no timestamp taken from inside `main()` alone could ever see.
+- **process launch → `main()` reached**: the harness reads its own `CLOCK_MONOTONIC` right before spawning; `main()` writes its own `CLOCK_MONOTONIC` reading to `KURA_T0_NS` as the very first thing it does. Both clocks are the same domain machine-wide on Linux, so the difference is real dynamic-linker + libc/Qt static-init overhead — something no timestamp taken from inside `main()` alone could ever see.
 - **`QGuiApplication` constructed**, **single-instance check resolved**, **`QQmlApplicationEngine` constructed**, **import paths added**
 - **`engine.load(Main.qml)` returned** — this is the moment the *entire* QML object tree exists and every `Component.onCompleted` in it has already run (Qt loads local `file://` QML synchronously: parse/compile/instantiate/run-onCompleted all complete before `load()` returns)
 - **first frame swapped** — a one-shot hook on `QQuickWindow::frameSwapped`, i.e. the first moment real pixels reached the Wayland compositor, not just `visible: true` being set
@@ -38,7 +38,7 @@ Timing instrumentation (new, `backend/StartupTrace.h` + marks in `main.cpp`/`Dir
 
 15 runs per configuration (exceeds the requested minimum of 10). Same binary, same environment, same real session data, for both baseline and after.
 
-**Cold vs. warm**: root-causing this (see below) showed the QML disk bytecode cache (`~/.cache/omafiles-standalone/qmlcache/`, populated from real prior use) was hit on every single run in this session — `.qmlc` file mtimes never changed across 12+ consecutive launches — so QML compilation was never actually the cost, and "cold vs. warm" in the classic disk-cache sense turned out not to be the axis that mattered here (see Bottlenecks). First-run-vs-rest was tracked anyway as the closest safe proxy: dropping the OS page cache system-wide (`echo 3 > /proc/sys/vm/drop_caches`) would affect every other running application on this machine and wasn't done.
+**Cold vs. warm**: root-causing this (see below) showed the QML disk bytecode cache (`~/.cache/kura-standalone/qmlcache/`, populated from real prior use) was hit on every single run in this session — `.qmlc` file mtimes never changed across 12+ consecutive launches — so QML compilation was never actually the cost, and "cold vs. warm" in the classic disk-cache sense turned out not to be the axis that mattered here (see Bottlenecks). First-run-vs-rest was tracked anyway as the closest safe proxy: dropping the OS page cache system-wide (`echo 3 > /proc/sys/vm/drop_caches`) would affect every other running application on this machine and wasn't done.
 
 ### Results — BEFORE (12 runs, real session, `v1.2-dev` base commit)
 
@@ -75,7 +75,7 @@ First run vs. rest: first-frame 1235.0ms (first run) vs. 1139.1ms avg (rest) —
         │  codec/pipeline probing) blocks here, synchronously, on the
         │  UI thread, inside engine.load()
         │
-1064.7ms┴─ engine.load(Main.qml) returns — OmafilesContent.open() runs
+1064.7ms┴─ engine.load(Main.qml) returns — KuraContent.open() runs
           (session/bookmarks/mounts load, all async — this part is ~1ms)
 1066.8 ms ─ DirectoryModel::apply — initial listing already resolved
             (worker-thread scan was fast; it just had to wait for the
@@ -100,12 +100,12 @@ The remaining ~140ms between `engine.load()` returning and first frame is genuin
 
 ## Bottlenecks
 
-Found by **reproducible bisection**, not guessing: a temporary `OMAFILES_LOAD_QML` env-var override (main.cpp, reverted before finishing — see below) let alternate minimal `app/*.qml` entry points be timed against the *same built binary*, since QML is interpreted at runtime and needs no rebuild between experiments. Each step is a real measurement (`bench/startup_bench.py`, 5–6 runs), not inferred from reading code.
+Found by **reproducible bisection**, not guessing: a temporary `KURA_LOAD_QML` env-var override (main.cpp, reverted before finishing — see below) let alternate minimal `app/*.qml` entry points be timed against the *same built binary*, since QML is interpreted at runtime and needs no rebuild between experiments. Each step is a real measurement (`bench/startup_bench.py`, 5–6 runs), not inferred from reading code.
 
 | # | Component/file | Operation | Measured `engine.load()` cost | On critical path? | Proposed solution |
 |---|---|---|---:|---|---|
 | 1 | Qt Quick Controls (`Basic` style) alone | bare `ApplicationWindow`, no app imports | ~63ms | No — cheap baseline | none needed |
-| 2 | `qs.Commons`/`qs.Ui`/`Omafiles.Backend` imports | ThemeSource singleton (3 small synchronous XHR file reads), backend plugin load | ~65ms (no measurable increase over #1) | No | none needed |
+| 2 | `qs.Commons`/`qs.Ui`/`Kura.Backend` imports | ThemeSource singleton (3 small synchronous XHR file reads), backend plugin load | ~65ms (no measurable increase over #1) | No | none needed |
 | 3 | `ControllerRegistry` (14 controllers) + `CommandFacade` + `AppBindings` | constructing all 14 `logic/*.qml` controllers, no UI | ~84ms | No | none needed |
 | 4 | `MainLayout` minus `activePanel` (Sidebar, dividers, background-panel repeater) | full sidebar with real bookmarks/mounts/recents bindings | ~104–116ms (i.e. Sidebar itself added ~20–30ms) | No | none needed |
 | 5 | `MainLayout`'s `activePanel` subtree as a whole | nav row, breadcrumb, search bar, `ActiveFileList`, status text, picker bar | **~940ms** (jumped from ~110ms to ~1050ms) | **Yes — this is where all the time is** | narrow further (→ #6) |
@@ -138,9 +138,9 @@ Ruled out explicitly (measured, not assumed): Qt/QML import resolution, the 25 s
 
 *"PreviewPanel: video/audio MediaPlayer loaders stay inactive until first touched, then latch (V1.2 startup regression)"* — isolates `PreviewPanel.qml` standalone (legitimate per the project's established "isolated instantiation" criteria: no `required` properties, no host-injection id-chain) and asserts: both loaders start inactive → `isVideoEntry=true` activates only the video loader → `isVideoEntry=false` again leaves it latched active → `isAudioEntry=true` activates the audio loader too. This directly guards against someone reverting to eager construction (which would silently reintroduce the ~900ms regression) without needing to measure wall-clock time in the test itself.
 
-### 4. `backend/StartupTrace.h` (new) + marks in `main.cpp` / `backend/DirectoryModel.cpp` / `core/OmafilesContent.qml` — the diagnostic tooling used to find and verify all of the above
+### 4. `backend/StartupTrace.h` (new) + marks in `main.cpp` / `backend/DirectoryModel.cpp` / `core/KuraContent.qml` — the diagnostic tooling used to find and verify all of the above
 
-Opt-in (`OMAFILES_STARTUP_TRACE=1`), a single cached `getenv()` per call when unset — no measurable cost in normal use, never active for real users. Kept as a permanent, minimal capability (in the same spirit as the existing `SelfCheckOut` deterministic-output pattern, since `console.log`/`console.error` are silently dropped by this release build's QML logging rules) since startup regressions are exactly the kind of thing that benefits from being re-measurable without re-instrumenting from scratch next time. `OMAFILES_T0_NS` is set as the literal first thing `main()` does (before touching Qt at all) so an external harness can correlate its own `CLOCK_MONOTONIC` reading against the process's, which no in-process timestamp alone could measure (dynamic-linker/libc/Qt static-init overhead).
+Opt-in (`KURA_STARTUP_TRACE=1`), a single cached `getenv()` per call when unset — no measurable cost in normal use, never active for real users. Kept as a permanent, minimal capability (in the same spirit as the existing `SelfCheckOut` deterministic-output pattern, since `console.log`/`console.error` are silently dropped by this release build's QML logging rules) since startup regressions are exactly the kind of thing that benefits from being re-measurable without re-instrumenting from scratch next time. `KURA_T0_NS` is set as the literal first thing `main()` does (before touching Qt at all) so an external harness can correlate its own `CLOCK_MONOTONIC` reading against the process's, which no in-process timestamp alone could measure (dynamic-linker/libc/Qt static-init overhead).
 
 ### 5. `bench/startup_bench.py` (new) — the benchmark harness used for every measurement in this report
 
@@ -167,8 +167,8 @@ Not wired into CI or `bench-gate.py`; a standalone script for this kind of inves
 - **Manual GUI smoke test**: launched the real (non-selfcheck) binary against a folder containing a real ffmpeg-generated `.mp4`, confirmed via screenshot (`grim`, real Wayland compositor) that the window opens instantly with the folder listing already populated and the file selectable via keyboard. Interactive click-through of the Play button specifically was attempted via `wtype`/`hyprctl` but keyboard input didn't reliably reach the QML surface in this sandboxed session (a WM/input-routing quirk unrelated to the code change — `ydotoold` wasn't running either, and starting a system service wasn't judged worth doing for this). This gap is covered instead by the two selfcheck tests above, which exercise the real, un-mocked `Video`/`MediaPlayer` production code paths end to end.
 - **Repeated runs**: 15-run before/after benchmark (exceeds the requested 10), consistent within a narrow band each side (before: 1042–1161ms; after: 150–159ms for `engine.load()`) — the improvement is not a one-off, it reproduces every single time.
 - **Packaging**: not touched. `packaging/arch/PKGBUILD` untouched, AUR untouched, per standing constraints and this task's explicit restrictions.
-- **Installed application**: not touched. All testing used `build/omafiles-standalone` (the dev build on `v1.2-dev`); the real installed `~/.local/bin/omafiles` / `~/.local/share/omafiles` were never launched or modified during this audit.
-- **Branch hygiene**: all temporary bisection artifacts (`app/BisectA.qml`…`BisectE.qml`, the temporary `OMAFILES_LOAD_QML` env-var override in `main.cpp`) were deleted/reverted once the root cause was confirmed — the final diff contains only the fix, its test, and the (permanent, opt-in, near-zero-cost) tracing tool used to find and verify it. No commits, pushes, tags, or merges were made; everything is uncommitted on `v1.2-dev`.
+- **Installed application**: not touched. All testing used `build/kura-standalone` (the dev build on `v1.2-dev`); the real installed `~/.local/bin/kura` / `~/.local/share/kura` were never launched or modified during this audit.
+- **Branch hygiene**: all temporary bisection artifacts (`app/BisectA.qml`…`BisectE.qml`, the temporary `KURA_LOAD_QML` env-var override in `main.cpp`) were deleted/reverted once the root cause was confirmed — the final diff contains only the fix, its test, and the (permanent, opt-in, near-zero-cost) tracing tool used to find and verify it. No commits, pushes, tags, or merges were made; everything is uncommitted on `v1.2-dev`.
 
 ---
 
@@ -188,4 +188,4 @@ Not wired into CI or `bench-gate.py`; a standalone script for this kind of inves
 
 ### Was the ~1 second startup actually a performance problem?
 
-Yes, unambiguously — and it was avoidable, not inherent. The entire ~1 second was spent constructing two QtMultimedia objects the overwhelming majority of launches never needed at all (most sessions never open a video or audio preview), on the UI thread, inside the one synchronous call (`engine.load()`) that gates the whole window from appearing. Deferring that construction to actual first use — a `Loader`, nothing more exotic — recovered essentially all of it. Section 8 of the task ("differentiate startup from first directory load") resolves cleanly: it was **combination (A) and (C)** — OmaFiles itself was slow to initialize (the QML tree wouldn't finish constructing), *and* it stayed busy the whole time (the window couldn't render at all until that construction finished) — never really "(B)," since the initial listing itself (once reached) was always fast; it was just gated behind the same synchronous construction as everything else.
+Yes, unambiguously — and it was avoidable, not inherent. The entire ~1 second was spent constructing two QtMultimedia objects the overwhelming majority of launches never needed at all (most sessions never open a video or audio preview), on the UI thread, inside the one synchronous call (`engine.load()`) that gates the whole window from appearing. Deferring that construction to actual first use — a `Loader`, nothing more exotic — recovered essentially all of it. Section 8 of the task ("differentiate startup from first directory load") resolves cleanly: it was **combination (A) and (C)** — Kura itself was slow to initialize (the QML tree wouldn't finish constructing), *and* it stayed busy the whole time (the window couldn't render at all until that construction finished) — never really "(B)," since the initial listing itself (once reached) was always fast; it was just gated behind the same synchronous construction as everything else.

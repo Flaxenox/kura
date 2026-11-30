@@ -271,7 +271,7 @@ void MimeResolver::launchApp(const QString &desktopId, const QString &path) {
 // apps (Terminal=true) get a working terminal. Resolution matches
 // TerminalResolver: $TERMINAL first, then the known modern ones.
 void MimeResolver::startInTerminal(const QString &program, const QStringList &args) {
-  if (qEnvironmentVariable("OMAFILES_SELFCHECK") == "1") return;
+  if (qEnvironmentVariable("KURA_SELFCHECK") == "1") return;
 
   // 1. User's explicit choice, 2. known terminal emulators.
   QStringList candidates;

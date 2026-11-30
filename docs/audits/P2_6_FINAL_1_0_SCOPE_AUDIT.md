@@ -8,7 +8,7 @@
 
 ## Executive Verdict
 
-**Yes, OmaFiles is genuinely close to 1.0.** P0 and P1 are fully remediated and stayed fixed. Every P2 item this session set out to do (ActionEngine/shared audit, ArchiveBrowser extraction, alternating rows, custom keybindings) is complete, tested, and — where re-checked here — still correct. The architecture is coherent: `ActionEngine.qml` earned its size (everything left in it funnels through one of two shared execution primitives that must stay co-located), `shared/` has zero contract violations (both violations flagged in P2.1 were fixed same-day), and the dependency graph has no new cycles or layering breaks from this session's work.
+**Yes, Kura is genuinely close to 1.0.** P0 and P1 are fully remediated and stayed fixed. Every P2 item this session set out to do (ActionEngine/shared audit, ArchiveBrowser extraction, alternating rows, custom keybindings) is complete, tested, and — where re-checked here — still correct. The architecture is coherent: `ActionEngine.qml` earned its size (everything left in it funnels through one of two shared execution primitives that must stay co-located), `shared/` has zero contract violations (both violations flagged in P2.1 were fixed same-day), and the dependency graph has no new cycles or layering breaks from this session's work.
 
 What's left is not architecture — it's a short list of **concrete, low-to-medium-effort polish items**: one wrong error message, several real (not padding) selfcheck coverage gaps around already-shipped risky features (bulk rename, chmod undo, compress/extract), and a recurring-but-non-blocking test flakiness pattern worth a root-cause look. None of these require a redesign. The update-indicator feature should not ship in 1.0 — not because it's hard, but because the thing it would check against (a published AUR package) doesn't exist yet, making it currently unbuildable in a way that's actually useful.
 
@@ -76,7 +76,7 @@ Only issues that are currently reproducible in the tree or directly justified by
 
 ## shared/
 
-**Clean, no action needed.** All 6 remaining files (`BreadcrumbSegments`, `EmptyState`, `FileRowVisual`, `MarqueeCatcher`, `ModalSurface`, `PanelNavButtons`, plus `Utils.js`) were re-read for imports: zero `../state` or `Omafiles.Backend` imports anywhere. `MarqueeCatcher.qml` now takes an injected `marqueeTarget` property instead of calling `SelectionState` directly (confirmed: its header comment explicitly documents the P2.1-follow-up fix and there is no `import "../state"` in the file). `PathCompletionField.qml` is confirmed relocated to `core/PathCompletionField.qml` (its sole consumer, `core/MainLayout.qml`, already lived in `core/`, so the move removed the contract violation by construction). Both of P2.1's two flagged violations are fully resolved — `shared/` currently has the "6 of 8 clean" state P2.1 wanted, at 6 of 6.
+**Clean, no action needed.** All 6 remaining files (`BreadcrumbSegments`, `EmptyState`, `FileRowVisual`, `MarqueeCatcher`, `ModalSurface`, `PanelNavButtons`, plus `Utils.js`) were re-read for imports: zero `../state` or `Kura.Backend` imports anywhere. `MarqueeCatcher.qml` now takes an injected `marqueeTarget` property instead of calling `SelectionState` directly (confirmed: its header comment explicitly documents the P2.1-follow-up fix and there is no `import "../state"` in the file). `PathCompletionField.qml` is confirmed relocated to `core/PathCompletionField.qml` (its sole consumer, `core/MainLayout.qml`, already lived in `core/`, so the move removed the contract violation by construction). Both of P2.1's two flagged violations are fully resolved — `shared/` currently has the "6 of 8 clean" state P2.1 wanted, at 6 of 6.
 
 ---
 
@@ -118,10 +118,10 @@ Only issues that are currently reproducible in the tree or directly justified by
 
 **Recommended architecture, for when this does get built (not now):**
 
-- **Detection, no guessing:** `pacman -Qo <path-to-running-binary>` (or the equivalent native check) tells you definitively whether the installation is pacman-managed, with zero assumption about *which* AUR helper (if any) the user has. Verified empirically on this machine: `pacman -Qo ~/.local/bin/omafiles` correctly reports "no package owns this file" for the current manual/dev install — confirming the detection is accurate, not just theoretically sound.
+- **Detection, no guessing:** `pacman -Qo <path-to-running-binary>` (or the equivalent native check) tells you definitively whether the installation is pacman-managed, with zero assumption about *which* AUR helper (if any) the user has. Verified empirically on this machine: `pacman -Qo ~/.local/bin/kura` correctly reports "no package owns this file" for the current manual/dev install — confirming the detection is accurate, not just theoretically sound.
 - **Hide, don't guess, when detection fails.** Git-checkout installs, unknown install locations, and (today) even the *documented default install path* (`~/.local/bin`, per the README's own installation instructions) are not pacman-owned. The button must be **hidden**, not shown-with-a-guess, whenever ownership can't be confirmed — exactly the task's own suggested safeguard.
 - **No automatic network calls.** Checking for a newer version requires an outbound request (to AUR's RPC, or GitHub's releases API) that has no purely-local equivalent. This must be opt-in and manually triggered ("Check for updates" trigger, not a background timer/daemon) — silent polling would be the app's first-ever telemetry-adjacent behavior, which nothing else in this codebase does.
-- **Click opens a terminal, does not run anything.** `Backend.TerminalResolver.launchTerminal()` already exists and is already used for exactly this shape of action (Shift+Return "open terminal here") — reusing it to open a terminal pre-filled with a **generic** `pacman -Syu omafiles` (never a specific AUR helper) is low-risk and consistent with the task's explicit instruction not to run package-manager commands automatically.
+- **Click opens a terminal, does not run anything.** `Backend.TerminalResolver.launchTerminal()` already exists and is already used for exactly this shape of action (Shift+Return "open terminal here") — reusing it to open a terminal pre-filled with a **generic** `pacman -Syu kura` (never a specific AUR helper) is low-risk and consistent with the task's explicit instruction not to run package-manager commands automatically.
 - **Fail silently offline.** No error toast, no retry loop — if the network call fails or times out, the button simply doesn't appear.
 
 **Why this should not ship in 1.0:**
@@ -157,7 +157,7 @@ None of this is a "too risky" verdict — it's a "the thing it needs doesn't exi
 Focused, not a full P0 re-audit — specifically checking whether P2.1–P2.5 introduced anything new in the categories P0 already covered:
 
 - **No new shell command construction.** `git diff HEAD --stat` confirms the only files touched are QML (`ActionEngine.qml` shrank by extraction, `KeyboardShortcuts.qml` was refactored to a resolver-driven switch with zero shell/process calls, `ArchiveBrowser.qml`/`CursorSurface.qml`/keybinding files are new but none construct shell commands with unsanitized input).
-- **`KeybindingResolver.qml`'s file read** is a synchronous `XMLHttpRequest` against a fixed, non-user-controlled path (`Paths.keybindingsFile`, always `~/.config/omafiles/keybindings.toml`) — same pattern as the pre-existing `CustomActions.qml`/`actions.toml`, no new attack surface.
+- **`KeybindingResolver.qml`'s file read** is a synchronous `XMLHttpRequest` against a fixed, non-user-controlled path (`Paths.keybindingsFile`, always `~/.config/kura/keybindings.toml`) — same pattern as the pre-existing `CustomActions.qml`/`actions.toml`, no new attack surface.
 - **No new temp files, no new symlink-following surface.** `ArchiveBrowser.qml`'s extraction path reuses the same cache-key/temp-extraction mechanism `ActionEngine.qml` already had (and the P0-3 symlink-at-cache-path regression test, re-run this pass, still passes against the extracted code).
 - **No new async lifetime issues.** `KeybindingResolver` has no async operations at all (synchronous parse on `Component.onCompleted`); `ArchiveBrowser`'s two `ProcessRunner`s were moved, not changed.
 - **User-controlled paths:** no new path-construction sites were added in P2.1–P2.5 that weren't already covered by P0's path-normalization/canonicalization work.
@@ -208,7 +208,7 @@ $ git status --short
  M core/CommandFacade.qml
  M core/ControllerRegistry.qml
  M core/DialogLayer.qml
- M core/OmafilesContent.qml
+ M core/KuraContent.qml
  M dialogs/ShortcutsHelp.qml
  M docs/architecture/ARCHITECTURE.md
  M docs/architecture/DEPENDENCY_GRAPH.md
@@ -233,12 +233,12 @@ $ git status --short
 ?? docs/audits/P2_6_FINAL_1_0_SCOPE_AUDIT.md   (this file)
 ?? logic/ArchiveBrowser.qml
 ?? logic/KeybindingResolver.qml
-?? omafiles-0.9.0.tar.gz
+?? kura-0.9.0.tar.gz
 ?? src/selfcheck/checks/CheckKeybindings.qml
 ?? state/KeyboardDefaults.qml
 ```
 
-**Every one of the modified/untracked files above pre-dates this audit pass** (all from P2.1–P2.5, already reported on in their own documents) — this pass added exactly one new file, this report. `omafiles-0.9.0.tar.gz` is a pre-existing untracked build artifact, unrelated to any P2 work, not touched.
+**Every one of the modified/untracked files above pre-dates this audit pass** (all from P2.1–P2.5, already reported on in their own documents) — this pass added exactly one new file, this report. `kura-0.9.0.tar.gz` is a pre-existing untracked build artifact, unrelated to any P2 work, not touched.
 
 - **Files changed by this audit pass:** exactly one — `docs/audits/P2_6_FINAL_1_0_SCOPE_AUDIT.md` (new).
 - **Selfcheck result:** 117/117, confirmed on 4 consecutive runs (1 transient batch of 9 failures on the very first run of this pass, all Trash-related, not reproduced on 3 immediate reruns — see Regression Findings).

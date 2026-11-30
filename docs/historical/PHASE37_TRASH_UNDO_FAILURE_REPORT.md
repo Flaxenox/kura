@@ -1,4 +1,4 @@
-# OmaFiles — Trash Undo Path Resolution Failure Investigation & Fix
+# Kura — Trash Undo Path Resolution Failure Investigation & Fix
 
 **Component:** Native Trash & Restore (`backend/FileOperations.cpp`)  
 **Status:** Fixed, Verified & Tested Live  
@@ -27,7 +27,7 @@ When pressing `Ctrl+Z` (Undo), the UI reported:
 
 ## 2. Exact Code Path & Fix
 
-**File:** [`backend/FileOperations.cpp`](file:///home/josema/Projects/omafiles/backend/FileOperations.cpp)  
+**File:** [`backend/FileOperations.cpp`](file:///home/josema/Projects/kura/backend/FileOperations.cpp)  
 **Functions:** `canonicalPathForFile()`, `FileOperations::restoreByOrigPath()`
 
 ### Helper: `canonicalPathForFile()`
@@ -63,7 +63,7 @@ if (!matches)
    - Live test executed on real `/home/josema/Descargas/github-recovery-codes-test.txt`.
    - Result: File restored to original location instantly via atomic rename.
 2. **Dedicated Automated SelfCheck**:
-   - Added test `"Trash + restore from symlinked directory (path normalization)"` in [`src/selfcheck/checks/CheckFilesystemTrash.qml`](file:///home/josema/Projects/omafiles/src/selfcheck/checks/CheckFilesystemTrash.qml).
+   - Added test `"Trash + restore from symlinked directory (path normalization)"` in [`src/selfcheck/checks/CheckFilesystemTrash.qml`](file:///home/josema/Projects/kura/src/selfcheck/checks/CheckFilesystemTrash.qml).
    - Automated suite: 82/82 PASS.
 3. **Duplicate Filenames & Collision Resolution**:
    - `lastModified` timestamp ordering selects the most recent `.trashinfo` entry.

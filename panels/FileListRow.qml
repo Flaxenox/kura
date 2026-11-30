@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import qs.Commons
 import qs.Ui
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../shared"
 import "../state"
 import "../shared/Utils.js" as Utils
@@ -14,7 +14,7 @@ import "../shared/Utils.js" as Utils
 // come from outside are prefixed `host*` -- if they were named like an id
 // of the file that instantiates this (root/listView/card/...), QML
 // self-binds them instead of the passed value (see
-// [[project_omafiles_architecture_rules]], same bug as BackgroundPanel.qml
+// [[project_kura_architecture_rules]], same bug as BackgroundPanel.qml
 // and, later, KeyboardShortcuts.qml itself despite NOT being a delegate).
 CursorSurface {
   id: rowSurface

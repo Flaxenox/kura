@@ -1,7 +1,7 @@
 import "../shared/Utils.js" as Utils
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // Preview loading (Space) -- seventeenth component extracted from
 // core. PreviewPanel.qml paints PreviewContentState.previewText/

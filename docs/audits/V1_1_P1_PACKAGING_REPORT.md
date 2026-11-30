@@ -81,12 +81,12 @@ native call rather than merely swallowing an error from a bad path.
 | `depends` | `qt6-base qt6-declarative qt6-5compat qt6-webengine glib2 zip unzip` | `qt6-5compat` unused — grepped the whole QML tree for `Qt5Compat`/`QtGraphicalEffects`, zero hits. `python-gobject` **missing**: `install-integrations.sh` runs automatically on first launch (not opt-in) and installs 3 D-Bus services that all `from gi.repository import Gio, GLib` — without it, self-registration as default file manager silently fails | Dropped `qt6-5compat`; added `python-gobject`. Every remaining entry cross-checked against the actual linked libraries via `pacman -Qo` on this machine, not assumed |
 | `optdepends` | **absent entirely** | README documents 7 optional packages with specific fallback behavior; PKGBUILD declared none of them | Added, verbatim matching README's table |
 | `makedepends` | `cmake ninja qt6-tools` | `qt6-tools` provides `assistant/designer/linguist/lrelease/lupdate/qdbus` — none used; the QML tooling (`qmltyperegistrar`/`qmlcachegen`/`qmllint`) it might be confused for ships in `qt6-declarative`, already a dependency (confirmed via `pacman -Qo`) | Dropped |
-| `build()`/`package()`/install paths | Correct | `OMAFILES_{BIN,DATA,QML}_INSTALL_DIR` overrides and `DESTDIR` staging verified correct by an actual `DESTDIR` install (see below), not re-derived from reading alone | Unchanged |
+| `build()`/`package()`/install paths | Correct | `KURA_{BIN,DATA,QML}_INSTALL_DIR` overrides and `DESTDIR` staging verified correct by an actual `DESTDIR` install (see below), not re-derived from reading alone | Unchanged |
 
 ### 2. `scripts/install-integrations.sh`
 
 **Root cause:** `RES_DIR` (the location the generated `.desktop`/D-Bus
-`Exec=` lines point at) was hardcoded to `${XDG_DATA_HOME:-$HOME/.local/share}/omafiles`
+`Exec=` lines point at) was hardcoded to `${XDG_DATA_HOME:-$HOME/.local/share}/kura`
 unconditionally. Correct for the historical manual-install-only workflow;
 wrong — and a stray write into `$HOME` — for a real system package under
 `/usr` or any other prefix, where `Exec=` would then point at a per-user
@@ -107,7 +107,7 @@ identical to before.
 
 **Verified with a real, isolated test** (see Packaging verification below),
 not just read — both branches:
-- Running from a `DESTDIR`-staged `/usr/share/omafiles` tree: generated
+- Running from a `DESTDIR`-staged `/usr/share/kura` tree: generated
   `Exec=` correctly points at that real location.
 - Running from the actual dev checkout: generated `Exec=` still falls back
   to the historical per-user copy, unchanged.
@@ -120,11 +120,11 @@ not just read — both branches:
 
 **Fix — single authoritative source, no second manually-maintained
 string:**
-- `CMakeLists.txt`: `project(omafiles VERSION 1.0.1 ...)` is the one place
+- `CMakeLists.txt`: `project(kura VERSION 1.0.1 ...)` is the one place
   the version is written by hand. `target_compile_definitions` threads it
-  through as `APP_VERSION="${PROJECT_VERSION}"` to both `omafiles-backend`
-  and `omafiles-standalone` — the exact same mechanism already used for
-  `OMAFILES_SOURCE_DIR` etc., not a new pattern.
+  through as `APP_VERSION="${PROJECT_VERSION}"` to both `kura-backend`
+  and `kura-standalone` — the exact same mechanism already used for
+  `KURA_SOURCE_DIR` etc., not a new pattern.
 - `backend/Env.h`/`.cpp`: added `Q_INVOKABLE QString version() const`,
   returning `QStringLiteral(APP_VERSION)`. Reused the existing `Env`
   singleton (already the "ask the backend a small fact" QML entry point)
@@ -150,9 +150,9 @@ selfcheck test below independently confirms it from the QML side.
 
 ```
 cmake -S . -B build-pkgtest -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DOMAFILES_BIN_INSTALL_DIR=/usr/bin \
-  -DOMAFILES_DATA_INSTALL_DIR=/usr/share \
-  -DOMAFILES_QML_INSTALL_DIR=/usr/lib/qt6/qml
+  -DKURA_BIN_INSTALL_DIR=/usr/bin \
+  -DKURA_DATA_INSTALL_DIR=/usr/share \
+  -DKURA_QML_INSTALL_DIR=/usr/lib/qt6/qml
 ninja -C build-pkgtest
 DESTDIR=<fakepkgdir> cmake --install build-pkgtest
 ```
@@ -160,11 +160,11 @@ DESTDIR=<fakepkgdir> cmake --install build-pkgtest
 — i.e. exactly PKGBUILD's `build()`/`package()`, with the same flags.
 
 Verified:
-- **Installed paths**: binary at `<fakepkgdir>/usr/bin/omafiles`; backend
+- **Installed paths**: binary at `<fakepkgdir>/usr/bin/kura`; backend
   plugin (`.so` + `qmldir` + `.qmltypes`) at
-  `<fakepkgdir>/usr/lib/qt6/qml/Omafiles/Backend/`; full QML resource tree
+  `<fakepkgdir>/usr/lib/qt6/qml/Kura/Backend/`; full QML resource tree
   (`core/logic/state/panels/dialogs/shared/app/src/scripts/assets`) at
-  `<fakepkgdir>/usr/share/omafiles/`; icons under
+  `<fakepkgdir>/usr/share/kura/`; icons under
   `<fakepkgdir>/usr/share/icons/hicolor/...`. No `CMakeLists.txt` present in
   the installed tree (confirms the install-integrations.sh fix's own
   detection signal is real, not just theoretically sound).
@@ -176,7 +176,7 @@ Verified:
   `XDG_STATE_HOME` all pointed at an isolated fake home (never josema's
   real one — verified before/after via `diff`, zero difference). Generated
   `.desktop` and all 3 `.service` files' `Exec=` lines correctly point at
-  `<fakepkgdir>/usr/share/omafiles/scripts/...` — the real, staged
+  `<fakepkgdir>/usr/share/kura/scripts/...` — the real, staged
   location — not the old, wrong per-user fallback. Confirmed the dev-tree
   fallback path is unchanged by running the same script from the actual
   repo checkout (has `CMakeLists.txt`): `Exec=` correctly still points at
@@ -259,7 +259,7 @@ rather than add protection.
   `docs/audits/V1_1_FEATURE_INVENTORY.md` remain untracked, untouched, not
   committed, as before. No new/unrelated files left behind (`build-debug/`,
   `build-pkgtest/`, `build-final/` all removed after use); the temporarily
-  swapped `~/.local/lib/qt6/qml/Omafiles/Backend/` production plugin was
+  swapped `~/.local/lib/qt6/qml/Kura/Backend/` production plugin was
   restored to its exact pre-session state (byte-for-byte, `diff`-verified).
 
 ---
@@ -274,7 +274,7 @@ rather than add protection.
    as a separate, explicit step).
 2. Once that tag exists, regenerate the real `sha256sums` against its
    actual tarball (same procedure already used once for `v1.0.0`:
-   `gh api repos/Percius04/omafiles/tarball/v1.0.1 | sha256sum`) and replace
+   `gh api repos/Percius04/kura/tarball/v1.0.1 | sha256sum`) and replace
    the intentionally-invalid placeholder in `PKGBUILD`.
 3. Submit to AUR (`packaging/arch/PKGBUILD`/`.SRCINFO` — no `.SRCINFO`
    exists in-tree yet; generating and committing one, or generating it at

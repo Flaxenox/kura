@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // Keyboard shortcuts of the active panel (Keys.onPressed of the ListView) --
 // first cut of panels/ActiveFileList.qml (761 lines, over the
@@ -138,7 +138,7 @@ Item {
     // priority order that used to be implicit in this if/else chain
     // (e.g. select_none before select_all so Ctrl+Shift+A doesn't also
     // match Ctrl+A); KeybindingResolver.actionFor() applies overrides
-    // from ~/.config/omafiles/keybindings.toml on top of those defaults.
+    // from ~/.config/kura/keybindings.toml on top of those defaults.
     var resolver = hostControllers && hostControllers.keybindingResolver
     var actionId = resolver ? resolver.actionFor(event) : null
     if (!actionId) return

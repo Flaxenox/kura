@@ -13,7 +13,7 @@
 // highlighting (Pygments), the video thumbnail (ffmpegthumbnailer) and the
 // audio metadata (ffprobe) stay in shell for now.
 //
-// (Omafiles.Backend.PreviewProvider).
+// (Kura.Backend.PreviewProvider).
 class PreviewProvider : public QObject {
   Q_OBJECT
   QML_ELEMENT

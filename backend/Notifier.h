@@ -11,7 +11,7 @@
 // Same fire-and-forget philosophy: no reply is awaited, a missing/
 // dead notification daemon fails exactly as silently as notify-send did.
 //
-// QML singleton (Omafiles.Backend.Notifier): consumed as Notifier.notify("...").
+// QML singleton (Kura.Backend.Notifier): consumed as Notifier.notify("...").
 //
 // Under --selfcheck the real D-Bus toast is skipped (history() still
 // records normally) -- repeated selfcheck runs during a normal dev
@@ -35,7 +35,7 @@ class Notifier : public QObject {
 public:
   explicit Notifier(QObject *parent = nullptr);
 
-  // Shows a desktop notification with the fixed "Omafiles" title
+  // Shows a desktop notification with the fixed "Kura" title
   // and `text` as the body, and records it in history().
   Q_INVOKABLE void notify(const QString &text);
 

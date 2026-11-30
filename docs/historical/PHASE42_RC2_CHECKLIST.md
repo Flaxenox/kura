@@ -1,4 +1,4 @@
-# OmaFiles — Phase 42: RC2 Checklist
+# Kura — Phase 42: RC2 Checklist
 
 This checklist tracks the specific implementation items for the RC2 Friction Removal phase.
 No item should be checked off until it passes the selfcheck suite and the performance regression gate.

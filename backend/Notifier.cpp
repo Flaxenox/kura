@@ -15,7 +15,7 @@ void Notifier::notify(const QString &text) {
   // this session's own development spammed the real notification tray).
   // history() still records normally either way, so the history/
   // clearHistory() mechanism stays fully testable.
-  if (qEnvironmentVariableIsSet("OMAFILES_SELFCHECK")) {
+  if (qEnvironmentVariableIsSet("KURA_SELFCHECK")) {
     QVariantMap entry;
     entry.insert(QStringLiteral("text"), text);
     entry.insert(QStringLiteral("timestamp"), QDateTime::currentSecsSinceEpoch());
@@ -26,8 +26,8 @@ void Notifier::notify(const QString &text) {
     return;
   }
 
-  // "OmaFiles" as the title/app_name centralized here (previously it was
-  // repeated in each of the 16+ call sites). app_icon "omafiles" resolves
+  // "Kura" as the title/app_name centralized here (previously it was
+  // repeated in each of the 16+ call sites). app_icon "kura" resolves
   // via the user's hicolor icon theme (installed by
   // scripts/install-integrations.sh) -- notify-send's call never passed one.
   QDBusInterface iface(QStringLiteral("org.freedesktop.Notifications"),
@@ -37,10 +37,10 @@ void Notifier::notify(const QString &text) {
   QVariantMap hints;
   hints.insert(QStringLiteral("urgency"), QVariant::fromValue(static_cast<uchar>(1))); // normal
   iface.call(QDBus::NoBlock, QStringLiteral("Notify"),
-             QStringLiteral("OmaFiles"),         // app_name
+             QStringLiteral("Kura"),         // app_name
              quint32(0),                         // replaces_id: always a new toast
-             QStringLiteral("omafiles"),          // app_icon (hicolor theme name)
-             QStringLiteral("OmaFiles"),          // summary
+             QStringLiteral("kura"),          // app_icon (hicolor theme name)
+             QStringLiteral("Kura"),          // summary
              text,                                // body
              QStringList(),                       // actions: none (explicitly out of scope)
              hints,

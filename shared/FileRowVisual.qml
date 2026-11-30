@@ -148,7 +148,7 @@ Item {
   }
 
   // Two-line row (name + size/relative date) -- same pattern
-  // as Omarchy's real composed-row example (icon + Column of
+  // as a real composed-row example (icon + Column of
   // title/subtitle).
   Column {
     id: nameCol

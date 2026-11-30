@@ -2,7 +2,7 @@
 # Lists ONE depth level inside a compressed archive (zip/7z/
 # rar/tar-family) without extracting it -- to be able to "enter" a .zip as if
 # it were just another folder (see inArchive/archivePath/archiveSubPath in
-# Omafiles.qml). NUL-delimited, 2 fields per entry: name / is-folder
+# Kura.qml). NUL-delimited, 2 fields per entry: name / is-folder
 # (0|1). No size: each tool exposes it in a different column format
 # and parsing all 4 robustly wasn't worth it against the
 # complexity -- it can be added later if it's really needed.
@@ -25,7 +25,7 @@ list_raw() {
     # is interpreted as the file name itself to open, not as end
     # of options, and tar fails with "--: No such file or directory". It's
     # not needed as protection anyway: $archive is always an
-    # absolute path built by Omafiles itself, never loose user
+    # absolute path built by Kura itself, never loose user
     # text that could start with "-".
     tar|gz|tgz|bz2|tbz|tbz2|xz|txz|zst) tar tf "$archive" 2>/dev/null ;;
     *) exit 1 ;;

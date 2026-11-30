@@ -1,4 +1,4 @@
-# OmaFiles — Independent Verification of Phase 34.4 (ActionEngine Optimization)
+# Kura — Independent Verification of Phase 34.4 (ActionEngine Optimization)
 
 **Reviewer:** Senior Qt/QML Performance & Reliability Reviewer  
 **Audit Target:** Phase 34.4 (`logic/ActionEngine.qml`)  
@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-An adversarial, independent audit was performed on the Phase 34.4 refactoring of [`logic/ActionEngine.qml`](file:///home/josema/Projects/omafiles/logic/ActionEngine.qml). The verification directly analyzed the source code, QML AST structures, Qt signal lifecycle, runtime event loop semantics, memory allocation profile, and the automated test harness.
+An adversarial, independent audit was performed on the Phase 34.4 refactoring of [`logic/ActionEngine.qml`](file:///home/josema/Projects/kura/logic/ActionEngine.qml). The verification directly analyzed the source code, QML AST structures, Qt signal lifecycle, runtime event loop semantics, memory allocation profile, and the automated test harness.
 
 The audit confirms that the optimization successfully eliminates all dynamic `.connect()` and `.disconnect()` calls during batch file operations while maintaining 100% behavioral equivalence across copy, move, trash, restore, delete, and cancellation workflows.
 

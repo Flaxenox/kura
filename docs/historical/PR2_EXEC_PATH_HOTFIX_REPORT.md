@@ -1,15 +1,15 @@
-# OmaFiles PR #2: D-Bus Exec Path Hotfix Report
+# Kura PR #2: D-Bus Exec Path Hotfix Report
 
 ## Hypothesis Confirmation
 The hypothesis stated in the initial report was **confirmed**. 
 
-When OmaFiles is run directly from the Omarchy plugin repository (`~/.config/omarchy/plugins/omafiles/`), the `cmake --install` step is bypassed. As a result, the `scripts/` directory is never copied to the global resource directory (`~/.local/share/omafiles/`). 
+When Kura is run directly from the plugin repository (`~/.config/kura/plugins/kura/`), the `cmake --install` step is bypassed. As a result, the `scripts/` directory is never copied to the global resource directory (`~/.local/share/kura/`). 
 
 Because `install-integrations.sh` previously hardcoded `Exec=$RES_DIR/scripts/...`, the generated system integrations (D-Bus services and `.desktop` files) pointed to non-existent executable files. This directly caused the D-Bus daemon to fail activation of the file chooser portal backend, resulting in the silent failure in Zen Browser.
 
 ## The Exact Path Mismatch
-- **Expected by D-Bus (Broken)**: `/home/josema/.local/share/omafiles/scripts/dbus-filechooser.py`
-- **Actual Plugin Location (Valid)**: `/home/josema/.config/omarchy/plugins/omafiles/scripts/dbus-filechooser.py`
+- **Expected by D-Bus (Broken)**: `/home/josema/.local/share/kura/scripts/dbus-filechooser.py`
+- **Actual Plugin Location (Valid)**: `/home/josema/.config/kura/plugins/kura/scripts/dbus-filechooser.py`
 
 ## The Patch
 A targeted hotfix was applied to `scripts/install-integrations.sh`.
@@ -37,11 +37,11 @@ The patch simply modifies the generation of the `.desktop` file and the three D-
 ## Validation & Safety
 The `install-integrations.sh` script was re-run after applying the patch. 
 Validation steps confirmed that:
-1. The generated `.service` files now point to the correct absolute paths within the Omarchy plugin repository.
+1. The generated `.service` files now point to the correct absolute paths within the plugin repository.
 2. `dbus-filechooser.py` is present and executable.
-3. D-Bus activation succeeds (verified via `dbus-send --print-reply --dest=org.freedesktop.impl.portal.desktop.omafiles /org/freedesktop/portal/desktop org.freedesktop.DBus.Peer.Ping`).
+3. D-Bus activation succeeds (verified via `dbus-send --print-reply --dest=org.freedesktop.impl.portal.desktop.kura /org/freedesktop/portal/desktop org.freedesktop.DBus.Peer.Ping`).
 
 **Why this is safe for Phase 31 / RC1:**
-This patch is extremely low-risk. It does not alter the portal architecture, D-Bus interfaces, QML UI, or application logic. It solely ensures that the D-Bus daemon can locate and execute the Python scripts when OmaFiles is used directly as a repository plugin.
+This patch is extremely low-risk. It does not alter the portal architecture, D-Bus interfaces, QML UI, or application logic. It solely ensures that the D-Bus daemon can locate and execute the Python scripts when Kura is used directly as a repository plugin.
 
 A single commit has been made to the repository containing only this fix.

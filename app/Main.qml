@@ -1,13 +1,13 @@
 import QtQuick 2.15
 import QtQuick.Controls
 import qs.Commons
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../core"
 import "."
 
 // Standalone Qt6 host adapter (Phase 4 → Phase 18, josema). It is the
-// single official host frontend for Omafiles: it instantiates
-// core/OmafilesContent.qml over an ApplicationWindow.
+// single official host frontend for Kura: it instantiates
+// core/KuraContent.qml over an ApplicationWindow.
 // It fulfills the host contract (see integrations/HostAdapter.qml):
 
 //   · show()/hide()/close()  -- built-in of Window/ApplicationWindow.
@@ -26,7 +26,7 @@ ApplicationWindow {
   height: 900
   minimumWidth: 560
   minimumHeight: 380
-  title: "OmaFiles"
+  title: "Kura"
   color: Color.menu.background
 
   HostAdapter {
@@ -55,7 +55,7 @@ ApplicationWindow {
     Qt.quit()
   }
 
-  OmafilesContent {
+  KuraContent {
     id: content
     anchors.fill: parent
     // Esc / closing the last tab: no `shell` object to notify (there is no
@@ -66,7 +66,7 @@ ApplicationWindow {
     }
   }
 
-  // Single instance: a second invocation `omafiles [path]` doesn't open
+  // Single instance: a second invocation `kura [path]` doesn't open
   // another window -- main.cpp delivers the payload over the local socket and here it
   // navigates/selects (content.open) and brings the window to the front. Same
   // Opens the specified path or previous session.
@@ -81,7 +81,7 @@ ApplicationWindow {
   }
 
   Component.onCompleted: {
-    var isPicker = typeof omafilesInitialPayload !== "undefined" && omafilesInitialPayload.indexOf("picker:") >= 0
+    var isPicker = typeof kuraInitialPayload !== "undefined" && kuraInitialPayload.indexOf("picker:") >= 0
     if (!isPicker) {
       adapter.restore()
     } else {
@@ -90,6 +90,6 @@ ApplicationWindow {
     }
     // Initial payload from the command line (main.cpp). Empty = restores the
     // Restores previous session tabs.
-    content.open(typeof omafilesInitialPayload !== "undefined" ? omafilesInitialPayload : "")
+    content.open(typeof kuraInitialPayload !== "undefined" ? kuraInitialPayload : "")
   }
 }

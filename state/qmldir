@@ -1,4 +1,4 @@
-module Omafiles.State
+module Kura.State
 singleton SelectionState 1.0 SelectionState.qml
 singleton ClipboardState 1.0 ClipboardState.qml
 singleton UndoState 1.0 UndoState.qml

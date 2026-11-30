@@ -1,12 +1,12 @@
 import QtQuick 2.15
 import qs.Commons
 import qs.Ui
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../panels"
 import "../shared"
 import "../state"
 
-// MainLayout -- main visual tree of Omafiles.
+// MainLayout -- main visual tree of Kura.
 Item {
   id: mainLayout
 
@@ -299,9 +299,9 @@ Item {
                   "dbus-send",
                   "--session",
                   "--type=method_call",
-                  "--dest=org.freedesktop.impl.portal.desktop.omafiles",
+                  "--dest=org.freedesktop.impl.portal.desktop.kura",
                   "/org/freedesktop/portal/desktop",
-                  "org.freedesktop.impl.portal.desktop.omafiles.SubmitResponse",
+                  "org.freedesktop.impl.portal.desktop.kura.SubmitResponse",
                   "string:" + requestId,
                   "uint32:" + responseCode,
                   "string:" + resultsJson

@@ -6,7 +6,7 @@
 #include <QVariant>
 #include <qqmlregistration.h>
 
-// C++ backend for Omafiles' JSON persistence.
+// C++ backend for Kura' JSON persistence.
 // Replaces the pattern of reading with "cat" (one fork per file) and writing
 // with "bash -c 'mkdir -p ... && printf > ...'" (another fork) that
 // logic/Persistence.qml used. See BACKEND_DESIGN.md.
@@ -18,7 +18,7 @@
 //     printf-by-redirection did not guarantee -- a cut in the middle of
 //     saveSession() could leave session.json truncated.
 //
-// QML singleton (Omafiles.Backend.JsonStore): no per-file state, one
+// QML singleton (Kura.Backend.JsonStore): no per-file state, one
 // instance routes all reads/writes. It is consumed by the adapter
 // Single delivery point for JSON state files.
 class JsonStore : public QObject {
@@ -33,7 +33,7 @@ public:
   // the result via the loaded() signal on the next event loop cycle. The
   // asynchrony is a contract: logic/ relies on loadSession firing
   // refresh()/startDirWatch AFTER the call returns (see
-  // core/OmafilesContent.qml open()). Nonexistent file or invalid JSON
+  // core/KuraContent.qml open()). Nonexistent file or invalid JSON
   // -> loaded(path, undefined, false), just as before a failed `cat` +
   // a throwing JSON.parse gave parsed=null.
   Q_INVOKABLE void read(const QString &path);

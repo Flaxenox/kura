@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 import "../../../shared/Utils.js" as Utils
 
@@ -33,7 +33,7 @@ QtObject {
           // progress; if it's the same fs, it's an atomic rename (no progress). In
           // both cases it must finish fine. Cleans up /tmp at the end.
           var work = sc.opsDir + "/mvprog-src.bin"
-          var xfsDst = "/tmp/omafiles-selfcheck-mvprog-" + Date.now() + ".bin"
+          var xfsDst = "/tmp/kura-selfcheck-mvprog-" + Date.now() + ".bin"
           sc._seqOps([function () { Backend.FileOperations.copy(sc.dir + "/big.bin", work) }], done, function () {
             var count = 0, lastDone = -1, lastTotal = -1
             function onProg(op, path, d, t) { if (path !== work) return; count++; lastDone = d; lastTotal = t }
@@ -97,7 +97,7 @@ QtObject {
 
         sc.add("Move cross-fs cancellation: source intact, no partial", function (done) {
           var work = sc.opsDir + "/mvcancel-src.bin"
-          var xfsDst = "/tmp/omafiles-selfcheck-mvcancel-" + Date.now() + ".bin"
+          var xfsDst = "/tmp/kura-selfcheck-mvcancel-" + Date.now() + ".bin"
           sc._seqOps([function () { Backend.FileOperations.copy(sc.dir + "/big.bin", work) }], done, function () {
             function onErr(op, path, msg) {
               if (path !== work) return

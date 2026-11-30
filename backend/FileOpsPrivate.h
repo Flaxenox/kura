@@ -188,11 +188,11 @@ inline QStringList discoverTrashRoots() {
   // (see FileOperations::requestTrashRoots()/requestTrashInfo()). A real
   // slow mount isn't available in CI/dev environments, so the regression
   // test opts into this instead, the same env-var-gated pattern as
-  // OMAFILES_SELFCHECK elsewhere in this codebase. Always off in production
+  // KURA_SELFCHECK elsewhere in this codebase. Always off in production
   // (the var is never set outside the selfcheck harness).
   bool msOk = false;
   const int slowMs = qEnvironmentVariableIntValue(
-      "OMAFILES_SELFCHECK_SLOW_TRASH_MOUNT_MS", &msOk);
+      "KURA_SELFCHECK_SLOW_TRASH_MOUNT_MS", &msOk);
   if (msOk && slowMs > 0)
     QThread::msleep(static_cast<unsigned long>(slowMs));
 

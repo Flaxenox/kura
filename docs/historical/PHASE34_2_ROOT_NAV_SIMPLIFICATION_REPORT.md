@@ -1,4 +1,4 @@
-# OmaFiles — Phase 34.2: Root API & Navigation Simplification Report
+# Kura — Phase 34.2: Root API & Navigation Simplification Report
 
 **Date:** 2026-08-14  
 **Author:** Lead Software Architect & Maintainer  
@@ -9,12 +9,12 @@
 
 ## 1. Executive Summary
 
-Phase 34.2 focused on streamlining the root API surface of `OmafilesContent.qml`, eliminating massive prop-drilling down through `MainLayout.qml`, `DialogLayer.qml`, `ActiveFileList.qml`, and `KeyboardShortcuts.qml`, centralizing pure file type utility functions into `Utils.js`, and decoupling `CommandFacade.qml`.
+Phase 34.2 focused on streamlining the root API surface of `KuraContent.qml`, eliminating massive prop-drilling down through `MainLayout.qml`, `DialogLayer.qml`, `ActiveFileList.qml`, and `KeyboardShortcuts.qml`, centralizing pure file type utility functions into `Utils.js`, and decoupling `CommandFacade.qml`.
 
 ### Key Outcomes:
-1. **Pass-Through Wrappers Removed:** Eliminated ~39 thin delegation functions in `OmafilesContent.qml`, reducing the composition root from **589 lines down to 238 lines** (-59.6%).
+1. **Pass-Through Wrappers Removed:** Eliminated ~39 thin delegation functions in `KuraContent.qml`, reducing the composition root from **589 lines down to 238 lines** (-59.6%).
 2. **Prop-Drilling Reduced:** Injected cohesive `controllers`, `commandFacade`, and `dialogs` objects into `MainLayout.qml`, `DialogLayer.qml`, `ActiveFileList.qml`, and `KeyboardShortcuts.qml` instead of passing 25+ loose controller references.
-3. **Pure Function Centralization:** Moved pure MIME/file type helpers (`extOf`, `iconFor`, `isImage`, `isVideo`, `isAudio`, `isPdf`) directly into [`Utils.js`](file:///home/josema/Projects/omafiles/Utils.js), deleting `logic/FileTypeUtils.qml`.
+3. **Pure Function Centralization:** Moved pure MIME/file type helpers (`extOf`, `iconFor`, `isImage`, `isVideo`, `isAudio`, `isPdf`) directly into [`Utils.js`](file:///home/josema/Projects/kura/Utils.js), deleting `logic/FileTypeUtils.qml`.
 4. **CommandFacade Decoupled:** `CommandFacade.qml` now directly interfaces with `navController`, `actionEngine`, and `openProc` without bounce-backs through `root.*`.
 5. **Modularity Preserved:** Maintained strict separation between cohesive modules (`DeleteOps`, `RenameOps`, `ClipboardOps`, `DragDropOps`, `FileOps`, `NavigationController`, `MountOps`, etc.). No file exceeded the 300-500 line threshold.
 6. **Zero Regressions:** 77/77 headless self-check tests passing.
@@ -23,7 +23,7 @@ Phase 34.2 focused on streamlining the root API surface of `OmafilesContent.qml`
 
 ## 2. Changes by Component
 
-### A. Composition Root ([`core/OmafilesContent.qml`](file:///home/josema/Projects/omafiles/core/OmafilesContent.qml))
+### A. Composition Root ([`core/KuraContent.qml`](file:///home/josema/Projects/kura/core/KuraContent.qml))
 - **Line count:** Shrunk from 589 lines to 238 lines (-351 lines).
 - **Retained API:** Lifecycle functions (`open(payload)`, `close()`, `cancelPicker()`, `requestClose()`, `undoLast()`, `redoLast()`), state properties (`opened`, `loaded`, `hasBlockingOverlay`), signals (`closeRequested`, `pickerSubmitRequested`), and subsystem aliases (`controllers`, `actionEngine`, `navController`, `commandFacade`).
 - **Removed Pass-Through Wrappers:**
@@ -31,32 +31,32 @@ Phase 34.2 focused on streamlining the root API surface of `OmafilesContent.qml`
   - File types: `iconFor()`, `isImage()`, `isVideo()`, `isAudio()`, `isPdf()`.
   - Operations / Facade: `openTerminalHere()`, `cancelAction()`, `paletteCommands()`, `filteredPaletteCommands()`, `openPalette()`, `closePalette()`, `runPaletteCommand()`, `openContextMenu()`, `itemActions()`, `emptyAreaActions()`, `openBookmark()`, `openRecent()`, `launchRecent()`, `bookmarkActions()`, `mountActions()`, `pathSegments()`, `pathSegmentsFor()`, `emptyTrash()`.
 
-### B. Main Visual Hierarchy ([`core/MainLayout.qml`](file:///home/josema/Projects/omafiles/core/MainLayout.qml))
+### B. Main Visual Hierarchy ([`core/MainLayout.qml`](file:///home/josema/Projects/kura/core/MainLayout.qml))
 - **Line count:** Shrunk from 452 lines to 306 lines (-146 lines).
 - Replaced 27 injected controller and confirmation dialog properties with 4 structured properties:
   - `property var controllers`
   - `property var commandFacade`
   - `property var dialogs`
   - `property Timer gTimer`
-- Child panels ([`panels/Sidebar.qml`](file:///home/josema/Projects/omafiles/panels/Sidebar.qml), [`panels/BackgroundPanel.qml`](file:///home/josema/Projects/omafiles/panels/BackgroundPanel.qml), [`shared/PathCompletionField.qml`](file:///home/josema/Projects/omafiles/shared/PathCompletionField.qml), [`panels/SearchBar.qml`](file:///home/josema/Projects/omafiles/panels/SearchBar.qml)) access controllers via `controllers.*` and commands via `commandFacade.*`.
+- Child panels ([`panels/Sidebar.qml`](file:///home/josema/Projects/kura/panels/Sidebar.qml), [`panels/BackgroundPanel.qml`](file:///home/josema/Projects/kura/panels/BackgroundPanel.qml), [`shared/PathCompletionField.qml`](file:///home/josema/Projects/kura/shared/PathCompletionField.qml), [`panels/SearchBar.qml`](file:///home/josema/Projects/kura/panels/SearchBar.qml)) access controllers via `controllers.*` and commands via `commandFacade.*`.
 
-### C. Modal Dialog Layer ([`core/DialogLayer.qml`](file:///home/josema/Projects/omafiles/core/DialogLayer.qml))
+### C. Modal Dialog Layer ([`core/DialogLayer.qml`](file:///home/josema/Projects/kura/core/DialogLayer.qml))
 - **Line count:** Shrunk from 362 lines to 350 lines.
 - Replaced 11 individual controller dependencies with `controllers` and `commandFacade`.
 - Dialog callback handlers invoke native controllers directly (e.g. `controllers.deleteOps.confirmDelete()`, `controllers.renameOps.runPendingRename()`, `controllers.mountOps.commitConnectToServer()`).
 
-### D. Active File List & Shortcuts ([`panels/ActiveFileList.qml`](file:///home/josema/Projects/omafiles/panels/ActiveFileList.qml) & [`logic/KeyboardShortcuts.qml`](file:///home/josema/Projects/omafiles/logic/KeyboardShortcuts.qml))
+### D. Active File List & Shortcuts ([`panels/ActiveFileList.qml`](file:///home/josema/Projects/kura/panels/ActiveFileList.qml) & [`logic/KeyboardShortcuts.qml`](file:///home/josema/Projects/kura/logic/KeyboardShortcuts.qml))
 - **`ActiveFileList.qml`:** Shrunk from 447 lines to 304 lines (-143 lines).
 - **`KeyboardShortcuts.qml`:** Shrunk from 257 lines to 231 lines (-26 lines).
 - Cleaned up property boilerplate: both components now accept `hostControllers`, `hostCommandFacade`, and `hostDialogs` cleanly.
 - Keyboard bindings dispatch directly to corresponding controllers.
 
-### E. File Type Pure Utilities Centralization ([`Utils.js`](file:///home/josema/Projects/omafiles/Utils.js))
+### E. File Type Pure Utilities Centralization ([`Utils.js`](file:///home/josema/Projects/kura/Utils.js))
 - Pure functions `extOf(name)`, `iconFor(entry)`, `isImage(entry)`, `isVideo(entry)`, `isAudio(entry)`, `isPdf(entry)` added to `Utils.js`.
-- Deleted obsolete [`logic/FileTypeUtils.qml`](file:///home/josema/Projects/omafiles/logic/FileTypeUtils.qml) and unregistered from `ControllerRegistry.qml`.
+- Deleted obsolete [`logic/FileTypeUtils.qml`](file:///home/josema/Projects/kura/logic/FileTypeUtils.qml) and unregistered from `ControllerRegistry.qml`.
 - Updated call sites in `SortOps.qml`, `ArchiveActions.qml`, `BookmarkOps.qml`, `ConflictActions.qml`, `PreviewLoader.qml`, `Sidebar.qml`, `BackgroundPanel.qml`, and `FileListRow.qml`.
 
-### F. Navigation Controller ([`logic/NavigationController.qml`](file:///home/josema/Projects/omafiles/logic/NavigationController.qml))
+### F. Navigation Controller ([`logic/NavigationController.qml`](file:///home/josema/Projects/kura/logic/NavigationController.qml))
 - Modular, well-bounded controller (340 lines, well below the 400-line ceiling).
 - Handles history push/pop, directory listing cache synchronization, inotify directory watcher registration, and file execution dispatch.
 
@@ -70,7 +70,7 @@ Phase 34.2 focused on streamlining the root API surface of `OmafilesContent.qml`
  core/ControllerRegistry.qml                  |  17 +-
  core/DialogLayer.qml                         | 107 ++++---
  core/MainLayout.qml                          | 247 ++++-------------
- core/OmafilesContent.qml                     | 400 ++-------------------------
+ core/KuraContent.qml                     | 400 ++-------------------------
  logic/ArchiveActions.qml                     |  17 +-
  logic/BookmarkOps.qml                        |  40 +--
  logic/ConflictActions.qml                    |  15 +-
@@ -94,12 +94,12 @@ Phase 34.2 focused on streamlining the root API surface of `OmafilesContent.qml`
 ## 4. Verification Results
 
 ```bash
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck-nheqMX ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck-nheqMX ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (0ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async, Fase 23) (1ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (0ms)
-[PASS] Composition root creates (OmafilesContent) (76ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (76ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (1ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0

@@ -1,4 +1,4 @@
-# OmaFiles — Phase 42.2: Terminal & Path Workflow Report
+# Kura — Phase 42.2: Terminal & Path Workflow Report
 
 **Date:** August 15, 2026
 **Subject:** Native Workspace Operations (`WorkspaceOps`)
@@ -29,7 +29,7 @@ A new C++ Singleton, `TerminalResolver`, was implemented to handle these workspa
   - Added direct, frictionless items to `CommandFacade`: "Copy path", "Copy relative path", and "Copy URI".
 
 ## 3. Architecture & Edge Case Handling
-- Fixed a Wayland-specific event loop hanging issue by bypassing `QGuiApplication::clipboard()` interactions exclusively when `OMAFILES_SELFCHECK=1` is exported. Qt's clipboard blocks waiting for Wayland compositor negotiation, which inevitably freezes the `QT_QPA_PLATFORM=offscreen` test runner. 
+- Fixed a Wayland-specific event loop hanging issue by bypassing `QGuiApplication::clipboard()` interactions exclusively when `KURA_SELFCHECK=1` is exported. Qt's clipboard blocks waiting for Wayland compositor negotiation, which inevitably freezes the `QT_QPA_PLATFORM=offscreen` test runner. 
 
 ## 4. Verification
 - **Build:** Success.

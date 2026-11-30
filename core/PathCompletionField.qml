@@ -2,13 +2,13 @@ import QtQuick 2.15
 import qs.Commons
 import qs.Ui
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // Address bar with NATIVE autocompletion (Ctrl+L, Phase 26). Replaces the
 // standalone TextField that was in MainLayout: same base behaviour (Enter
 // navigates, Escape cancels) plus a live suggestions dropdown, Tab to
 // complete the segment and arrows to walk the options. All the path
-// resolution is C++ (Omafiles.Backend.PathCompleter -> QDir), without external processes:
+// resolution is C++ (Kura.Backend.PathCompleter -> QDir), without external processes:
 // it resolves ~, absolute paths and paths relative to the current folder.
 //
 // Lives in core/, not shared/ (architectural audit 2026-08-17, P2.1

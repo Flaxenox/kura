@@ -1,14 +1,14 @@
 pragma Singleton
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
-// Canonical XDG paths and persistent storage locations for Omafiles.
+// Canonical XDG paths and persistent storage locations for Kura.
 //
-// Phase 29 (josema): Omafiles is decoupled from Omarchy and the repository. The
+// Phase 29 (josema): Kura is decoupled from the repository. The
 // paths follow the XDG standard (honoring XDG_CONFIG_HOME / XDG_STATE_HOME /
 // XDG_CACHE_HOME with fallback to ~/.config, ~/.local/state, ~/.cache), the
 // and `resourceDir` (where the .sh scripts and the QML tree live) is NO longer the
-// delivers it via the OMAFILES_RESOURCE_DIR environment variable.
+// delivers it via the KURA_RESOURCE_DIR environment variable.
 QtObject {
   id: paths
 
@@ -24,26 +24,25 @@ QtObject {
   readonly property string xdgCacheHome: _xdg("XDG_CACHE_HOME", "/.cache")
   readonly property string xdgDataHome: _xdg("XDG_DATA_HOME", "/.local/share")
 
-  // --- Omafiles' own directories (XDG) --------------------------------
-  readonly property string configDir: xdgConfigHome + "/omafiles"
-  readonly property string stateDir: xdgStateHome + "/omafiles"
-  readonly property string cacheDir: xdgCacheHome + "/omafiles"
+  // --- Kura' own directories (XDG) --------------------------------
+  readonly property string configDir: xdgConfigHome + "/kura"
+  readonly property string stateDir: xdgStateHome + "/kura"
+  readonly property string cacheDir: xdgCacheHome + "/kura"
 
   // RESOURCE root (.sh scripts, QML tree): main.cpp sets it via env, depending
   // on whether it runs from the development tree or from the installation in
-  // $XDG_DATA_HOME/omafiles. Defensive fallback to the standard installed path
+  // $XDG_DATA_HOME/kura. Defensive fallback to the standard installed path
   // in case the env didn't arrive (it shouldn't).
   readonly property string resourceDir: {
-    var r = Backend.Env.get("OMAFILES_RESOURCE_DIR")
-    return (r && r.charAt(0) === "/") ? r : xdgDataHome + "/omafiles"
+    var r = Backend.Env.get("KURA_RESOURCE_DIR")
+    return (r && r.charAt(0) === "/") ? r : xdgDataHome + "/kura"
   }
 
   readonly property string trashDir: xdgDataHome + "/Trash/files"
   readonly property string thumbCacheDir: cacheDir + "/thumbnails"
 
   // User-defined custom actions config path.
-  // config (Phase 29: before it lived under ~/.config/omarchy/omafiles). The app
-  // doesn't write it -- the user edits it by hand; the migration from the old
+  // The app doesn't write it -- the user edits it by hand.
     readonly property string actionsFile: configDir + "/actions.toml"
 
   // User-defined keyboard rebindings (P2.5, 2026-08-17). Same contract as

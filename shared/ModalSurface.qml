@@ -2,7 +2,7 @@ import QtQuick 2.15
 import qs.Commons
 import qs.Ui
 
-// Omafiles' shared modal surface: darkened scrim + animated
+// Kura' shared modal surface: darkened scrim + animated
 // centered card. Unifies the background, the open/close animation, the
 // radius, border, color and padding of ALL the centered dialogs of
 // the app, so they are perceived as a single family (Visual Sprint 2 --

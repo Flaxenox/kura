@@ -3,7 +3,7 @@
 #include <QString>
 #include <QStringView>
 
-// In-process C++ syntax highlighter for OmaFiles code previews (Phase 36).
+// In-process C++ syntax highlighter for Kura code previews (Phase 36).
 // Converts source code into sanitized, inline-styled HTML suitable for
 // QML's Text.RichText.
 //

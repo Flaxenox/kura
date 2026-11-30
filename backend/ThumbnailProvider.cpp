@@ -51,7 +51,7 @@ bool isLegacyOrphan(const QString &stem, const QString &ext) {
 
 // Self-contained prune of `dir` (NOT recursive: entryInfoList only lists the
 // direct files, never leaves the folder). Returns the number deleted. It only
-// acts on files with Omafiles' name pattern; anything else
+// acts on files with Kura' name pattern; anything else
 // is left intact.
 int pruneThumbnailDir(const QString &dir, qint64 maxAgeSecs, qint64 maxBytes) {
   QDir d(dir);
@@ -113,12 +113,12 @@ int pruneThumbnailDir(const QString &dir, qint64 maxAgeSecs, qint64 maxBytes) {
 ThumbnailProvider::ThumbnailProvider(QObject *parent) : QObject(parent) {
   const QString base =
       QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
-  m_cacheDir = base + QStringLiteral("/omafiles/thumbnails");
+  m_cacheDir = base + QStringLiteral("/kura/thumbnails");
   QDir().mkpath(m_cacheDir);
   // Maintenance prune once per session, in the background.
   // Skipped under --selfcheck so as not to touch the user's real cache during
   // the tests (the harness validates the policy over a separate temp dir).
-  if (!qEnvironmentVariableIsSet("OMAFILES_SELFCHECK"))
+  if (!qEnvironmentVariableIsSet("KURA_SELFCHECK"))
     pruneCache();
 }
 

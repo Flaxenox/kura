@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 import "../../../shared/Utils.js" as Utils
 
@@ -90,8 +90,7 @@ QtObject {
           if (!bg) { panelsRow.destroy(); ViewState.mode = savedMode; done(false, "BackgroundPanel null"); return }
 
           // Checks bgActiveView identity only, not .visible/.opacity: those
-          // now crossfade over 160ms (Behavior on opacity, Omarchy-style
-          // motion polish) instead of switching instantly, so asserting
+          // now crossfade over 160ms (Behavior on opacity, motion polish) instead of switching instantly, so asserting
           // them synchronously right after the mode change would catch
           // mid-transition state rather than testing what this check is
           // actually about (does bgActiveView track the global mode).

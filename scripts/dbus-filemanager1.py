@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# org.freedesktop.FileManager1 backend for Omafiles.
+# org.freedesktop.FileManager1 backend for Kura.
 #
 # Many apps (Firefox when finishing a download, "Show in file manager" of
 # GTK/Qt apps, etc.) don't use xdg-mime/.desktop to "open the containing
@@ -7,7 +7,7 @@
 # Nautilus provides (org.freedesktop.FileManager1.service in
 # /usr/share/dbus-1/services/). This user service, activated by
 # D-Bus on demand, takes its place by forwarding the request to the
-# Omafiles binary (single instance).
+# Kura binary (single instance).
 
 import sys
 import shutil
@@ -21,7 +21,7 @@ from gi.repository import Gio, GLib
 BUS_NAME = "org.freedesktop.FileManager1"
 OBJECT_PATH = "/org/freedesktop/FileManager1"
 # The standalone Qt6 binary (single instance) is launched from its portable path.
-OMAFILES_BIN = shutil.which("omafiles") or str(Path.home() / ".local" / "bin" / "omafiles")
+KURA_BIN = shutil.which("kura") or str(Path.home() / ".local" / "bin" / "kura")
 
 INTROSPECTION_XML = """
 <node>
@@ -53,17 +53,17 @@ def uri_to_path(uri):
 
 
 def summon(folder, select_name=""):
-    # Same payload that core/OmafilesContent.open() understands: absolute folder,
+    # Same payload that core/KuraContent.open() understands: absolute folder,
     # optionally "\n" + names to select (several with \x1f). The binary
     # (single instance) navigates to that folder bringing the window to the front.
     payload = folder if not select_name else folder + "\n" + select_name
     try:
         Gio.Subprocess.new(
-            [OMAFILES_BIN, payload],
+            [KURA_BIN, payload],
             Gio.SubprocessFlags.NONE,
         )
     except GLib.Error as e:
-        print("omafiles FileManager1: failed to launch omafiles:", e, file=sys.stderr)
+        print("kura FileManager1: failed to launch kura:", e, file=sys.stderr)
 
 
 def handle_show(uris, select_item):

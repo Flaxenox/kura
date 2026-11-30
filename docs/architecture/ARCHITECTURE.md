@@ -1,6 +1,6 @@
-# OmaFiles Architecture
+# Kura Architecture
 
-OmaFiles is a standalone Qt6/QML file manager for Linux desktop environments.
+Kura is a standalone Qt6/QML file manager for Linux desktop environments.
 This document describes the architecture **as it exists in the repository
 today** (regenerated 2026-08-17, after the P0/P1 architectural-audit
 remediation passes). Historical planning documents and phase-by-phase reports
@@ -25,7 +25,7 @@ app/                             Application window host
   SelfCheck.qml                  Thin entry point for the --selfcheck harness
   qml_modules/qs/                Local design-system modules (qs.Commons, qs.Ui) -- NOT Quickshell
 core/                             Composition root and high-level layout orchestration
-  OmafilesContent.qml             Composition root: instantiates ControllerRegistry, MainLayout, DialogLayer
+  KuraContent.qml             Composition root: instantiates ControllerRegistry, MainLayout, DialogLayer
   ControllerRegistry.qml          SOLE owner/instantiator of every logic/ controller
   MainLayout.qml                  Visual structure (Sidebar, ActiveFileList, BackgroundPanels)
   DialogLayer.qml                 Modal dialog/overlay layer
@@ -34,7 +34,7 @@ core/                             Composition root and high-level layout orchest
   FilePickerBar.qml               GTK/portal file-picker embedding
   PathCompletionField.qml         Address bar with native autocompletion (Ctrl+L) -- moved here from shared/
                                    (P2.1, 2026-08-17), its only consumer, to resolve a shared/-contract violation
-backend/                         Native C++ Qt6 plugin (Omafiles.Backend, one shared .so)
+backend/                         Native C++ Qt6 plugin (Kura.Backend, one shared .so)
   FileOperations.*, FileOpsPrivate.h   Native file I/O (copy/move/remove/trash/restore/rename/mkdir)
   DirectoryModel.*                Directory listing + QFileSystemWatcher
   SearchWorker.*                  Recursive name/content search worker
@@ -50,7 +50,7 @@ logic/                           Orchestration controllers (one shared owner: co
   DirLister.qml                   Thin adapter over Backend.DirectoryModel (stable logic/ API)
   KeyboardShortcuts.qml            Keys.onPressed routing for the active panel (instantiated in panels/ActiveFileList.qml);
                                    resolves event -> action id via KeybindingResolver, then dispatches
-  KeybindingResolver.qml           Parses ~/.config/omafiles/keybindings.toml, resolves key events against
+  KeybindingResolver.qml           Parses ~/.config/kura/keybindings.toml, resolves key events against
                                    state/KeyboardDefaults.qml + overrides, conflict/validation warnings (P2.5, 2026-08-17)
   SearchOps.qml, SearchBackend.qml Live-filter + indexed/recursive deep search coordination
   TabOps.qml                      Tab lifecycle, per-tab scroll/preview/archive state restore
@@ -59,7 +59,7 @@ logic/                           Orchestration controllers (one shared owner: co
   PreviewLoader.qml, FileMeta.qml, VideoThumbnails.qml   Preview pipeline
   PropertiesLoader.qml            Properties panel data (size/permissions/owner)
   CustomActions.qml               User-defined custom actions
-state/                            Reactive state singletons (pragma Singleton, module Omafiles.State)
+state/                            Reactive state singletons (pragma Singleton, module Kura.State)
   27 singletons: NavState, TabsState, SelectionState, SortState, UndoState, ClipboardState,
   ConflictState, ArchiveState, TrashState, MountsState, DialogsState, ActionState,
   PreviewState/PreviewContentState, PropertiesState, ChmodState, EditModeState, ContextMenuState,
@@ -84,7 +84,7 @@ src/selfcheck/                   Headless regression suite (--selfcheck), 124 ch
 graph TD
   MainCpp["main.cpp (Qt6 bootstrap, single-instance)"] --> MainQml["app/Main.qml (ApplicationWindow)"]
   MainQml --> HostAdapter["app/HostAdapter.qml"]
-  MainQml --> Content["core/OmafilesContent.qml"]
+  MainQml --> Content["core/KuraContent.qml"]
   Content --> Registry["core/ControllerRegistry.qml"]
   Content --> Layout["core/MainLayout.qml"]
   Content --> Dialogs["core/DialogLayer.qml"]
@@ -95,7 +95,7 @@ graph TD
   Panels --> Logic
   Facade --> Logic
   Logic --> State["state/ (singletons)"]
-  Logic --> Backend["Omafiles.Backend (native C++, one shared .so)"]
+  Logic --> Backend["Kura.Backend (native C++, one shared .so)"]
   Panels --> Backend
   Backend --> ScriptsRuntime["scripts/runtime/ (justified adapters only)"]
 ```
@@ -106,14 +106,14 @@ Real, current call direction: `UI (panels/dialogs) → CommandFacade / direct ca
 
 ## Architectural Principles & Dependency Rules
 
-1. **Direct native backend.** QML imports `Omafiles.Backend` (a single shared `.so`, `qt_add_qml_module`) and calls it directly. No intermediate proxy/wrapper layer exists or is wanted — a `services/` adapter layer existed for a period and was deliberately removed (Phase 34.1) once it became pure indirection with no remaining reason to exist (see "What was tried and abandoned").
+1. **Direct native backend.** QML imports `Kura.Backend` (a single shared `.so`, `qt_add_qml_module`) and calls it directly. No intermediate proxy/wrapper layer exists or is wanted — a `services/` adapter layer existed for a period and was deliberately removed (Phase 34.1) once it became pure indirection with no remaining reason to exist (see "What was tried and abandoned").
 2. **`core/ControllerRegistry.qml` is the sole owner of `logic/` controllers.** It instantiates every controller once and injects them by property into `MainLayout`, `DialogLayer`, and `CommandFacade`. Nothing else instantiates a `logic/` controller. `KeyboardShortcuts` is the one controller instantiated elsewhere (`panels/ActiveFileList.qml`, injected with `host*`-prefixed properties) because it needs direct `Keys.onPressed` access to the active `ListView`.
 3. **Clean layering, checked, not assumed:**
    - `logic/` never imports `panels/`, `dialogs/`, or `core/`.
-   - `dialogs/` and `shared/` must never import `state/` or `Omafiles.Backend` directly; they receive data via properties and emit intent via signals. Both known violations were resolved in the P2.1 architectural-cleanup pass (2026-08-17): `shared/MarqueeCatcher.qml` now takes an injected `marqueeTarget` (any object exposing `startMarquee`/`moveMarquee`/`endMarquee` — `SelectionState` today) instead of importing `state/` directly; `PathCompletionField.qml` moved to `core/PathCompletionField.qml`, where its sole consumer (`core/MainLayout.qml`) already lived, so the `state/`/`Backend` reads it needs no longer cross the `shared/` boundary at all. Do not add a new one.
+   - `dialogs/` and `shared/` must never import `state/` or `Kura.Backend` directly; they receive data via properties and emit intent via signals. Both known violations were resolved in the P2.1 architectural-cleanup pass (2026-08-17): `shared/MarqueeCatcher.qml` now takes an injected `marqueeTarget` (any object exposing `startMarquee`/`moveMarquee`/`endMarquee` — `SelectionState` today) instead of importing `state/` directly; `PathCompletionField.qml` moved to `core/PathCompletionField.qml`, where its sole consumer (`core/MainLayout.qml`) already lived, so the `state/`/`Backend` reads it needs no longer cross the `shared/` boundary at all. Do not add a new one.
    - `state/` singletons hold reactive properties only; business orchestration belongs in `logic/`, not `state/`.
 4. **`ActionEngine.qml` is a coordinator, not a monolith to be ashamed of, but also not a precedent for merging more into it.** See "Phase 43: what actually happened" below for the full reasoning.
-5. **Canonical XDG compliance.** Config in `$XDG_CONFIG_HOME/omafiles`, cache in `$XDG_CACHE_HOME/omafiles`, state in `$XDG_STATE_HOME/omafiles`. Resources are located via `state/Paths.qml::resourceDir`, resolved at startup by `main.cpp::resolveResourceDir()` (source tree, if present, else the installed data dir, else `$XDG_DATA_HOME/omafiles`) — this is what lets `cmake --install` produce a fully working installation independent of the source tree (verified with a real `DESTDIR` install, see `docs/audits/P0_REMEDIATION_REPORT.md`).
+5. **Canonical XDG compliance.** Config in `$XDG_CONFIG_HOME/kura`, cache in `$XDG_CACHE_HOME/kura`, state in `$XDG_STATE_HOME/kura`. Resources are located via `state/Paths.qml::resourceDir`, resolved at startup by `main.cpp::resolveResourceDir()` (source tree, if present, else the installed data dir, else `$XDG_DATA_HOME/kura`) — this is what lets `cmake --install` produce a fully working installation independent of the source tree (verified with a real `DESTDIR` install, see `docs/audits/P0_REMEDIATION_REPORT.md`).
 
 ---
 
@@ -282,7 +282,7 @@ third).
 
 ### `tabEntriesCache` is a bounded LRU, not a source of truth to poll for
 
-`core/OmafilesContent.qml`'s `tabEntriesCache` (written only by `panels/
+`core/KuraContent.qml`'s `tabEntriesCache` (written only by `panels/
 BackgroundPanel.qml`'s `_cachePut()`) is capped at 8 entries on purpose --
 "one entry per folder visited in ANY background tab", bounded so a long
 session with many tabs doesn't retain thousands of stale listing objects.
@@ -332,7 +332,7 @@ doesn't start from zero.
 - **File Manager Service**: `org.freedesktop.FileManager1` (`scripts/dbus-filemanager1.py`) — "Show in folder" from browsers/other apps.
 - **File Chooser Portal**: `org.freedesktop.impl.portal.FileChooser` (`scripts/dbus-filechooser.py`) — native file-picker for sandboxed/Wayland apps.
 - **Auto-registration**: `scripts/install-integrations.sh`, idempotent, registers the `.desktop` entry and D-Bus services.
-- **Test hygiene note**: any code path that launches a real external process visible to the user (terminal, default-app launch) must guard on `Backend.Env.get("OMAFILES_SELFCHECK") === "1"` (QML) / `qEnvironmentVariable("OMAFILES_SELFCHECK") == "1"` (C++) the same way `TerminalResolver` and `NavigationController::openWithDefault()` already do — otherwise every `--selfcheck` run spawns real desktop windows (found and fixed 2026-08-17 after it started interrupting a live session).
+- **Test hygiene note**: any code path that launches a real external process visible to the user (terminal, default-app launch) must guard on `Backend.Env.get("KURA_SELFCHECK") === "1"` (QML) / `qEnvironmentVariable("KURA_SELFCHECK") == "1"` (C++) the same way `TerminalResolver` and `NavigationController::openWithDefault()` already do — otherwise every `--selfcheck` run spawns real desktop windows (found and fixed 2026-08-17 after it started interrupting a live session).
 
 ---
 
@@ -360,13 +360,13 @@ Do not add a new script here for something a `QFileInfo`/`QMimeDatabase`/
 ## What was tried and abandoned
 
 - **`services/` proxy layer** (one-line QML adapters between `logic/` and
-  `Omafiles.Backend`, meant to isolate the backend module's name and support
+  `Kura.Backend`, meant to isolate the backend module's name and support
   a since-removed dual-frontend design): retired Phase 34.1 once it became
   pure indirection. **Do not reintroduce it** "for architectural purity" —
-  `logic/` importing `Omafiles.Backend` directly is the current, correct,
+  `logic/` importing `Kura.Backend` directly is the current, correct,
   and load-bearing design.
 - **Dual Quickshell + Qt6 standalone frontends**: the whole point of
-  `core/OmafilesContent.qml` being host-agnostic was originally to support
+  `core/KuraContent.qml` being host-agnostic was originally to support
   both. The Quickshell frontend was built, then deliberately deleted days
   later once the standalone frontend proved sufficient on its own. **Do not
   revive it** without a concrete, current reason — there is no host
@@ -435,7 +435,7 @@ history matters:
 
 `panels/` and `dialogs/` call into `logic/` (via injected controller
 references or `CommandFacade`) and render `state/` — they do not implement
-file operations themselves, do not call `Omafiles.Backend` directly, and do
+file operations themselves, do not call `Kura.Backend` directly, and do
 not hold undo/cancellation state. This keeps "what actually happens to a
 file" auditable from one place (`ActionEngine` + the backend types it
 calls) instead of scattered across every view that happens to offer a

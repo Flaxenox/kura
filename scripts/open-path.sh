@@ -1,5 +1,5 @@
 #!/bin/bash
-# Opens Omafiles at a specific path. It's invoked by the .desktop (MimeType=
+# Opens Kura at a specific path. It's invoked by the .desktop (MimeType=
 # inode/directory, %u) when another app or xdg-open ask to open a folder.
 # $1 = absolute path or file:// URI (whatever the mimetype handler sends);
 # empty for the normal launch from the applications menu.
@@ -31,7 +31,7 @@ if [[ -n "$arg" ]]; then
     # real name ("C++", "backup+2024") is never encoded as a space.
     # It turned "C++ notes.txt" into "C   notes.txt" (which doesn't exist), so
     # opening any file/folder with "+" in the name from another
-    # app (xdg-open, "Open with Omafiles"...) landed nowhere,
+    # app (xdg-open, "Open with Kura"...) landed nowhere,
     # silently.
     path="$(printf '%b' "${encoded//%/\\x}")"
   else
@@ -42,9 +42,9 @@ if [[ -n "$arg" ]]; then
   [[ -d "$path" ]] || path=""
 fi
 
-# Launches the standalone Qt6 binary. If Omafiles is already open, its
+# Launches the standalone Qt6 binary. If Kura is already open, its
 # single instance receives the path and navigates to it in a new tab
 # bringing the window to the front; if not, it opens it. Empty path = normal
 # startup (restores the previous session). A --new-window flag skips the
 # single-instance delivery and opens its own window.
-exec "$HOME/.local/bin/omafiles" "${flags[@]}" "$path"
+exec "$HOME/.local/bin/kura" "${flags[@]}" "$path"

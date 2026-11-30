@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // Lists a directory and exposes the result already sorted -- twenty-third
 // component extracted from core. Reused by
@@ -9,7 +9,7 @@ import Omafiles.Backend as Backend
 // can list different paths at once.
 //
 // Phase 6.C/6.D (josema): 100% NATIVE listing backend. list-dir.sh
-// and list-trash.sh are no longer launched; the listing is done by Omafiles.Backend.
+// and list-trash.sh are no longer launched; the listing is done by Kura.Backend.
 // DirectoryModel (QAbstractListModel over readdir/stat), and the change
 // watching is done by its internal QFileSystemWatcher (without forking
 // inotifywait). Thin adapter over the model:

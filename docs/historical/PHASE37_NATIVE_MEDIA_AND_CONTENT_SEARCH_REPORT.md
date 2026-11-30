@@ -1,4 +1,4 @@
-# OmaFiles — Phase 37: In-Process Media Metadata & Native Content Search Report
+# Kura — Phase 37: In-Process Media Metadata & Native Content Search Report
 
 **Author:** Lead Architect & Performance Engineer  
 **Baseline:** `v0.9.0-rc1`  
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-Phase 37 successfully completes the native in-process modernization of OmaFiles by implementing two major capabilities directly in C++:
+Phase 37 successfully completes the native in-process modernization of Kura by implementing two major capabilities directly in C++:
 
 1. **Phase 37.1 (Opción A): Native In-Process Audio/Video Metadata Extractor (`MediaInfo`)**
    - Direct binary parsing of ID3v1/ID3v2, FLAC (STREAMINFO & Vorbis Comments), Ogg Vorbis/Opus, RIFF WAV, and ISO MP4/M4A.
@@ -27,17 +27,17 @@ Phase 37 successfully completes the native in-process modernization of OmaFiles 
 ## 2. Architectural Changes
 
 ### Media Metadata Subsystem
-- **[`backend/MediaInfo.h`](file:///home/josema/Projects/omafiles/backend/MediaInfo.h) & [`backend/MediaInfo.cpp`](file:///home/josema/Projects/omafiles/backend/MediaInfo.cpp):**
+- **[`backend/MediaInfo.h`](file:///home/josema/Projects/kura/backend/MediaInfo.h) & [`backend/MediaInfo.cpp`](file:///home/josema/Projects/kura/backend/MediaInfo.cpp):**
   High-speed C++ metadata parsers for MP3, FLAC, WAV, OGG, and MP4.
-- **[`backend/PreviewProvider.h`](file:///home/josema/Projects/omafiles/backend/PreviewProvider.h) & [`backend/PreviewProvider.cpp`](file:///home/josema/Projects/omafiles/backend/PreviewProvider.cpp):**
+- **[`backend/PreviewProvider.h`](file:///home/josema/Projects/kura/backend/PreviewProvider.h) & [`backend/PreviewProvider.cpp`](file:///home/josema/Projects/kura/backend/PreviewProvider.cpp):**
   Added `audioMetadata(path)` and `requestAudio(path)` with `audioReady(path, info)` signal.
-- **[`logic/PreviewLoader.qml`](file:///home/josema/Projects/omafiles/logic/PreviewLoader.qml):**
+- **[`logic/PreviewLoader.qml`](file:///home/josema/Projects/kura/logic/PreviewLoader.qml):**
   Removed `audioInfoProc` (`Backend.ProcessRunner`); directly consumes `Backend.PreviewProvider.audioReady`.
 
 ### Content Search Engine
-- **[`backend/SearchWorker.h`](file:///home/josema/Projects/omafiles/backend/SearchWorker.h) & [`backend/SearchWorker.cpp`](file:///home/josema/Projects/omafiles/backend/SearchWorker.cpp):**
+- **[`backend/SearchWorker.h`](file:///home/josema/Projects/kura/backend/SearchWorker.h) & [`backend/SearchWorker.cpp`](file:///home/josema/Projects/kura/backend/SearchWorker.cpp):**
   Implemented `searchContent(root, query, showHidden)` on `QThreadPool`.
-- **[`logic/SearchBackend.qml`](file:///home/josema/Projects/omafiles/logic/SearchBackend.qml) & [`logic/SearchOps.qml`](file:///home/josema/Projects/omafiles/logic/SearchOps.qml):**
+- **[`logic/SearchBackend.qml`](file:///home/josema/Projects/kura/logic/SearchBackend.qml) & [`logic/SearchOps.qml`](file:///home/josema/Projects/kura/logic/SearchOps.qml):**
   Directly dispatches `content:` searches to `SearchWorker.searchContent()`, removing `contentScript` and `_parseContent`.
 - **`content-search.sh`:** Deleted from repository and CMake install targets.
 
@@ -55,6 +55,6 @@ qmllint -I . -I ~/.local/lib/qt6/qml -I build/qml logic/SearchBackend.qml logic/
 # Result: Clean
 
 # 3. Headless Automated Self-Check
-~/.local/bin/omafiles --selfcheck
+~/.local/bin/kura --selfcheck
 # Result: 80 passed, 0 failed, 80 total
 ```

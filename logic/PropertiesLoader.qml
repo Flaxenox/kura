@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../shared/Utils.js" as Utils
 
 // File metadata loading (permissions and properties) -- eighteenth

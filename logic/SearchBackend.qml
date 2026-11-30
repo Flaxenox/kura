@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // GLOBAL search service. Abstracts three backends behind a SINGLE contract
 // (search / cancel / results signal), identical to SearchWorker's, so the

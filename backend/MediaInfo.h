@@ -5,7 +5,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-// High-speed in-process audio/video metadata extractor for OmaFiles previews (Phase 37.1).
+// High-speed in-process audio/video metadata extractor for Kura previews (Phase 37.1).
 // Parses ID3v1, ID3v2 (2.2, 2.3, 2.4), FLAC (STREAMINFO & Vorbis Comments),
 // Ogg Vorbis/Opus, RIFF WAV, and ISO MP4/M4A directly in C++.
 //

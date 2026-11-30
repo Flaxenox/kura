@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import QtMultimedia
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 import "../../../panels"
 import "../../../shared/Utils.js" as Utils
@@ -11,7 +11,7 @@ QtObject {
   function register(sc) {
         // ======================= INTEGRATION =======================
 
-        sc.add("Backend module loaded (Omafiles.Backend)", function (done) {
+        sc.add("Backend module loaded (Kura.Backend)", function (done) {
           var home = Backend.Env.get("HOME")
           done(!!home && home.length > 0, home ? "HOME=" + home : "Backend.Env.get(HOME) empty")
         })
@@ -64,8 +64,8 @@ QtObject {
                               + " 12347=" + Utils.formatItemCount(12347))
         })
 
-        sc.add("Composition root creates (OmafilesContent)", function (done) {
-          var comp = Qt.createComponent(Qt.resolvedUrl("../../../core/OmafilesContent.qml"))
+        sc.add("Composition root creates (KuraContent)", function (done) {
+          var comp = Qt.createComponent(Qt.resolvedUrl("../../../core/KuraContent.qml"))
           if (comp.status === Component.Error) { done(false, comp.errorString()); return }
           var obj = comp.createObject(sc)
           if (!obj) { done(false, "createObject returned null"); return }
@@ -114,9 +114,9 @@ QtObject {
         })
 
         sc.add("AppBindings loaded (no side effects under selfcheck)", function (done) {
-          // If OmafilesContent was created without errors, AppBindings (its child) too.
+          // If KuraContent was created without errors, AppBindings (its child) too.
           // The self-registration as file manager is guarded by
-          // OMAFILES_SELFCHECK, so this test confirms there was no side
+          // KURA_SELFCHECK, so this test confirms there was no side
           // effect and that the core started up complete.
           done(sc._content !== null, "AppBindings instantiated without self-registration")
         })
@@ -164,7 +164,7 @@ QtObject {
         // "simplify drainLines() back to a plain \n split" regression
         // fails loudly instead of silently breaking progress bars again.
         sc.add("Backend.ProcessWatcher reconstructs \\r and \\b terminal redraws (V1.1 regression)", function (done) {
-          var w = Qt.createQmlObject('import Omafiles.Backend as Backend; Backend.ProcessWatcher {}', sc)
+          var w = Qt.createQmlObject('import Kura.Backend as Backend; Backend.ProcessWatcher {}', sc)
           var lines = []
           var finished = false
           w.lineRead.connect(function (line) { lines.push(line) })
@@ -264,7 +264,7 @@ QtObject {
         // toast isn't lost -- see dialogs/NotificationHistory.qml). Exercises
         // the real singleton's real notify()/history()/clearHistory(), not a
         // mock -- notify() itself skips the real D-Bus toast under
-        // --selfcheck (backend/Notifier.cpp's OMAFILES_SELFCHECK guard,
+        // --selfcheck (backend/Notifier.cpp's KURA_SELFCHECK guard,
         // added after repeated selfcheck runs during this session's own
         // development spammed the real desktop notification tray), so
         // history() is still exercised for real but no toast fires here.

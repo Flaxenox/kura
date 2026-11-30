@@ -14,7 +14,7 @@ import QtQuick 2.15
 // `hostListView`/`hostSelectionOps` in panels/FileListRow.qml) -- if
 // they coincided with either of the two, QML would auto-bind the property
 // to itself instead of to the passed value (see
-// [[project_omafiles_architecture_rules]], same bug as
+// [[project_kura_architecture_rules]], same bug as
 // BackgroundPanel.qml/KeyboardShortcuts.qml).
 //
 // No `import "../state"` on purpose (architectural audit 2026-08-17, P2.1

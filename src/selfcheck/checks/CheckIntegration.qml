@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 import "../../../shared/Utils.js" as Utils
 
@@ -9,7 +9,7 @@ QtObject {
   function register(sc) {
         sc.add("Conflict detection sees a broken symlink (BUG-01)", function (done) {
           var link = sc.opsDir + "/bug01-broken-" + Date.now()
-          sc._sh(["ln", "-s", "/omafiles-no-such-target-xyz", link], function (r) {
+          sc._sh(["ln", "-s", "/kura-no-such-target-xyz", link], function (r) {
             if (r.exitCode !== 0) { done(false, "couldn't create the broken symlink: " + r.stderr); return }
             var hit = Backend.FileOperations.existingPaths([link])
             done(hit.length === 1 && hit[0] === link,
@@ -190,7 +190,7 @@ QtObject {
           var oldPath = Backend.Env.get("PATH")
           var oldTerm = Backend.Env.get("TERMINAL")
           Backend.Env.set("PATH", "/dev/null/fake")
-          Backend.Env.set("TERMINAL", "omafiles-fake-terminal")
+          Backend.Env.set("TERMINAL", "kura-fake-terminal")
           Backend.TerminalResolver.launchTerminal("/tmp")
           Backend.Env.set("PATH", oldPath)
           Backend.Env.set("TERMINAL", oldTerm)
@@ -297,7 +297,7 @@ QtObject {
 
         // ======================= P0-3 (forensic audit 2026-08-16) =======================
         // openFileInArchive() extracts a single archive member to
-        // ~/.cache/omafiles/archive-open/<sha1(archivePath+member)>/<name> via a
+        // ~/.cache/kura/archive-open/<sha1(archivePath+member)>/<name> via a
         // plain shell `>` redirection. Before the fix, if an attacker could plant a
         // symlink at that fully-predictable (unsalted SHA-1, no randomness) path
         // BEFORE the victim opened the file, the redirection followed the symlink
@@ -317,7 +317,7 @@ QtObject {
             + " && echo VICTIM_UNTOUCHED > " + sc._q(victim)
           sc._sh(["bash", "-c", buildCmd], function (buildResult) {
             if (buildResult.exitCode !== 0) { done(false, "fixture build failed: " + buildResult.stderr); return }
-            var outDir = Paths.homeDir + "/.cache/omafiles/archive-open/"
+            var outDir = Paths.homeDir + "/.cache/kura/archive-open/"
               + Backend.ThumbnailProvider.cacheKey(zipPath + "|secret.txt")
             var out = outDir + "/secret.txt"
             var plantCmd = "rm -rf -- " + sc._q(outDir) + " && mkdir -p -- " + sc._q(outDir)

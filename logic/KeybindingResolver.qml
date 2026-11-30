@@ -1,8 +1,8 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
-// Parses ~/.config/omafiles/keybindings.toml, validates it against
+// Parses ~/.config/kura/keybindings.toml, validates it against
 // state/KeyboardDefaults.qml, and resolves a real Keys.onPressed event to a
 // semantic action id for logic/KeyboardShortcuts.qml -- P2.5, 2026-08-17
 // (docs/audits/P2_5_CUSTOM_KEYBINDINGS_AUDIT.md).

@@ -19,7 +19,7 @@ Item {
   id: root
 
   property bool open: false
-  // Effective bindings (defaults + any valid ~/.config/omafiles/keybindings.toml
+  // Effective bindings (defaults + any valid ~/.config/kura/keybindings.toml
   // overrides), one row per resolver-tracked action -- passed in by
   // core/DialogLayer.qml from controllers.keybindingResolver.effectiveBindingsList()
   // (P2.5, 2026-08-17). Replaces the old hand-maintained copy of the shortcut

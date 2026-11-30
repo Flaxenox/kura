@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-OmaFiles startup benchmark (V1.2 startup performance audit).
+Kura startup benchmark (V1.2 startup performance audit).
 
-Launches build/omafiles-standalone repeatedly with OMAFILES_STARTUP_TRACE=1,
+Launches build/kura-standalone repeatedly with KURA_STARTUP_TRACE=1,
 captures its stderr trace (see backend/StartupTrace.h / main.cpp), and
 reports timing for the milestones that matter for perceived startup:
 
@@ -30,7 +30,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BIN = ROOT / "build" / "omafiles-standalone"
+BIN = ROOT / "build" / "kura-standalone"
 KILL_AFTER = 1.5  # seconds of trace capture per run before terminating
 
 MILESTONES = [
@@ -48,7 +48,7 @@ MILESTONES = [
 
 def run_once(idx):
     env = os.environ.copy()
-    env["OMAFILES_STARTUP_TRACE"] = "1"
+    env["KURA_STARTUP_TRACE"] = "1"
     t_launch = time.clock_gettime(time.CLOCK_MONOTONIC)
     proc = subprocess.Popen(
         [str(BIN)], env=env, cwd=str(ROOT),

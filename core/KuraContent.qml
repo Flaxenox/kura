@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import qs.Commons
 import qs.Ui
 import "../dialogs"
@@ -8,7 +8,7 @@ import "../logic"
 import "../shared"
 import "../state"
 
-// OmafilesContent -- composition root of the Omafiles window.
+// KuraContent -- composition root of the Kura window.
 Item {
   id: root
 
@@ -35,7 +35,7 @@ Item {
 
   // ---------- Lifecycle (open/close the host window) ----------
   function open(payload) {
-    if (typeof StartupTrace !== "undefined") StartupTrace.line("OmafilesContent.open() start")
+    if (typeof StartupTrace !== "undefined") StartupTrace.line("KuraContent.open() start")
     root.opened = true
 
     var nlIdx = payload ? payload.indexOf("\n") : -1
@@ -106,9 +106,9 @@ Item {
         "dbus-send",
         "--session",
         "--type=method_call",
-        "--dest=org.freedesktop.impl.portal.desktop.omafiles",
+        "--dest=org.freedesktop.impl.portal.desktop.kura",
         "/org/freedesktop/portal/desktop",
-        "org.freedesktop.impl.portal.desktop.omafiles.SubmitResponse",
+        "org.freedesktop.impl.portal.desktop.kura.SubmitResponse",
         "string:" + reqId,
         "uint32:1",
         "string:[]"
@@ -127,9 +127,9 @@ Item {
         "dbus-send",
         "--session",
         "--type=method_call",
-        "--dest=org.freedesktop.impl.portal.desktop.omafiles",
+        "--dest=org.freedesktop.impl.portal.desktop.kura",
         "/org/freedesktop/portal/desktop",
-        "org.freedesktop.impl.portal.desktop.omafiles.SubmitResponse",
+        "org.freedesktop.impl.portal.desktop.kura.SubmitResponse",
         "string:" + reqId,
         "uint32:1",
         "string:[]"

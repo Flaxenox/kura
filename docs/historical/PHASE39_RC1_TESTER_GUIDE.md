@@ -1,4 +1,4 @@
-# OmaFiles — Phase 39: RC1 Tester Guide
+# Kura — Phase 39: RC1 Tester Guide
 
 **Target Version:** `v0.9.0-rc1`  
 **Audience:** Community and Internal Release Candidate Testers  
@@ -16,8 +16,8 @@
 ### Building & Installing from Source
 ```bash
 # Clone or unpack tarball
-git clone https://github.com/Percius04/omafiles.git
-cd omafiles
+git clone https://github.com/Percius04/kura.git
+cd kura
 
 # Configure and build
 cmake -B build -GNinja -DCMAKE_BUILD_TYPE=Release
@@ -36,16 +36,16 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ```bash
 # Launch normal interactive window
-omafiles
+kura
 
 # Launch opening a specific directory
-omafiles ~/Downloads
+kura ~/Downloads
 
 # Launch and select a file
-omafiles ~/Documents/notes.txt
+kura ~/Documents/notes.txt
 
 # Run automated headless self-test suite (82 checks)
-omafiles --selfcheck
+kura --selfcheck
 
 # Run automated performance regression check
 python3 bench/bench-gate.py --check-gate
@@ -78,8 +78,8 @@ Please focus testing on the following areas:
 - [ ] **Empty Trash:** Press `Shift+Delete` or empty trash action; verify confirmation and clean cleanup.
 
 ### E. Desktop & Portal Integration
-- [ ] **xdg-open:** Run `xdg-open ~/Documents` and verify OmaFiles opens.
-- [ ] **Firefox / Zen / Chrome:** Click "Open Containing Folder" on a download; verify OmaFiles opens with the file highlighted.
+- [ ] **xdg-open:** Run `xdg-open ~/Documents` and verify Kura opens.
+- [ ] **Firefox / Zen / Chrome:** Click "Open Containing Folder" on a download; verify Kura opens with the file highlighted.
 - [ ] **File Chooser Portal:** Test opening/saving files in a Flatpak app (e.g. `flatpak run org.mozilla.firefox`).
 
 ---
@@ -89,19 +89,19 @@ Please focus testing on the following areas:
 ### Log File Locations
 - **Standard Session Logs:** Printed to stderr when launched from terminal:
   ```bash
-  omafiles 2>&1 | tee omafiles-debug.log
+  kura 2>&1 | tee kura-debug.log
   ```
 - **Crash Reports (systemd-coredump):**
   ```bash
-  coredumpctl list omafiles
-  coredumpctl debug omafiles
+  coredumpctl list kura
+  coredumpctl debug kura
   ```
 
 ### How to Submit a Bug Report
-Open an issue on GitHub: **https://github.com/Percius04/omafiles/issues**
+Open an issue on GitHub: **https://github.com/Percius04/kura/issues**
 
 Please include:
 1. Your Linux distribution and desktop environment / window manager (e.g., CachyOS + Hyprland, Fedora 40 + GNOME).
-2. Output of `omafiles --selfcheck`.
+2. Output of `kura --selfcheck`.
 3. Output of `python3 bench/bench-gate.py --compare` (if reporting a performance slowdown).
 4. Steps to reproduce the bug and terminal logs.

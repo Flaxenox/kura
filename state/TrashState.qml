@@ -7,7 +7,7 @@ import QtQuick 2.15
 // trash-info.sh, and the result serves them all equally) -- see the
 // long comment in logic/FileMeta.qml about why it is NOT cleared on
 // leaving the trash (the culprit of the real flicker caught on
-// 2026-08-05, see [[project_omafiles_componentization_refactor]]). Before
+// 2026-08-05, see [[project_kura_componentization_refactor]]). Before
 // this migration it travelled as root.trashInfo/hostRoot.trashInfo by
 // explicit prop-drilling -- exactly the kind of state that motivated
 // the state/ layer in the first place.

@@ -1,4 +1,4 @@
-# OmaFiles — Phase 42: Friction Removal Audit (DHH Edition)
+# Kura — Phase 42: Friction Removal Audit (DHH Edition)
 
 **Target Release:** `v0.9.0-rc2`  
 **Philosophy:** Remove friction. Prefer directness over flexibility. Zero configuration.
@@ -22,4 +22,4 @@
 *   **Archive Drill-Down:** Clicking an archive should seamlessly show its contents without prompting "Extract here or open?". 
 *   **External Drives:** Auto-mount on click if not mounted. Eject with a single shortcut.
 
-**Conclusion:** By applying sharp knives and opinionated defaults, we can make OmaFiles dramatically faster and more pleasant to use, eliminating the need for a preferences window entirely.
+**Conclusion:** By applying sharp knives and opinionated defaults, we can make Kura dramatically faster and more pleasant to use, eliminating the need for a preferences window entirely.

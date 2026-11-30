@@ -9,7 +9,7 @@
 // No external processes (no `ls`/`compgen`): it resolves in C++ with QDir, which
 // is instantaneous and does not fork. It is the backend of
 //
-// QML singleton (Omafiles.Backend.PathCompleter): stateless, one instance is
+// QML singleton (Kura.Backend.PathCompleter): stateless, one instance is
 // enough. It is consumed as PathCompleter.complete(text, base).
 class PathCompleter : public QObject {
   Q_OBJECT

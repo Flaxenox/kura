@@ -2,10 +2,10 @@ import QtQuick 2.15
 import qs.Commons
 import "../shared/Utils.js" as Utils
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // User-defined actions (Phase 26 / Beta 3): custom commands that
-// are read from ~/.config/omafiles/actions.toml and appear both in the
+// are read from ~/.config/kura/actions.toml and appear both in the
 // command palette and in the item context menu. It is the escape hatch
 // for everything the manager does not ship out of the box (open in your editor, optimize
 // an image, convert, upload somewhere...) without having to touch the code.

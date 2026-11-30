@@ -1,8 +1,8 @@
-# OmaFiles — Phase 34.1: Removal of the `services/` Proxy Layer
+# Kura — Phase 34.1: Removal of the `services/` Proxy Layer
 
 ## Executive Summary
 
-Phase 34.1 successfully eliminates the obsolete `services/` intermediate proxy layer, connecting QML components across the application directly to the native C++ backend module (`Omafiles.Backend`).
+Phase 34.1 successfully eliminates the obsolete `services/` intermediate proxy layer, connecting QML components across the application directly to the native C++ backend module (`Kura.Backend`).
 
 This refactor adheres strictly to the **Phase 34 Architectural Modularity Guidelines**:
 - **Zero Monolithic Consolidations**: Controllers (`DeleteOps`, `RenameOps`, `ClipboardOps`, `DragDropOps`, `FileOps`, `MountActions`, `NavigationController`, `PropertiesLoader`, etc.) remain independent, highly cohesive modules.
@@ -14,13 +14,13 @@ This refactor adheres strictly to the **Phase 34 Architectural Modularity Guidel
 
 ## Changes Executed
 
-### 1. Direct Native Backend Import (`Omafiles.Backend`)
+### 1. Direct Native Backend Import (`Kura.Backend`)
 All QML components now directly reference native C++ singletons and instantiable types registered by `qt_add_qml_module`:
 - Singletons: `Backend.Env`, `Backend.Notifier`, `Backend.Detached`, `Backend.JsonStore`, `Backend.FileOperations`, `Backend.ThumbnailProvider`, `Backend.PreviewProvider`, `Backend.NetworkMounts`, `Backend.UDisksWatcher`, `Backend.FolderCounter`, `Backend.PathCompleter`.
 - Types: `Backend.DirectoryModel`, `Backend.ProcessRunner`, `Backend.ProcessWatcher`, `Backend.SearchWorker`.
 
 ### 2. Search Logic Relocation
-`services/SearchBackend.qml` was the only file in `services/` containing actual coordination logic (process lifecycle, index querying, and scoring). It was moved to its canonical domain location at [`logic/SearchBackend.qml`](file:///home/josema/Projects/omafiles/logic/SearchBackend.qml) (226 lines), where [`logic/SearchOps.qml`](file:///home/josema/Projects/omafiles/logic/SearchOps.qml) now instantiates it directly.
+`services/SearchBackend.qml` was the only file in `services/` containing actual coordination logic (process lifecycle, index querying, and scoring). It was moved to its canonical domain location at [`logic/SearchBackend.qml`](file:///home/josema/Projects/kura/logic/SearchBackend.qml) (226 lines), where [`logic/SearchOps.qml`](file:///home/josema/Projects/kura/logic/SearchOps.qml) now instantiates it directly.
 
 ### 3. Removal of `services/` Directory
 The following 17 legacy wrapper files were deleted:
@@ -50,12 +50,12 @@ The following 17 legacy wrapper files were deleted:
 ## Verification & Test Results
 
 ```
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (Fase 20, no polling) (1ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async, Fase 23) (0ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (Fase 23) (0ms)
-[PASS] Composition root creates (OmafilesContent) (107ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (107ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (1ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0
@@ -135,4 +135,4 @@ The following 17 legacy wrapper files were deleted:
 ---
 
 ## Conclusion
-Sub-Phase 34.1 is complete. OmaFiles now connects seamlessly to native Qt6 backend services with zero intermediate boilerplate while retaining its modular architecture and adhering to all file size guidelines.
+Sub-Phase 34.1 is complete. Kura now connects seamlessly to native Qt6 backend services with zero intermediate boilerplate while retaining its modular architecture and adhering to all file size guidelines.

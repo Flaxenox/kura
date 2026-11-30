@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 
 // Custom keybindings (P2.5, 2026-08-17): state/KeyboardDefaults.qml +
@@ -7,7 +7,7 @@ import "../../../state"
 // resolver-driven dispatch. See docs/audits/P2_5_CUSTOM_KEYBINDINGS_AUDIT.md
 // and its IMPLEMENTATION_REPORT.
 //
-// These tests write to the REAL ~/.config/omafiles/keybindings.toml (same
+// These tests write to the REAL ~/.config/kura/keybindings.toml (same
 // contract as actions.toml -- there's no test-only override for Paths.qml),
 // so the very first check backs up any pre-existing file and the very last
 // one restores it -- every other test that writes a config also removes it
@@ -204,7 +204,7 @@ QtObject {
     sc.add("Keybindings: a rename/edit field in progress blocks list shortcuts (text input isn't stolen)", function (done) {
       // mainLayout itself isn't aliased on the composition root, but
       // core/DialogLayer.qml holds the same ActiveFileList instance via its
-      // own `list` property (list: mainLayout.list in OmafilesContent.qml),
+      // own `list` property (list: mainLayout.list in KuraContent.qml),
       // and dialogLayer IS aliased -- so this reaches the real per-pane
       // KeyboardShortcuts instance without adding a new alias.
       var c = sc._content

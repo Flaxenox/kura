@@ -1,4 +1,4 @@
-# OmaFiles Changelog
+# Kura Changelog
 
 ## [Unreleased]
 
@@ -6,7 +6,7 @@
 
 ### Grid & List view modes
 
-* **Centered Grid/Icon View (`Ctrl+G`)**: Seamlessly switch between the classic list and a centered grid view mode, with smooth 160ms crossfade animation. View preference is saved in `~/.local/state/omafiles/ui-prefs.json`.
+* **Centered Grid/Icon View (`Ctrl+G`)**: Seamlessly switch between the classic list and a centered grid view mode, with smooth 160ms crossfade animation. View preference is saved in `~/.local/state/kura/ui-prefs.json`.
 * **Dynamic Grid Zoom**: `Ctrl` + mouse wheel scales cell, icon, and thumbnail sizes dynamically without extra backend overhead.
 * **2D Grid Navigation & Selection**: Full keyboard navigation across columns and rows, plus 2D rectangular marquee selection in grid mode.
 
@@ -111,7 +111,7 @@ A forensic-audit-driven hardening release on top of v0.9.0's architecture: a ful
 
 ### Custom keybindings
 
-* Every keyboard shortcut (except five fixed OS-convention ones: Ctrl+C/X/V/Z, Ctrl+Tab) can now be remapped via `~/.config/omafiles/keybindings.toml` — built specifically for alternative keyboard layouts (Colemak, Dvorak, etc.) where the default `hjkl`-style navigation lands on inconvenient keys.
+* Every keyboard shortcut (except five fixed OS-convention ones: Ctrl+C/X/V/Z, Ctrl+Tab) can now be remapped via `~/.config/kura/keybindings.toml` — built specifically for alternative keyboard layouts (Colemak, Dvorak, etc.) where the default `hjkl`-style navigation lands on inconvenient keys.
 * One authoritative source of truth (`state/KeyboardDefaults.qml`) now drives the actual dispatch, the in-app `?` help overlay, and the README's shortcut table — replacing three independently-hand-maintained copies that had already drifted out of sync with each other.
 * Deterministic conflict handling: a colliding or invalid entry in the config falls back to its default with a warning, never leaves an ambiguous binding.
 
@@ -140,7 +140,7 @@ A forensic-audit-driven hardening release on top of v0.9.0's architecture: a ful
 
 ## [0.9.0] - 2026-08-15
 
-OmaFiles v0.9.0 stable is the culmination of the standalone Qt6 generation. This release completely transitions OmaFiles from a shell-integrated prototype into a high-performance native desktop application with zero external shell dependencies in its hot paths.
+Kura v0.9.0 stable is the culmination of the standalone Qt6 generation. This release completely transitions Kura from a shell-integrated prototype into a high-performance native desktop application with zero external shell dependencies in its hot paths.
 
 Following the DHH design philosophy of "less code, fewer abstractions, obvious boundaries," the codebase has been aggressively consolidated.
 
@@ -167,8 +167,8 @@ Following the DHH design philosophy of "less code, fewer abstractions, obvious b
 ### Linux & Desktop Integration
 
 * **Desktop File Manager Specification (`org.freedesktop.FileManager1`):** Native implementation of `ShowFolders`, `ShowItems`, and `ShowItemProperties` over the D-Bus session bus.
-* **XDG Desktop Portal FileChooser:** Built-in support for `org.freedesktop.impl.portal.FileChooser`, enabling sandboxed Flatpak and native applications to use OmaFiles.
-* **Portable Binary Resolution:** D-Bus service scripts dynamically resolve `omafiles` across standard `PATH` and local prefixes.
+* **XDG Desktop Portal FileChooser:** Built-in support for `org.freedesktop.impl.portal.FileChooser`, enabling sandboxed Flatpak and native applications to use Kura.
+* **Portable Binary Resolution:** D-Bus service scripts dynamically resolve `kura` across standard `PATH` and local prefixes.
 
 ### Compatibility
 

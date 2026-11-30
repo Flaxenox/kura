@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick 2.15
 // qs.Commons Color for the Qt6 frontend. It's the SAME
-// real Omarchy Color.qml (same surface resolution: pick/flatColor/
+// reference Color.qml (same surface resolution: pick/flatColor/
 // composed + the per-surface QtObject), except that the foundational palette and
 // the shellValues dictionary are NOT read here with Quickshell.Io/FileView but
 // come from ThemeSource (which does read colors.toml/shell.toml and polls the
@@ -56,7 +56,7 @@ QtObject {
     return Util.alpha(flatColor(pick(colorKey, colorFallback), colorFallback), pickAlpha(alphaKey, alphaFallback))
   }
 
-  // --- surfaces (the ones Omafiles and its components use) --------------
+  // --- surfaces (the ones Kura and its components use) --------------
   readonly property QtObject bar: QtObject {
     property color background: root.composed("bar.background", "bar.background-alpha", root.background, 1.0)
     property color text: root.pick("bar.text", root.foreground)

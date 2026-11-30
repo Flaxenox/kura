@@ -1,4 +1,4 @@
-# OmaFiles — Emergency Regression Audit: Undo/Redo Pipeline Audit
+# Kura — Emergency Regression Audit: Undo/Redo Pipeline Audit
 
 **Role:** Senior Maintainer & Lead Systems Architect  
 **Investigation Scope:** Phase 37 commits (`ff42a64`, `987f408`, `10d1c08`)  
@@ -74,6 +74,6 @@ cmake --build build && cmake --install build
 # Result: 0 errors, 0 warnings
 
 # Headless Verification Suite
-~/.local/bin/omafiles --selfcheck
+~/.local/bin/kura --selfcheck
 # Result: 81 passed, 0 failed, 81 total
 ```

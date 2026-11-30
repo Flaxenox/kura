@@ -1,4 +1,4 @@
-# OmaFiles — Phase 42.1: Native Open With Implementation Plan
+# Kura — Phase 42.1: Native Open With Implementation Plan
 
 **Goal:** Eliminate `open-with-list.sh` and perform MIME-to-App resolution natively in C++.
 
@@ -14,7 +14,7 @@ Create a new C++ backend module `MimeResolver` (or similar) that implements the 
 
 ## 2. DHH Principles Applied
 *   **Directness:** Do not cache the `.desktop` files in a complex SQLite database. `QFileSystemWatcher` or simple on-demand reading is fast enough for the scale of modern NVMe drives. Keep it stateless and synchronous.
-*   **Zero Configuration:** OmaFiles will not implement an "App Chooser" or a UI to modify `mimeapps.list`. We read the system truth and respect it. If a user wants to change their default app, they use `xdg-mime default`. We are a file manager, not a system settings daemon.
+*   **Zero Configuration:** Kura will not implement an "App Chooser" or a UI to modify `mimeapps.list`. We read the system truth and respect it. If a user wants to change their default app, they use `xdg-mime default`. We are a file manager, not a system settings daemon.
 *   **No Shell-Out:** Replacing `open-with-list.sh` reduces D-Bus latency and process-creation overhead, cutting the "Open With" menu generation time from ~30ms down to <2ms.
 
 ## 3. Implementation Steps
@@ -23,4 +23,4 @@ Create a new C++ backend module `MimeResolver` (or similar) that implements the 
 3.  Expose `Q_INVOKABLE void launchApp(const QString &desktopId, const QString &path)`.
 4.  Remove `scripts/open-with-list.sh`.
 5.  Update `ContextMenu.qml` to bind to the new C++ API.
-6.  Verify that `omafiles --selfcheck` continues to pass without the script.
+6.  Verify that `kura --selfcheck` continues to pass without the script.

@@ -2,7 +2,7 @@ import "../shared/Utils.js" as Utils
 import QtQuick 2.15
 import qs.Commons
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // CommandFacade -- operational facade (menus, command palette, breadcrumbs).
 Item {

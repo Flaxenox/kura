@@ -1,4 +1,4 @@
-# OmaFiles — Phase 34.5: Filesystem Watcher Report
+# Kura — Phase 34.5: Filesystem Watcher Report
 
 **Date:** 2026-08-14  
 **Role:** Lead Architect & Maintainer  
@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-OmaFiles has completed the removal of its legacy shell-based directory watching fallback (`inotifywait` spawned via `ProcessWatcher`). Directory monitoring across the application now relies **100% on the native C++ `QFileSystemWatcher` infrastructure** built into `DirectoryModel`, with zero subprocess spawns and zero external runtime dependencies on `inotify-tools`.
+Kura has completed the removal of its legacy shell-based directory watching fallback (`inotifywait` spawned via `ProcessWatcher`). Directory monitoring across the application now relies **100% on the native C++ `QFileSystemWatcher` infrastructure** built into `DirectoryModel`, with zero subprocess spawns and zero external runtime dependencies on `inotify-tools`.
 
 ---
 
@@ -45,10 +45,10 @@ OmaFiles has completed the removal of its legacy shell-based directory watching 
 
 | File | Nature of Change |
 |---|---|
-| [`logic/NavigationController.qml`](file:///home/josema/Projects/omafiles/logic/NavigationController.qml) | Removed `dirWatchProc` (`Backend.ProcessWatcher`), simplified `startDirWatch`/`stopDirWatch`, cleaned comments. |
-| [`logic/DirLister.qml`](file:///home/josema/Projects/omafiles/logic/DirLister.qml) | Cleaned docstrings to reflect pure `QFileSystemWatcher` usage. |
-| [`backend/DirectoryModel.h`](file:///home/josema/Projects/omafiles/backend/DirectoryModel.h) | Cleaned header docstring for `watch()`. |
-| [`backend/DirectoryModel.cpp`](file:///home/josema/Projects/omafiles/backend/DirectoryModel.cpp) | Cleaned implementation comments for `watch()`. |
+| [`logic/NavigationController.qml`](file:///home/josema/Projects/kura/logic/NavigationController.qml) | Removed `dirWatchProc` (`Backend.ProcessWatcher`), simplified `startDirWatch`/`stopDirWatch`, cleaned comments. |
+| [`logic/DirLister.qml`](file:///home/josema/Projects/kura/logic/DirLister.qml) | Cleaned docstrings to reflect pure `QFileSystemWatcher` usage. |
+| [`backend/DirectoryModel.h`](file:///home/josema/Projects/kura/backend/DirectoryModel.h) | Cleaned header docstring for `watch()`. |
+| [`backend/DirectoryModel.cpp`](file:///home/josema/Projects/kura/backend/DirectoryModel.cpp) | Cleaned implementation comments for `watch()`. |
 
 ---
 
@@ -67,14 +67,14 @@ OmaFiles has completed the removal of its legacy shell-based directory watching 
 ## 5. Validation Results
 
 ```bash
-$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/omafiles --selfcheck
+$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/kura --selfcheck
 
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck-KLseqm ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck-KLseqm ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (0ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async, Fase 23) (0ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (1ms)
-[PASS] Composition root creates (OmafilesContent) (102ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (102ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (0ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0

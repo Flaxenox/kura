@@ -1,8 +1,8 @@
-# OmaFiles — Phase 34.1.1: Historical Cleanup Report
+# Kura — Phase 34.1.1: Historical Cleanup Report
 
 ## Executive Summary
 
-Phase 34.1.1 completed a comprehensive cleanup of obsolete historical comments, phase annotations, and references to retired architectures across the OmaFiles codebase. 
+Phase 34.1.1 completed a comprehensive cleanup of obsolete historical comments, phase annotations, and references to retired architectures across the Kura codebase. 
 
 No executable code or runtime behavior was altered. All **77 / 77 selfcheck tests continue to pass cleanly (0 failures)**.
 
@@ -15,9 +15,9 @@ Every reference identified during the audit was reviewed and handled according t
 | Category | Description | Action Taken |
 | :--- | :--- | :--- |
 | **Phase / Author Annotations** | Historical phase tags such as `(Phase 23, josema)`, `(Phase 10.A)`, `(Phase 29)`, `(Phase 5.C)`, etc. | **Deleted** across all source files |
-| **Retired `services/` Layer** | Comments referencing `services/FileOperations.qml`, `services/ProcessRunner`, etc. | **Updated** to direct `Omafiles.Backend` or removed |
+| **Retired `services/` Layer** | Comments referencing `services/FileOperations.qml`, `services/ProcessRunner`, etc. | **Updated** to direct `Kura.Backend` or removed |
 | **QuickShell Assumptions** | Comments explaining old `Quickshell.Io.Process`, `Quickshell.execDetached`, `FloatingWindow`, or shell environment workarounds | **Deleted** or replaced with concise Qt6 QProcess / QML descriptions |
-| **Omarchy Plugin Assumptions** | References to old plugin directory structures (`~/.config/omarchy/plugins/omafiles`) and plugin summon lifecycle | **Deleted** or modernized to canonical XDG paths (`~/.config/omafiles`) |
+| **Legacy Plugin Assumptions** | References to old plugin directory structures (`~/.config/kura/plugins/kura`) and plugin summon lifecycle | **Deleted** or modernized to canonical XDG paths (`~/.config/kura`) |
 | **Legacy Wrapper Notes** | Comments discussing previous multi-layered wrappers that have since been simplified | **Deleted** |
 | **Current Architectural Decisions** | Active descriptions of async I/O, inotify debounce, natural sort, portal D-Bus semantics, and memory boundaries | **Kept intact** |
 | **Historical Architectural Context** | High-level evolution from plugin to standalone Qt6 application and retirement of `services/` | **Moved to `ARCHITECTURE.md` (Historical Archival Notes)** |
@@ -27,43 +27,43 @@ Every reference identified during the audit was reviewed and handled according t
 ## 2. File-by-File Summary of Cleanups
 
 ### C++ Backend (`backend/` & `main.cpp`)
-- [`backend/Detached.h`](file:///home/josema/Projects/omafiles/backend/Detached.h) & [`backend/Detached.cpp`](file:///home/josema/Projects/omafiles/backend/Detached.cpp): Cleaned Quickshell execution comparisons; streamlined to describe `QProcess::startDetached`.
-- [`backend/Env.h`](file:///home/josema/Projects/omafiles/backend/Env.h): Removed obsolete Quickshell environment notes; documented direct environment access.
-- [`backend/Notifier.h`](file:///home/josema/Projects/omafiles/backend/Notifier.h) & [`backend/Notifier.cpp`](file:///home/josema/Projects/omafiles/backend/Notifier.cpp): Removed legacy script construction notes.
-- [`backend/ProcessRunner.h`](file:///home/josema/Projects/omafiles/backend/ProcessRunner.h) & [`backend/ProcessWatcher.h`](file:///home/josema/Projects/omafiles/backend/ProcessWatcher.h): Removed `services/` and `Quickshell.Io` comparisons; documented native asynchronous process management.
-- [`backend/DirectoryModel.h`](file:///home/josema/Projects/omafiles/backend/DirectoryModel.h) & [`backend/DirectoryModel.cpp`](file:///home/josema/Projects/omafiles/backend/DirectoryModel.cpp): Removed adapter and phase notes; preserved sorting and syscall optimization notes.
-- [`backend/JsonStore.h`](file:///home/josema/Projects/omafiles/backend/JsonStore.h): Removed retired rule and adapter references.
-- [`backend/NetworkMounts.h`](file:///home/josema/Projects/omafiles/backend/NetworkMounts.h), [`backend/PathCompleter.h`](file:///home/josema/Projects/omafiles/backend/PathCompleter.h), [`backend/PreviewProvider.h`](file:///home/josema/Projects/omafiles/backend/PreviewProvider.h), [`backend/ThumbnailProvider.h`](file:///home/josema/Projects/omafiles/backend/ThumbnailProvider.h), [`backend/UDisksWatcher.h`](file:///home/josema/Projects/omafiles/backend/UDisksWatcher.h): Removed dead service references and engine comparison comments.
+- [`backend/Detached.h`](file:///home/josema/Projects/kura/backend/Detached.h) & [`backend/Detached.cpp`](file:///home/josema/Projects/kura/backend/Detached.cpp): Cleaned Quickshell execution comparisons; streamlined to describe `QProcess::startDetached`.
+- [`backend/Env.h`](file:///home/josema/Projects/kura/backend/Env.h): Removed obsolete Quickshell environment notes; documented direct environment access.
+- [`backend/Notifier.h`](file:///home/josema/Projects/kura/backend/Notifier.h) & [`backend/Notifier.cpp`](file:///home/josema/Projects/kura/backend/Notifier.cpp): Removed legacy script construction notes.
+- [`backend/ProcessRunner.h`](file:///home/josema/Projects/kura/backend/ProcessRunner.h) & [`backend/ProcessWatcher.h`](file:///home/josema/Projects/kura/backend/ProcessWatcher.h): Removed `services/` and `Quickshell.Io` comparisons; documented native asynchronous process management.
+- [`backend/DirectoryModel.h`](file:///home/josema/Projects/kura/backend/DirectoryModel.h) & [`backend/DirectoryModel.cpp`](file:///home/josema/Projects/kura/backend/DirectoryModel.cpp): Removed adapter and phase notes; preserved sorting and syscall optimization notes.
+- [`backend/JsonStore.h`](file:///home/josema/Projects/kura/backend/JsonStore.h): Removed retired rule and adapter references.
+- [`backend/NetworkMounts.h`](file:///home/josema/Projects/kura/backend/NetworkMounts.h), [`backend/PathCompleter.h`](file:///home/josema/Projects/kura/backend/PathCompleter.h), [`backend/PreviewProvider.h`](file:///home/josema/Projects/kura/backend/PreviewProvider.h), [`backend/ThumbnailProvider.h`](file:///home/josema/Projects/kura/backend/ThumbnailProvider.h), [`backend/UDisksWatcher.h`](file:///home/josema/Projects/kura/backend/UDisksWatcher.h): Removed dead service references and engine comparison comments.
 
 ### Logic Controllers (`logic/`)
-- [`logic/ActionEngine.qml`](file:///home/josema/Projects/omafiles/logic/ActionEngine.qml): Removed wrapper boilerplate comments and process group comments.
-- [`logic/NavigationController.qml`](file:///home/josema/Projects/omafiles/logic/NavigationController.qml): Cleaned references to root wrapper delegates and legacy launcher trials.
-- [`logic/Persistence.qml`](file:///home/josema/Projects/omafiles/logic/Persistence.qml): Updated session lifecycle comments from Quickshell to standalone application startup.
-- [`logic/SearchBackend.qml`](file:///home/josema/Projects/omafiles/logic/SearchBackend.qml): Cleaned dead coupling notes.
-- [`logic/BookmarkOps.qml`](file:///home/josema/Projects/omafiles/logic/BookmarkOps.qml), [`logic/FileOps.qml`](file:///home/josema/Projects/omafiles/logic/FileOps.qml), [`logic/FileTypeUtils.qml`](file:///home/josema/Projects/omafiles/logic/FileTypeUtils.qml), [`logic/MountActions.qml`](file:///home/josema/Projects/omafiles/logic/MountActions.qml), [`logic/RenameOps.qml`](file:///home/josema/Projects/omafiles/logic/RenameOps.qml): Removed legacy root wrapper commentary.
+- [`logic/ActionEngine.qml`](file:///home/josema/Projects/kura/logic/ActionEngine.qml): Removed wrapper boilerplate comments and process group comments.
+- [`logic/NavigationController.qml`](file:///home/josema/Projects/kura/logic/NavigationController.qml): Cleaned references to root wrapper delegates and legacy launcher trials.
+- [`logic/Persistence.qml`](file:///home/josema/Projects/kura/logic/Persistence.qml): Updated session lifecycle comments from Quickshell to standalone application startup.
+- [`logic/SearchBackend.qml`](file:///home/josema/Projects/kura/logic/SearchBackend.qml): Cleaned dead coupling notes.
+- [`logic/BookmarkOps.qml`](file:///home/josema/Projects/kura/logic/BookmarkOps.qml), [`logic/FileOps.qml`](file:///home/josema/Projects/kura/logic/FileOps.qml), [`logic/FileTypeUtils.qml`](file:///home/josema/Projects/kura/logic/FileTypeUtils.qml), [`logic/MountActions.qml`](file:///home/josema/Projects/kura/logic/MountActions.qml), [`logic/RenameOps.qml`](file:///home/josema/Projects/kura/logic/RenameOps.qml): Removed legacy root wrapper commentary.
 
 ### Core & State (`core/`, `state/`, `app/`, `panels/`)
-- [`core/OmafilesContent.qml`](file:///home/josema/Projects/omafiles/core/OmafilesContent.qml): Removed plugin loader notes and wrapper delegations.
-- [`state/Paths.qml`](file:///home/josema/Projects/omafiles/state/Paths.qml): Streamlined XDG path documentation; removed migration history from headers.
-- [`state/NavState.qml`](file:///home/josema/Projects/omafiles/state/NavState.qml) & [`state/SelectionState.qml`](file:///home/josema/Projects/omafiles/state/SelectionState.qml): Cleaned plugin property notes.
-- [`app/HostAdapter.qml`](file:///home/josema/Projects/omafiles/app/HostAdapter.qml) & [`app/Main.qml`](file:///home/josema/Projects/omafiles/app/Main.qml): Modernized window lifecycle and geometry restoration comments.
-- [`Utils.js`](file:///home/josema/Projects/omafiles/Utils.js): Cleaned phase numbers and removed legacy wrapper references while preserving algorithmic documentation.
-- [`src/selfcheck/SelfCheckRunner.qml`](file:///home/josema/Projects/omafiles/src/selfcheck/SelfCheckRunner.qml): Renamed `pluginRoot` to `resourceRoot` and cleaned headless harness comments.
+- [`core/KuraContent.qml`](file:///home/josema/Projects/kura/core/KuraContent.qml): Removed plugin loader notes and wrapper delegations.
+- [`state/Paths.qml`](file:///home/josema/Projects/kura/state/Paths.qml): Streamlined XDG path documentation; removed migration history from headers.
+- [`state/NavState.qml`](file:///home/josema/Projects/kura/state/NavState.qml) & [`state/SelectionState.qml`](file:///home/josema/Projects/kura/state/SelectionState.qml): Cleaned plugin property notes.
+- [`app/HostAdapter.qml`](file:///home/josema/Projects/kura/app/HostAdapter.qml) & [`app/Main.qml`](file:///home/josema/Projects/kura/app/Main.qml): Modernized window lifecycle and geometry restoration comments.
+- [`Utils.js`](file:///home/josema/Projects/kura/Utils.js): Cleaned phase numbers and removed legacy wrapper references while preserving algorithmic documentation.
+- [`src/selfcheck/SelfCheckRunner.qml`](file:///home/josema/Projects/kura/src/selfcheck/SelfCheckRunner.qml): Renamed `pluginRoot` to `resourceRoot` and cleaned headless harness comments.
 
 ### Documentation (`ARCHITECTURE.md`)
-- Completely modernized [`ARCHITECTURE.md`](file:///home/josema/Projects/omafiles/ARCHITECTURE.md) to reflect the current clean Qt6 standalone structure, direct `Omafiles.Backend` integration, controller registry, and canonical XDG compliance, with archival notes preserved in a dedicated section.
+- Completely modernized [`ARCHITECTURE.md`](file:///home/josema/Projects/kura/ARCHITECTURE.md) to reflect the current clean Qt6 standalone structure, direct `Kura.Backend` integration, controller registry, and canonical XDG compliance, with archival notes preserved in a dedicated section.
 
 ---
 
 ## 3. Validation Results
 
 ```
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (0ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async) (1ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (0ms)
-[PASS] Composition root creates (OmafilesContent) (244ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (244ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (0ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0

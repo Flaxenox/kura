@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // Resolves + polls git status for the CURRENT folder only (active panel,
 // v1 scope cut). Two sequential `git` subprocess calls per folder via

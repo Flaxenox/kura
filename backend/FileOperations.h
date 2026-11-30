@@ -28,7 +28,7 @@
 //
 // operation is NOT triggered by this type -- it is done by DirectoryModel's
 // QFileSystemWatcher when the directory changes. The integration
-// with Notifier lives in the QML adapter (Omafiles.Backend.FileOperations), which
+// with Notifier lives in the QML adapter (Kura.Backend.FileOperations), which
 // re-emits these signals and warns on errors.
 class FileOperations : public QObject {
   Q_OBJECT

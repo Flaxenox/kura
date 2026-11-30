@@ -16,7 +16,7 @@ void Detached::run(const QVariantList &args) {
     command << a.toString();
 
   const QString program = command.takeFirst();
-  // startDetached: the process outlives Omafiles and leaves no zombie to
+  // startDetached: the process outlives Kura and leaves no zombie to
   // Wait for detached child process without blocking.
   QProcess::startDetached(program, command);
 }

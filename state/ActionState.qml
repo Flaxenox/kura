@@ -15,18 +15,18 @@ QtObject {
   // Pending callback of the running runAction -- see actionProc.onFinished
   // in ActionEngine.qml. (_actionCancelled disappeared in Phase 1.5:
   // ProcessRunner.finished already carries `cancelled` in the result, see
-  // Omafiles.Backend.ProcessRunner.)
+  // Kura.Backend.ProcessRunner.)
   property var _actionOnSuccess: null
 
   // Names awaiting the delete/trash ConfirmDialog -- set by
   // ActionEngine.requestDelete(), read and cleared by
   // ActionEngine.confirmDelete() and by core/DialogLayer.qml's
   // deleteConfirm (opened/message/onCanceled). Previously lived as an
-  // untyped `root.pendingDeleteNames` on core/OmafilesContent.qml, the one
+  // untyped `root.pendingDeleteNames` on core/KuraContent.qml, the one
   // outlier among ActionEngine's pending-confirmation state that wasn't
   // migrated here with the rest (architectural audit 2026-08-17,
   // P2.1 follow-up) -- every sibling "is a confirm dialog open" check in
-  // KeyboardShortcuts.qml/OmafilesContent.qml already reads a state/
+  // KeyboardShortcuts.qml/KuraContent.qml already reads a state/
   // singleton directly (ConflictState.*ConflictOpen etc.), this was the
   // only one going through `root` instead.
   property var pendingDeleteNames: []

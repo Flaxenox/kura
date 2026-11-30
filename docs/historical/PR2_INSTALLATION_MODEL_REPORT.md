@@ -1,12 +1,12 @@
-# OmaFiles PR #2: Installation Model Fix Report
+# Kura PR #2: Installation Model Fix Report
 
 ## Architectural Correction
-The previous hotfix that hardcoded `SELF_RES` (the Omarchy plugin directory) into the D-Bus `.service` files violated the standalone nature of OmaFiles. OmaFiles is a Qt6 application that must remain independent of the Omarchy directory structure, meaning it should work equally well when launched from a standalone installation or a source checkout.
+The previous hotfix that hardcoded `SELF_RES` (the plugin directory) into the D-Bus `.service` files violated the standalone nature of Kura. Kura is a Qt6 application that must remain independent of the legacy directory structure, meaning it should work equally well when launched from a standalone installation or a source checkout.
 
-To enforce this, we reverted the `Exec` paths in the generated `.desktop` and `.service` files back to `$RES_DIR` (the stable canonical resource location, typically `~/.local/share/omafiles`).
+To enforce this, we reverted the `Exec` paths in the generated `.desktop` and `.service` files back to `$RES_DIR` (the stable canonical resource location, typically `~/.local/share/kura`).
 
 ## The Solution
-To accommodate the use case where a user runs OmaFiles as a plugin without performing a full `cmake --install`, a graceful fallback was added to `install-integrations.sh`. 
+To accommodate the use case where a user runs Kura as a plugin without performing a full `cmake --install`, a graceful fallback was added to `install-integrations.sh`. 
 
 The script now automatically copies the `scripts/` directory from the repository (`$SELF_RES`) to the canonical location (`$RES_DIR`) during integration setup, if they are not the same directory.
 
@@ -24,15 +24,15 @@ Additionally, all `.service` files and the `.desktop` file were restored to use 
 ## Validation
 After clearing the existing scripts and re-running `install-integrations.sh`, the following was verified:
 
-1. **Script Placement**: `dbus-filechooser.py` exists and is fully executable at `/home/josema/.local/share/omafiles/scripts/dbus-filechooser.py`.
+1. **Script Placement**: `dbus-filechooser.py` exists and is fully executable at `/home/josema/.local/share/kura/scripts/dbus-filechooser.py`.
 2. **Service File Configuration**: The generated D-Bus service file correctly points to the `$RES_DIR` path:
    ```ini
    [D-BUS Service]
-   Name=org.freedesktop.impl.portal.desktop.omafiles
-   Exec=/home/josema/.local/share/omafiles/scripts/dbus-filechooser.py
+   Name=org.freedesktop.impl.portal.desktop.kura
+   Exec=/home/josema/.local/share/kura/scripts/dbus-filechooser.py
    ```
-3. **D-Bus Activation**: Sending a ping to `org.freedesktop.impl.portal.desktop.omafiles` successfully launched the Python daemon at the canonical location and returned a valid response.
+3. **D-Bus Activation**: Sending a ping to `org.freedesktop.impl.portal.desktop.kura` successfully launched the Python daemon at the canonical location and returned a valid response.
 
-Zen Browser (and any other application using the XDG Desktop Portal) will now successfully open the OmaFiles picker, regardless of whether OmaFiles was installed globally or run locally as a plugin.
+Zen Browser (and any other application using the XDG Desktop Portal) will now successfully open the Kura picker, regardless of whether Kura was installed globally or run locally as a plugin.
 
 A single clean commit containing this fix has been created.

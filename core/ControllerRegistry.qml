@@ -1,13 +1,13 @@
 import QtQuick 2.15
 import "../logic"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // ControllerRegistry -- SOLE owner of all the logic/ controllers
 // (Phase 11.C, josema: eradicate the scattered ownership that the
-// 2026-08-09 audit flagged). Before, OmafilesContent instantiated the 22
+// 2026-08-09 audit flagged). Before, KuraContent instantiated the 22
 // controllers + used them by id as a god object; now it instantiates them
 // here and receives them by property. The controllers still see
-// OmafilesContent as `root` (hot state in NavState + facade by
+// KuraContent as `root` (hot state in NavState + facade by
 // delegation) and the active ListView as `list` -- both injected.
 //
 // `root: registry.root` / `list: registry.list` go QUALIFIED: since

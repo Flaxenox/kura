@@ -13,7 +13,7 @@ This phase was a ruthless hunt for any lingering friction in the daily workflow 
 
 ### 2. The "Double Speak" Errors
 - **Before:** Errors often took the form `Action failed: Permission denied` or `Could not mount ISO: unknown error`.
-- **After:** We removed the bureaucratic phrasing. If the OS says "Permission denied", OmaFiles says "Permission denied". The interface is direct and trusts the user to understand native OS concepts without handholding prefixes.
+- **After:** We removed the bureaucratic phrasing. If the OS says "Permission denied", Kura says "Permission denied". The interface is direct and trusts the user to understand native OS concepts without handholding prefixes.
 
 ### 3. The "Where am I?" Preview State
 - **Before:** If no file was selected, the Preview Panel showed an invisible gap or a tiny "No preview" text, leaving the user wondering if the app was broken.

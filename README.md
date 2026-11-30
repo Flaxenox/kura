@@ -1,4 +1,4 @@
-# OmaFiles
+# Kura
 
 **A fast, keyboard-first file manager for Arch Linux on Hyprland/Wayland.**
 
@@ -8,9 +8,9 @@ portal, and a Nautilus-style sidebar — without the bloat or the wait.
 
 ---
 
-## Why OmaFiles
+## Why Kura
 
-File managers should be fast enough that you forget they exist. OmaFiles is:
+File managers should be fast enough that you forget they exist. Kura is:
 
 - **Native** — Qt Quick rendering with a C++ backend; property dialogs use
   real `stat(2)`/`du` data, no shelling out.
@@ -47,6 +47,31 @@ It's the file manager I wanted: mine, on my terms, tuned to my workflow.
 
 ---
 
+## Theming
+
+Kura follows the desktop's live palette. It reads, in order:
+
+1. `~/.config/kura/colors.toml` — rendered by `matugen` from the current theme
+   (the same source that drives Hyprland, GTK, Quickshell, kitty and VSCodium).
+2. `~/.config/quickshell/Colors.qml` — fallback when the Kura template isn't
+   installed.
+3. `~/.local/state/kura/current/theme/colors.toml` — optional per-theme palette.
+
+The file is polled every 1.5 s, so a wallpaper/theme switch applies without
+restarting Kura. Corner radius and outer gap are read live from Hyprland
+(`decoration:rounding`, `general:gaps_out`). To install the Kura template, add
+this to `~/.config/matugen/config.toml`:
+
+```toml
+[templates.kura]
+input_path = "~/.config/matugen/templates/kura.toml"
+output_path = "~/.config/kura/colors.toml"
+```
+
+The matching template is `~/.config/matugen/templates/kura.toml`.
+
+---
+
 ## Requirements
 
 | Package | Purpose |
@@ -73,19 +98,19 @@ registration).
 sudo pacman -S --needed qt6-base qt6-declarative qt6-webengine glib2 zip unzip python-gobject cmake ninja
 
 # Clone, configure, build
-git clone https://github.com/Flaxenox/omafiles.git
-cd omafiles
+git clone https://github.com/Flaxenox/kura.git
+cd kura
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 
 # Per-user install (no root) and launch
 cmake --install build
-omafiles
+kura
 ```
 
 On first launch the app registers itself as the default file manager and the
-file-chooser portal. To fire it from Hyprland or Omarchy: bind
-`SUPER + SHIFT + F` → `omafiles --new-window`.
+file-chooser portal. To fire it from Hyprland: bind
+`SUPER + SHIFT + F` → `kura --new-window`.
 
 Rebuilding after a pull: `cmake --build build && cmake --install build`. QML
 changes apply on next launch without a rebuild; C++ changes (`main.cpp`,
@@ -96,7 +121,7 @@ changes apply on next launch without a rebuild; C++ changes (`main.cpp`,
 ## Keybindings
 
 Defaults below — every non-`fixed` binding can be remapped in
-`~/.config/omafiles/keybindings.toml` (see `docs/audits/P2_5_CUSTOM_KEYBINDINGS_AUDIT.md`).
+`~/.config/kura/keybindings.toml` (see `docs/audits/P2_5_CUSTOM_KEYBINDINGS_AUDIT.md`).
 `Shift+↑/↓` extends the selection; `Shift+Delete` deletes permanently instead of trashing.
 
 ### Navigation & open

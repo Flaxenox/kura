@@ -1,6 +1,6 @@
-# OmaFiles — Phase 39: AUR Readiness Plan
+# Kura — Phase 39: AUR Readiness Plan
 
-**Package Name:** `omafiles` (Source) / `omafiles-git` (VCS)  
+**Package Name:** `kura` (Source) / `kura-git` (VCS)  
 **Target Release:** `v0.9.0-rc1`  
 **Maintainer:** Percius04 <jotandeme@gmail.com>  
 **Status:** **READY FOR PACKAGING**
@@ -21,12 +21,12 @@ The repository is fully ready for Arch User Repository (AUR) deployment:
 
 ```bash
 # Maintainer: Percius04 <jotandeme@gmail.com>
-pkgname=omafiles
+pkgname=kura
 pkgver=0.9.0rc1
 pkgrel=1
 pkgdesc="A keyboard-first multi-panel file manager built as a standalone Qt6 application"
 arch=('x86_64' 'aarch64')
-url="https://github.com/Percius04/omafiles"
+url="https://github.com/Percius04/kura"
 license=('MIT')
 depends=(
     'qt6-base'
@@ -59,16 +59,16 @@ build() {
         -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -DOMAFILES_DATA_INSTALL_DIR=/usr/share \
-        -DOMAFILES_QML_INSTALL_DIR=/usr/lib/qt6/qml \
-        -DOMAFILES_BIN_INSTALL_DIR=/usr/bin
+        -DKURA_DATA_INSTALL_DIR=/usr/share \
+        -DKURA_QML_INSTALL_DIR=/usr/lib/qt6/qml \
+        -DKURA_BIN_INSTALL_DIR=/usr/bin
     cmake --build build
 }
 
 check() {
     cd build
     # Run automated headless test suite
-    ./omafiles-standalone --selfcheck
+    ./kura-standalone --selfcheck
 }
 
 package() {
@@ -82,11 +82,11 @@ package() {
 ## 3. Canonical `.SRCINFO`
 
 ```ini
-pkgbase = omafiles
+pkgbase = kura
 	pkgdesc = A keyboard-first multi-panel file manager built as a standalone Qt6 application
 	pkgver = 0.9.0rc1
 	pkgrel = 1
-	url = https://github.com/Percius04/omafiles
+	url = https://github.com/Percius04/kura
 	arch = x86_64
 	arch = aarch64
 	license = MIT
@@ -107,10 +107,10 @@ pkgbase = omafiles
 	optdepends = tar: Tarball archive support
 	optdepends = wl-clipboard: Wayland system clipboard integration
 	optdepends = xclip: X11 system clipboard integration
-	source = omafiles-0.9.0rc1.tar.gz::https://github.com/Percius04/omafiles/archive/refs/tags/v0.9.0-rc1.tar.gz
+	source = kura-0.9.0rc1.tar.gz::https://github.com/Percius04/kura/archive/refs/tags/v0.9.0-rc1.tar.gz
 	sha256sums = SKIP
 
-pkgname = omafiles
+pkgname = kura
 ```
 
 ---
@@ -121,7 +121,7 @@ When the release tag `v0.9.0-rc1` is tagged and pushed to GitHub:
 
 ### Step 1: Generate Release Checksum
 ```bash
-wget https://github.com/Percius04/omafiles/archive/refs/tags/v0.9.0-rc1.tar.gz
+wget https://github.com/Percius04/kura/archive/refs/tags/v0.9.0-rc1.tar.gz
 sha256sum v0.9.0-rc1.tar.gz
 ```
 Update `sha256sums=('...')` in `PKGBUILD`.
@@ -132,14 +132,14 @@ Update `sha256sums=('...')` in `PKGBUILD`.
 makepkg -sfc
 
 # Verify clean package contents
-pacman -Qlp omafiles-0.9.0rc1-1-x86_64.pkg.tar.zst
+pacman -Qlp kura-0.9.0rc1-1-x86_64.pkg.tar.zst
 ```
 
 ### Step 3: Publish to AUR Git Repository
 ```bash
-git clone ssh://aur@aur.archlinux.org/omafiles.git
-cp PKGBUILD omafiles/
-cd omafiles
+git clone ssh://aur@aur.archlinux.org/kura.git
+cp PKGBUILD kura/
+cd kura
 makepkg --printsrcinfo > .SRCINFO
 git add PKGBUILD .SRCINFO
 git commit -m "feat: release v0.9.0-rc1"

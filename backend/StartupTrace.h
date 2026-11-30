@@ -6,17 +6,17 @@
 // Opt-in startup timing trace (V1.2 startup performance audit,
 // docs/audits/V1_2_STARTUP_PERFORMANCE_REPORT.md). Disabled by default: a
 // single cached getenv() per call, effectively free. Enabled by exporting
-// OMAFILES_STARTUP_TRACE=1 before launching omafiles-standalone -- every
+// KURA_STARTUP_TRACE=1 before launching kura-standalone -- every
 // startupTrace() call then prints "[startup] <elapsed_ms>ms  <label>" to
-// stderr, timestamped relative to OMAFILES_T0_NS (set by main() as the very
+// stderr, timestamped relative to KURA_T0_NS (set by main() as the very
 // first thing it does, before QGuiApplication is even constructed -- see
 // main.cpp). An env var, not a shared static, is what lets this work across
-// the omafiles-standalone / omafiles-backend .so boundary without any
+// the kura-standalone / kura-backend .so boundary without any
 // cross-DSO global state (a `static`/inline variable here would NOT be the
 // same instance in both binaries).
 inline bool startupTraceEnabled() {
   static const bool enabled = []() {
-    const char *v = std::getenv("OMAFILES_STARTUP_TRACE");
+    const char *v = std::getenv("KURA_STARTUP_TRACE");
     return v && v[0] == '1';
   }();
   return enabled;
@@ -24,7 +24,7 @@ inline bool startupTraceEnabled() {
 
 inline void startupTrace(const char *label) {
   if (!startupTraceEnabled()) return;
-  const char *t0s = std::getenv("OMAFILES_T0_NS");
+  const char *t0s = std::getenv("KURA_T0_NS");
   if (!t0s) return;
   struct timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);

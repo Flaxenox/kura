@@ -61,7 +61,7 @@ void JsonStore::read(const QString &path) {
 }
 
 bool JsonStore::write(const QString &path, const QVariant &data) {
-  // Create ~/.local/state/omafiles/ (or whatever dir) if it does not exist yet
+  // Create ~/.local/state/kura/ (or whatever dir) if it does not exist yet
   // -- what the "mkdir -p --" of the previous bash did.
   const QFileInfo info(path);
   const QDir dir = info.absoluteDir();

@@ -14,7 +14,7 @@
 // already did with the PDF/video thumbnails (Image { source: <path> }), which
 // (which we do not control). See BACKEND_DESIGN.md.
 //
-// Persistent cache in ~/.cache/omafiles/thumbnails/. The key is a hash
+// Persistent cache in ~/.cache/kura/thumbnails/. The key is a hash
 // (SHA-1) of path+max-size+file-size+mtime: if the image
 // changes (different mtime/size) the key changes and it regenerates on its
 // own (invalidation by path+size+mtime, as the requirement asks).
@@ -25,7 +25,7 @@
 // unsupported types it returns "" and does not generate (the UI keeps its icon
 // glyph).
 //
-// QML singleton (Omafiles.Backend.ThumbnailProvider). No dependency on
+// QML singleton (Kura.Backend.ThumbnailProvider). No dependency on
 // Quickshell: only public Qt.
 class ThumbnailProvider : public QObject {
   Q_OBJECT
@@ -42,7 +42,7 @@ public:
   Q_INVOKABLE QString request(const QString &path, int size = 256);
 
   // Canonical on-disk cache-key hash (SHA-1 hex of `input`). IT IS THE
-  // ONLY cache hash scheme of Omafiles: it is used internally by
+  // ONLY cache hash scheme of Kura: it is used internally by
   // request() for the image/PDF thumbnails and consumed from QML by the
   // paths that previously used Utils.simpleHash (video thumbnails in
   // logic/VideoThumbnails.qml, extraction cache in logic/ArchiveActions.
@@ -56,7 +56,7 @@ public:
   // until it drops below. It fires on its own once when the singleton is built
   // on a thread of the QThreadPool (without blocking startup); skipped under
   // --selfcheck. Safe: it is not recursive and only acts on files with
-  // Omafiles' name pattern inside the cache directory.
+  // Kura' name pattern inside the cache directory.
   Q_INVOKABLE void pruneCache();
 
   // SYNCHRONOUS prune primitive over `dir` with explicit thresholds; returns

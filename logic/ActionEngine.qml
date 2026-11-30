@@ -2,7 +2,7 @@ import QtQuick 2.15
 import "../shared/Utils.js" as Utils
 import qs.Commons
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // The central file action engine (rename/delete/copy/move/
 // compress/extract/chmod/link, everything goes through here) + undo/redo +
@@ -779,12 +779,12 @@ Item {
     syncClipboardToSystem()
   }
 
-  // Previously clipboardPaths was only internal -- copying in Omafiles and pasting
+  // Previously clipboardPaths was only internal -- copying in Kura and pasting
   // in another app (or the other way around) did not work. text/uri-list is the MIME type
   // most widely recognized (file managers, browsers, chat
   // apps...) -- wl-copy can only serve one type per invocation, so
   // broad compatibility is prioritized over being able to distinguish cut/copy
-  // for OTHER apps (Omafiles does distinguish cut/copy for its own
+  // for OTHER apps (Kura does distinguish cut/copy for its own
   // actions via clipboardMode; this is only to interoperate with the outside).
   // Path(s) as plain text to the clipboard -- to paste into a
   // terminal/chat/another app, not to be confused with copySelected() (which copies
@@ -1235,7 +1235,7 @@ Item {
   function paste() {
     if (ArchiveState.inArchive) return
     if (ClipboardState.clipboardPaths.length === 0) {
-      // Nothing copied from INSIDE Omafiles -- try the system
+      // Nothing copied from INSIDE Kura -- try the system
       // clipboard (copy in Nautilus/the browser/a chat/etc. and paste
       // here). It is always treated as "copy", never "cut": a
       // loose text/uri-list does not carry that distinction (unlike
@@ -1504,7 +1504,7 @@ Item {
       // Firefox...) write it that way -- without removing the "\r" that stays
       // stuck at the end of each line, decodeURIComponent left it
       // stuck in the path, pasteCheckProc.test -e never found it, and
-      // pasting from outside Omafiles failed silently with no
+      // pasting from outside Kura failed silently with no
       // notice.
       var uris = String(result.stdout || "").split("\n").map(function (l) { return l.replace(/\r$/, "") }).filter(function (l) { return l.length > 0 })
       var paths = uris.map(function (u) {

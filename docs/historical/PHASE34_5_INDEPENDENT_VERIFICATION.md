@@ -1,4 +1,4 @@
-# OmaFiles — Independent Verification of Phase 34.5 (Filesystem Watcher Simplification)
+# Kura — Independent Verification of Phase 34.5 (Filesystem Watcher Simplification)
 
 **Reviewer:** Senior Qt/C++ Filesystem & Linux Desktop Reviewer  
 **Audit Target:** Phase 34.5 (`logic/NavigationController.qml`, `backend/DirectoryModel`)  
@@ -20,7 +20,7 @@ The audit confirms that the native `QFileSystemWatcher` integration in `Director
 
 ### Source Code Audit
 - **`inotifywait` Invocations:** Grep inspection across the working tree confirms **0 active calls** to `inotifywait`.
-- **`dirWatchProc` Element:** Completely deleted from [`logic/NavigationController.qml`](file:///home/josema/Projects/omafiles/logic/NavigationController.qml).
+- **`dirWatchProc` Element:** Completely deleted from [`logic/NavigationController.qml`](file:///home/josema/Projects/kura/logic/NavigationController.qml).
 - **Subprocess Spawning:** Zero `QProcess` or shell monitors are spawned during folder navigation.
 - **Process Cleanup:** No SIGTERM / process tree killing required on folder change or application teardown.
 

@@ -1,4 +1,4 @@
-# OmaFiles — Phase 42.1: Native Open With Resolution Report
+# Kura — Phase 42.1: Native Open With Resolution Report
 
 **Date:** August 15, 2026
 **Subject:** Native MIME Resolution (`MimeResolver`)

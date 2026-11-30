@@ -3,12 +3,12 @@ import qs.Commons
 import qs.Ui
 import "../dialogs"
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
-// DialogLayer -- modal dialog/overlay layer of Omafiles (Phase 11.B,
-// josema: decompose the god object core/OmafilesContent.qml by
+// DialogLayer -- modal dialog/overlay layer of Kura (Phase 11.B,
+// josema: decompose the god object core/KuraContent.qml by
 // responsibility). It contains EVERYTHING that used to be the last ~315
-// lines of OmafilesContent: bulk rename, connect to server,
+// lines of KuraContent: bulk rename, connect to server,
 // permissions, properties, shortcuts help, copy/move-in-progress card,
 // open-with, context menu, the seven ConfirmDialog, the two
 // ConflictResolveDialog and the command palette.

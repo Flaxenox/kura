@@ -1,4 +1,4 @@
-# OmaFiles — Independent RC1 Verification Audit Report
+# Kura — Independent RC1 Verification Audit Report
 
 **Date:** 2026-08-14  
 **Role:** Senior External Reviewer & Release Auditor  
@@ -9,12 +9,12 @@
 
 ## 1. Executive Summary
 
-An independent, adversarial verification audit was conducted on the OmaFiles repository following the completion of Phase 34 (`services/` proxy layer removal, historical comment cleanup, root API simplification, preview pipeline restoration, and RC1 runtime hardening).
+An independent, adversarial verification audit was conducted on the Kura repository following the completion of Phase 34 (`services/` proxy layer removal, historical comment cleanup, root API simplification, preview pipeline restoration, and RC1 runtime hardening).
 
-The core runtime and native C++ backend (`Omafiles.Backend`) demonstrate exceptional performance, memory discipline, and stability. The headless selfcheck test suite passes 100% (77/77 tests). 
+The core runtime and native C++ backend (`Kura.Backend`) demonstrate exceptional performance, memory discipline, and stability. The headless selfcheck test suite passes 100% (77/77 tests). 
 
 However, through skeptical code inspection, **three packaging and edge-case issues** were identified that should be resolved before tagging an official release candidate (`RC1`):
-1. Hardcoded user paths in D-Bus activation scripts (`~/.local/bin/omafiles`) which break global/system installations (e.g. `/usr/bin/omafiles` in distro packages).
+1. Hardcoded user paths in D-Bus activation scripts (`~/.local/bin/kura`) which break global/system installations (e.g. `/usr/bin/kura` in distro packages).
 2. A missing null-guard on `hostSortOps` in `BackgroundPanel.qml` footer bindings.
 3. Documentation and versioning discrepancies across `README.md`, `CMakeLists.txt`, and release targets.
 
@@ -24,13 +24,13 @@ However, through skeptical code inspection, **three packaging and edge-case issu
 
 ### Finding 1: Hardcoded Binary Path in D-Bus & Portal Services (Packaging Blocker for System Installs)
 - **Locations:**
-  - [`scripts/dbus-filechooser.py:14`](file:///home/josema/Projects/omafiles/scripts/dbus-filechooser.py#L14): `OMAFILES_BIN = str(Path.home() / ".local" / "bin" / "omafiles")`
-  - [`scripts/dbus-filemanager1.py:23`](file:///home/josema/Projects/omafiles/scripts/dbus-filemanager1.py#L23): `OMAFILES_BIN = str(Path.home() / ".local" / "bin" / "omafiles")`
-- **Impact:** When OmaFiles is installed system-wide by a package manager (e.g., Arch Linux AUR package installing to `/usr/bin/omafiles` or `/usr/local/bin/omafiles`), D-Bus activation from Firefox, Zen Browser, or desktop apps will fail because `~/.local/bin/omafiles` does not exist for new users.
+  - [`scripts/dbus-filechooser.py:14`](file:///home/josema/Projects/kura/scripts/dbus-filechooser.py#L14): `KURA_BIN = str(Path.home() / ".local" / "bin" / "kura")`
+  - [`scripts/dbus-filemanager1.py:23`](file:///home/josema/Projects/kura/scripts/dbus-filemanager1.py#L23): `KURA_BIN = str(Path.home() / ".local" / "bin" / "kura")`
+- **Impact:** When Kura is installed system-wide by a package manager (e.g., Arch Linux AUR package installing to `/usr/bin/kura` or `/usr/local/bin/kura`), D-Bus activation from Firefox, Zen Browser, or desktop apps will fail because `~/.local/bin/kura` does not exist for new users.
 - **Remedy:** Replace with dynamic resolution:
   ```python
   import shutil
-  OMAFILES_BIN = shutil.which("omafiles") or str(Path.home() / ".local" / "bin" / "omafiles")
+  KURA_BIN = shutil.which("kura") or str(Path.home() / ".local" / "bin" / "kura")
   ```
 
 ---
@@ -47,7 +47,7 @@ However, through skeptical code inspection, **three packaging and edge-case issu
 
 - **No Architectural Breaches Found:**
   - The proxy layer `services/` is 100% removed with zero orphan imports.
-  - Composition root (`OmafilesContent.qml`) has been streamlined from 589 lines down to 239 lines without losing functionality.
+  - Composition root (`KuraContent.qml`) has been streamlined from 589 lines down to 239 lines without losing functionality.
   - Strict modularity constraint (<300 lines per module) is maintained across all controllers.
   - Pure file utilities in `Utils.js` operate without side effects or singleton dependencies.
 
@@ -90,7 +90,7 @@ However, through skeptical code inspection, **three packaging and edge-case issu
 ## 8. Recommended Fixes
 
 1. **`scripts/dbus-filechooser.py` & `scripts/dbus-filemanager1.py`:**
-   Use `shutil.which("omafiles")` to dynamically locate the active binary in `$PATH` before falling back to `~/.local/bin/omafiles`.
+   Use `shutil.which("kura")` to dynamically locate the active binary in `$PATH` before falling back to `~/.local/bin/kura`.
 2. **`panels/BackgroundPanel.qml`:**
    Add null guard on line 560: `+ " · sort: " + (hostSortOps ? hostSortOps.sortLabel() : "")`.
 3. **`README.md`:**

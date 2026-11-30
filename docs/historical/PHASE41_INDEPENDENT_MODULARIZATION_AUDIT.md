@@ -1,4 +1,4 @@
-# OmaFiles — Phase 41: Independent Modularization Audit
+# Kura — Phase 41: Independent Modularization Audit
 
 **Commit:** `e8f039b645b51f08885d0ef8a09ce407e40a36e2`  
 **Title:** `refactor: break down large monolithic files into specialized submodules`  
@@ -6,7 +6,7 @@
 
 ## Executive Summary
 
-This audit evaluates the architectural and build-system impact of the extensive modularization applied to OmaFiles in commit `e8f039b`. The refactor successfully decomposed five monolithic components (`FileOperations.cpp`, `Sidebar.qml`, `BackgroundPanel.qml`, `SyntaxHighlighter.cpp`, `MediaInfo.cpp`) into 26 specialized submodules.
+This audit evaluates the architectural and build-system impact of the extensive modularization applied to Kura in commit `e8f039b`. The refactor successfully decomposed five monolithic components (`FileOperations.cpp`, `Sidebar.qml`, `BackgroundPanel.qml`, `SyntaxHighlighter.cpp`, `MediaInfo.cpp`) into 26 specialized submodules.
 
 The overall verdict is highly positive. The refactor achieved a massive reduction in cognitive load and significantly improved compiler parallelization, without altering the public API or runtime behavior. 
 
@@ -80,7 +80,7 @@ The overall verdict is highly positive. The refactor achieved a massive reductio
 
 ## 9. Final Verdict
 
-This refactor **should be strictly kept**. It applies solid software engineering principles to the most complex layers of OmaFiles. Module boundaries are well-placed, and the introduction of `*Private.h` files perfectly isolates shared logic without polluting the public API headers.
+This refactor **should be strictly kept**. It applies solid software engineering principles to the most complex layers of Kura. Module boundaries are well-placed, and the introduction of `*Private.h` files perfectly isolates shared logic without polluting the public API headers.
 
 No partial reverts are necessary. 
 

@@ -11,7 +11,7 @@
 
 Not READY TO IMPLEMENT: `KeyboardShortcuts.handlePress()` currently *is* the behavior (36 inline `if/else` branches, each a literal key comparison fused directly to its handler call) — there is no semantic action layer to bind keys *to* yet. That layer does not exist anywhere in the codebase today (see §3), so it must be introduced.
 
-Not DEFER: the refactor needed is small, mechanical, and low-risk specifically *because* of two things this audit found already in place: (1) the existing `if/else` chain is already a de facto priority-ordered context gate — the new system generalizes a pattern that already works, it doesn't invent one; (2) `~/.config/omafiles/actions.toml` + `logic/CustomActions.qml` (§4) is a real, shipping, user-facing TOML config precedent this feature can mirror almost exactly — same directory, same minimal hand-rolled parser shape, same "file missing = defaults, no error" philosophy, same "reload on next relevant open, not file-watched" runtime model. Nothing here requires inventing a new configuration philosophy for this project.
+Not DEFER: the refactor needed is small, mechanical, and low-risk specifically *because* of two things this audit found already in place: (1) the existing `if/else` chain is already a de facto priority-ordered context gate — the new system generalizes a pattern that already works, it doesn't invent one; (2) `~/.config/kura/actions.toml` + `logic/CustomActions.qml` (§4) is a real, shipping, user-facing TOML config precedent this feature can mirror almost exactly — same directory, same minimal hand-rolled parser shape, same "file missing = defaults, no error" philosophy, same "reload on next relevant open, not file-watched" runtime model. Nothing here requires inventing a new configuration philosophy for this project.
 
 ---
 
@@ -34,7 +34,7 @@ Found by grepping the whole project for `Keys.onPressed`, `Keys {`, `Shortcut {`
 | `dialogs/BulkRenamePanel.qml` | Own `Keys.onPressed`: Enter/Escape |
 | `core/FilePickerBar.qml` | Own `Keys.onPressed`: Enter/Escape |
 | `app/qml_modules/qs/Ui/ConfirmDialog.qml` | **Shared** `handleKey(event)` function (not `Keys.onPressed` — called explicitly by `KeyboardShortcuts.qml`): Escape/Left/Right/Tab/Backtab/Enter |
-| `app/qml_modules/qs/Commons/Util.qml` | `editsFilter()`/`editedFilter()` — generic Backspace/Ctrl+U text-filter-editing helpers. **Dead code**: zero callers anywhere in the tree (grep-confirmed), a vestigial leftover from this file's origin as a fork of the real Omarchy `qs.Commons`. Not part of the live keyboard surface; noted for completeness, not touched. |
+| `app/qml_modules/qs/Commons/Util.qml` | `editsFilter()`/`editedFilter()` — generic Backspace/Ctrl+U text-filter-editing helpers. **Dead code**: zero callers anywhere in the tree (grep-confirmed), a vestigial leftover from this file's origin as a fork of `qs.Commons`. Not part of the live keyboard surface; noted for completeness, not touched. |
 | `dialogs/ShortcutsHelp.qml` | **Not** keyboard-handling code — a hand-written, hardcoded `Repeater { model: [...] }` list of `{key, action}` display strings for the "?" help overlay |
 | `README.md` §"Keyboard shortcuts" | A third, independent hand-written Markdown table |
 
@@ -124,9 +124,9 @@ What makes it non-zero: **stable action identifiers do not exist yet** (§1.5) a
 
 ## 4. Configuration Format — investigation and recommendation
 
-**Found, not assumed:** `~/.config/omafiles/actions.toml` already exists as a real, shipping, user-facing configuration mechanism (`README.md` §"Custom actions", `logic/CustomActions.qml`, `state/Paths.qml:47`). Full precedent, verified by reading the actual implementation:
+**Found, not assumed:** `~/.config/kura/actions.toml` already exists as a real, shipping, user-facing configuration mechanism (`README.md` §"Custom actions", `logic/CustomActions.qml`, `state/Paths.qml:47`). Full precedent, verified by reading the actual implementation:
 
-- **Location convention:** `Paths.configDir` (`$XDG_CONFIG_HOME/omafiles`, already resolved with the same `_xdg()` fallback helper `bookmarksFile`/`sessionFile`/etc. use) + a dedicated filename per concern.
+- **Location convention:** `Paths.configDir` (`$XDG_CONFIG_HOME/kura`, already resolved with the same `_xdg()` fallback helper `bookmarksFile`/`sessionFile`/etc. use) + a dedicated filename per concern.
 - **Format:** a deliberately minimal, hand-rolled parser — **not** a general TOML library — supporting exactly `[[array-of-tables]]` blocks and quoted string key=value pairs, with `#` comments and blank lines skipped. `CustomActions.qml`'s own comment: *"deliberately strict for the only schema we support."*
 - **Loading:** synchronous `XMLHttpRequest` against `file://` (the same pattern `qs.Commons/ThemeSource.qml` already uses for theme files, with `QML_XHR_ALLOW_FILE_READ` enabled in `main.cpp`) — no async, no C++ backend type involved.
 - **Missing-file behavior:** empty string → empty parsed list → **feature silently absent, no error, no notification.** This is the exact behavior §9 requires for keybindings (no config file = current defaults).
@@ -137,14 +137,14 @@ What makes it non-zero: **stable action identifiers do not exist yet** (§1.5) a
 
 ### Recommendation
 
-**A new, separate file: `~/.config/omafiles/keybindings.toml`, using the exact same parser/loader shape as `logic/CustomActions.qml`.**
+**A new, separate file: `~/.config/kura/keybindings.toml`, using the exact same parser/loader shape as `logic/CustomActions.qml`.**
 
 Not the same file as `actions.toml`: the two schemas are unrelated (rebinding an existing built-in action vs. defining a brand-new shell-command action) and `CustomActions.qml`'s parser is explicitly "strict for the only schema we support" — extending it to a second, structurally different schema (`key = "Action"` pairs, no array-of-tables, no `command`/`context`/placeholder machinery) would either bloat one parser into two incompatible modes or require picking apart entries by which keys are present, both worse than two small, single-purpose files. Two files also means a user can share/version-control one without the other, and a syntax error in one never breaks the other.
 
 Example:
 
 ```toml
-# ~/.config/omafiles/keybindings.toml
+# ~/.config/kura/keybindings.toml
 # Only the actions listed here override a default; anything not
 # mentioned keeps its built-in key(s). Delete this file (or leave it
 # empty) to get back the stock keyboard behavior exactly.
@@ -258,7 +258,7 @@ This is not "creating an unnecessary abstraction layer" (the task's own concern 
 
 ## 10. Colemak Use Case
 
-With the design above, a Colemak user's `~/.config/omafiles/keybindings.toml`:
+With the design above, a Colemak user's `~/.config/kura/keybindings.toml`:
 
 ```toml
 [navigation]
@@ -407,4 +407,4 @@ $ git status --short
 ?? docs/audits/P2_5_CUSTOM_KEYBINDINGS_AUDIT.md
 ```
 
-No `.qml`, `.cpp`, `.h`, `.toml`, or `.md` file other than this new document was created or modified. `logic/KeyboardShortcuts.qml` and every other file listed in §1.1 is untouched. The 107 selfchecks were run anyway as an extra check (4 consecutive runs): 3/3 clean at 107/107; one run showed 9 transient failures that did not reproduce on immediate re-run and cannot be attributed to this task (zero production files were touched) — most likely contention from the user's own separately-running OmaFiles instance observed during the P2.4 pass, still running throughout this one. No commit was made.
+No `.qml`, `.cpp`, `.h`, `.toml`, or `.md` file other than this new document was created or modified. `logic/KeyboardShortcuts.qml` and every other file listed in §1.1 is untouched. The 107 selfchecks were run anyway as an extra check (4 consecutive runs): 3/3 clean at 107/107; one run showed 9 transient failures that did not reproduce on immediate re-run and cannot be attributed to this task (zero production files were touched) — most likely contention from the user's own separately-running Kura instance observed during the P2.4 pass, still running throughout this one. No commit was made.

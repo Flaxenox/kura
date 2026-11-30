@@ -49,7 +49,7 @@ QtObject {
   }
 
   function execDetached(command) {
-    // execDetached: sin host en el standalone (no lo usa Omafiles). No-op.
+    // execDetached: sin host en el standalone (no lo usa Kura). No-op.
   }
 
   function isPlainObject(value) {

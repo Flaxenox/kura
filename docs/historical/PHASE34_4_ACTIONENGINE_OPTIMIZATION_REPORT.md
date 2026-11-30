@@ -1,4 +1,4 @@
-# OmaFiles — Phase 34.4: ActionEngine Optimization Report
+# Kura — Phase 34.4: ActionEngine Optimization Report
 
 **Date:** 2026-08-14  
 **Role:** Lead Architect & Maintainer  
@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-An optimization audit was conducted on [`logic/ActionEngine.qml`](file:///home/josema/Projects/omafiles/logic/ActionEngine.qml) to reduce signal churn, dynamic closure allocations, and duplicate state management boilerplate without altering runtime semantics or public APIs.
+An optimization audit was conducted on [`logic/ActionEngine.qml`](file:///home/josema/Projects/kura/logic/ActionEngine.qml) to reduce signal churn, dynamic closure allocations, and duplicate state management boilerplate without altering runtime semantics or public APIs.
 
 All optimizations have been implemented, cleanly verified, and tested against the full 77-test test harness with 0 regressions.
 
@@ -96,7 +96,7 @@ Extracted path normalization:
 ## 5. Verification & Test Results
 
 ```bash
-$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/omafiles --selfcheck
+$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/kura --selfcheck
 
 ── selfcheck: 77 passed, 0 failed, 77 total ──
 ```

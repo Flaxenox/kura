@@ -1,6 +1,6 @@
 # C++ backend design (Phase 5+)
 
-A **design** document, not an implementation one. It defines Omafiles' target
+A **design** document, not an implementation one. It defines Kura' target
 C++ architecture and the optimal migration order. It complements
 `ARCHITECTURE.md`, which describes the already-existing QML separation
 (`core/`, `logic/`, `state/`, `panels/`, `dialogs/`, `shared/`,
@@ -48,7 +48,7 @@ Quickshell did before the Quickshell frontend was removed (Beta 1).
    bar: `logic/` must not change a single line when migrating a service.
    The three already migrated fulfill this.
 3. **`services/` are one-line adapters.** Their only reason to exist
-   after the migration is to give the name `Omafiles.Services.X` and isolate
+   after the migration is to give the name `Kura.Services.X` and isolate
    `logic/` from the backend module's name.
 4. **The backend doesn't know Quickshell.** Zero `#include` of Quickshell,
    zero link dependency. Only public Qt. It's what lets the
@@ -63,7 +63,7 @@ Quickshell did before the Quickshell frontend was removed (Beta 1).
 
 ### New dependency rule (extends `ARCHITECTURE.md`)
 
-> **8.** Only `services/` imports `Omafiles.Backend`. Neither `core/`, nor
+> **8.** Only `services/` imports `Kura.Backend`. Neither `core/`, nor
 > `logic/`, nor `state/`, nor `panels/`, nor `dialogs/`, nor `shared/`.
 > `integrations/` may do so in its bootstrap (it needs the backend before
 > the QML tree exists), but it's preferable that it too go through
@@ -81,12 +81,12 @@ underneath there is Quickshell, QProcess or a test mock.
 graph TD
   QSHost["integrations/quickshell<br/>HostBridge (FloatingWindow)"]
   SAHost["app<br/>Main.qml + main.cpp (ApplicationWindow)"]
-  Core["core/OmafilesContent.qml<br/>(composition root, host-agnostic)"]
+  Core["core/KuraContent.qml<br/>(composition root, host-agnostic)"]
   UI["panels/ · dialogs/ · shared/"]
   Logic["logic/ (controllers)"]
   State["state/ (data singletons)"]
   Svc["services/ (thin adapters)"]
-  Backend["backend/ → Omafiles.Backend QML module (.so)"]
+  Backend["backend/ → Kura.Backend QML module (.so)"]
   Qt[("Qt: QProcess · QFile · QDir<br/>QMimeDatabase · QDBus")]
 
   QSHost -.hosts.-> Core
@@ -100,7 +100,7 @@ graph TD
   Backend --> Qt
 ```
 
-The key difference from today: **`Omafiles.Backend` is a shared
+The key difference from today: **`Kura.Backend` is a shared
 artifact**, not code inside the standalone executable. The two
 frontends load it by the same mechanism (import path), from the same
 file on disk.
@@ -129,7 +129,7 @@ same Qt 6.11.1 from the repos, so the `.so` is compatible at the ABI level.
 
 **What is NOT verified (and must be checked before anything else):** that
 Quickshell respects `QML_IMPORT_PATH`, and that this variable reaches the
-process as Omarchy launches it (uwsm/systemd). On this machine there was
+process as the desktop launches it (uwsm/systemd). On this machine there was
 already a precedent of environment variables not reaching where they were
 expected (`~/.config/hypr/envs.conf` wasn't sourced, in the Qt theme matter).
 
@@ -139,17 +139,17 @@ expected (`~/.config/hypr/envs.conf` wasn't sourced, in the Qt theme matter).
 
 ```cmake
 # sketch, not final
-qt_add_library(omafiles-backend SHARED)
-qt_add_qml_module(omafiles-backend
-  URI Omafiles.Backend
+qt_add_library(kura-backend SHARED)
+qt_add_qml_module(kura-backend
+  URI Kura.Backend
   VERSION 1.0
-  PLUGIN_TARGET omafiles-backendplugin
-  OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Omafiles/Backend
+  PLUGIN_TARGET kura-backendplugin
+  OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Kura/Backend
   SOURCES ...
 )
 ```
 
-Produces `build/qml/Omafiles/Backend/{qmldir, libomafiles-backendplugin.so, ...}`.
+Produces `build/qml/Kura/Backend/{qmldir, libkura-backendplugin.so, ...}`.
 
 **Design decision:** the standalone **also** must load it by import
 path, instead of linking it inside the executable. It costs one line
@@ -193,15 +193,15 @@ mechanism, checked empirically on this machine:
 
 - **Packaging:** `backend/` → shared library with a QML module
   (`qt_add_qml_module` + `PLUGIN_TARGET`), produces a single
-  `libomafiles-backend.so` + `qmldir` + `.qmltypes`.
+  `libkura-backend.so` + `qmldir` + `.qmltypes`.
 - **Stable installation:** `cmake --install build` copies the module to
-  `~/.local/lib/qt6/qml/Omafiles/Backend/` (option **b**, not the ephemeral
+  `~/.local/lib/qt6/qml/Kura/Backend/` (option **b**, not the ephemeral
   `build/` — option c discarded as the stable state).
 - **Standalone:** loads it by import path (`addImportPath`), does NOT link it
   → same `.so`, same load mechanism as Quickshell.
 - **Quickshell:** loads it via `QML_IMPORT_PATH`, made persistent in
-  `~/.config/environment.d/omafiles-backend.conf` (template in
-  `scripts/omafiles-backend.conf`). Verified that `environment.d` reaches
+  `~/.config/environment.d/kura-backend.conf` (template in
+  `scripts/kura-backend.conf`). Verified that `environment.d` reaches
   the real `quickshell` process under uwsm/systemd. The "not verified
   under uwsm" risk of §8 is **closed**.
 
@@ -212,7 +212,7 @@ session to pick up the new variable; the mechanism itself is proven.
 
 ## 5. Catalog of backend types
 
-A single URI, `Omafiles.Backend`. Grouped by concern; it's split into several
+A single URI, `Kura.Backend`. Grouped by concern; it's split into several
 URIs only if it grows past ~15 types.
 
 ### 5.1 Process and environment — *the layer that replaces `services/`*

@@ -1,4 +1,4 @@
-# OmaFiles v0.9.0-rc2 Final Checklist
+# Kura v0.9.0-rc2 Final Checklist
 
 ## Integrity & Data Safety
 - [x] Zero known data-loss bugs in copy/move/trash.
@@ -14,7 +14,7 @@
 - [x] `GioCompat.h` cleanly isolates GIO macro clashes.
 
 ## Performance & Quality Gates
-- [x] 82/82 selfchecks passing (`omafiles-standalone --selfcheck`).
+- [x] 82/82 selfchecks passing (`kura-standalone --selfcheck`).
 - [x] Zero network deadlocks or console hangs.
 - [x] Performance regression gate passes (Phase 38 bounds maintained).
 

@@ -9,7 +9,7 @@ Three new/changed pieces, plus one mechanical refactor of the existing dispatch:
 | File | Status | Role |
 | --- | --- | --- |
 | `state/KeyboardDefaults.qml` | new | Pure data: the ~32 actions, their default keys, `fixed` flag, and (populated at runtime) the user's overrides. One authoritative list — no logic. |
-| `logic/KeybindingResolver.qml` | new | Parses `~/.config/omafiles/keybindings.toml`, validates it against `KeyboardDefaults`, resolves `event -> action id`, and builds the effective-bindings list the help overlay reads. |
+| `logic/KeybindingResolver.qml` | new | Parses `~/.config/kura/keybindings.toml`, validates it against `KeyboardDefaults`, resolves `event -> action id`, and builds the effective-bindings list the help overlay reads. |
 | `logic/KeyboardShortcuts.qml` | modified | The former 34-branch `if (event.key === ...) ... else if (...)` chain is now `resolver.actionFor(event)` → a `switch` on action id. The 18 context gates, `Escape`, and the `gg` chord are untouched. |
 | `dialogs/ShortcutsHelp.qml`, `core/DialogLayer.qml` | modified | The help overlay's hardcoded 28-row list is replaced by `resolver.effectiveBindingsList()` passed in as a property, plus 3 rows for the non-resolver structural items (`gg`, `Shift+↓/↑`, `Escape`). |
 | `state/Paths.qml`, `core/ControllerRegistry.qml`, `state/qmldir` | modified | Plumbing: `Paths.keybindingsFile`, `KeybindingResolver` registered as a controller (no `root`/`list` injection — fully self-contained), `KeyboardDefaults` registered as a singleton. |
@@ -30,7 +30,7 @@ Three new/changed pieces, plus one mechanical refactor of the existing dispatch:
 
 ## Configuration
 
-`~/.config/omafiles/keybindings.toml` — same contract as `actions.toml` (hand-edited only, never written by the app, missing file = silent defaults):
+`~/.config/kura/keybindings.toml` — same contract as `actions.toml` (hand-edited only, never written by the app, missing file = silent defaults):
 
 ```toml
 [keybindings]
@@ -101,7 +101,7 @@ New tests in `src/selfcheck/checks/CheckKeybindings.qml` (11, including a prefli
 9. Removing the config file restores defaults.
 10. Cleanup: restores whatever the user actually had (nothing, in this run).
 
-All of them write to and read from the *real* `~/.config/omafiles/keybindings.toml` (there is no test-only path override in `Paths.qml`, matching `actions.toml`'s own precedent) — each mutation test cleans up and calls `reload()` again before finishing, and the suite starts/ends by backing up/restoring any pre-existing real file, so a run leaves the user's config directory exactly as it found it. Verified: `~/.config/omafiles/` has the same two files (`actions.toml`, nothing else) before and after a full suite run.
+All of them write to and read from the *real* `~/.config/kura/keybindings.toml` (there is no test-only path override in `Paths.qml`, matching `actions.toml`'s own precedent) — each mutation test cleans up and calls `reload()` again before finishing, and the suite starts/ends by backing up/restoring any pre-existing real file, so a run leaves the user's config directory exactly as it found it. Verified: `~/.config/kura/` has the same two files (`actions.toml`, nothing else) before and after a full suite run.
 
 One side effect worth flagging: the conflict/invalid-entry test genuinely calls `Backend.Notifier.notify()` (real `notify-send`), so running the suite triggers one real desktop notification popup — this mirrors exactly what a real misconfigured user would see and was left as-is rather than special-cased away.
 

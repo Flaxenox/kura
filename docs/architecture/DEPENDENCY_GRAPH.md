@@ -59,7 +59,7 @@ for `NavigationController <-> MountActions`/`TabOps <-> Persistence` — see
 has zero remaining edges to `ActionEngine`.
 
 Every controller additionally receives `root` (the composition root,
-`core/OmafilesContent.qml`) and, where it touches the active listing,
+`core/KuraContent.qml`) and, where it touches the active listing,
 `list` (the real `ListView`-owning `panels/ActiveFileList.qml` instance) --
 both injected by `core/ControllerRegistry.qml` and omitted above as they are
 not `logic/`-to-`logic/` edges (`ArchiveBrowser` takes `list` for this

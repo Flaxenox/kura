@@ -1,10 +1,10 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../state"
 import "../../shared/Utils.js" as Utils
 import "."
 
-// SelfCheck -- reproducible functional validation harness of Omafiles (Phase
+// SelfCheck -- reproducible functional validation harness of Kura (Phase
 // 12, josema). It's loaded from main.cpp when the standalone executable
 // Starts with `--selfcheck`, headless (offscreen) functional verification test harness.
 // the main subsystems of backend, frontend and integration over
@@ -26,7 +26,7 @@ QtObject {
   // Temporary directory with fixtures, injected by main.cpp. Fallback in
   // case it's loaded by hand (it shouldn't be).
   readonly property string dir: (typeof selfCheckTmpDir !== "undefined" && selfCheckTmpDir)
-    ? selfCheckTmpDir : "/tmp/omafiles-selfcheck"
+    ? selfCheckTmpDir : "/tmp/kura-selfcheck"
 
   // ---- fixture paths (see writeSelfCheckFixtures in main.cpp) ----
   readonly property string listDir: dir + "/list"
@@ -270,7 +270,7 @@ QtObject {
 
   Component.onCompleted: {
     selfCheckRegistry.registerAll(sc)
-    SelfCheckOut.line("── omafiles --selfcheck · fixtures in " + dir + " ──")
+    SelfCheckOut.line("── kura --selfcheck · fixtures in " + dir + " ──")
     _run()
   }
 }

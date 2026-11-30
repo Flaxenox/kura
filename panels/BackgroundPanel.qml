@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import qs.Commons
 import qs.Ui
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../shared"
 import "../state"
 import "../logic"
@@ -195,7 +195,7 @@ Item {
   // refreshTick is the signal for the NON-active panels to refresh
   // after an action (delete/move/paste/rename), which may affect
   // any panel and not only the active one. It lives in NavState since Phase 14.C
-  // -- before it was in OmafilesContent (hostRoot) and this Connections was left
+  // -- before it was in KuraContent (hostRoot) and this Connections was left
   // listening to a target without that signal (silent regression detected in the
   // 14.E audit: qmllint doesn't see it because hostRoot is an untyped Item).
   Connections {

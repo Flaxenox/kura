@@ -40,7 +40,7 @@ class SelfCheckReporter : public QObject {
 // QML-invokable sink) but routes through startupTrace() so QML-side marks
 // get the SAME elapsed-since-process-start timestamp as the C++ marks
 // scattered through main.cpp/DirectoryModel.cpp. Only constructed/exposed
-// when OMAFILES_STARTUP_TRACE=1 (see runNormal below).
+// when KURA_STARTUP_TRACE=1 (see runNormal below).
 class StartupTraceReporter : public QObject {
   Q_OBJECT
  public:
@@ -52,7 +52,7 @@ class StartupTraceReporter : public QObject {
 
 // Qt6 bootstrap of the standalone frontend. In normal mode it
 // loads app/Main.qml, which instantiates the SAME
-// core/OmafilesContent.qml as the frontend, inside a real
+// core/KuraContent.qml as the frontend, inside a real
 // ApplicationWindow.
 //
 // Phase 12 (josema): adds `--selfcheck`. In that mode the executable stops
@@ -63,13 +63,13 @@ class StartupTraceReporter : public QObject {
 // backend/frontend/integration subsystems and ends with Qt.exit(number of
 // failures). See AUDIT-V2.md and SelfCheck.qml.
 //
-// OMAFILES_SOURCE_DIR / OMAFILES_QML_IMPORT_DIR are defined by CMakeLists.txt.
+// KURA_SOURCE_DIR / KURA_QML_IMPORT_DIR are defined by CMakeLists.txt.
 
 namespace {
 
 // Phase 29 (josema): resolves the RESOURCE root (.sh scripts + QML tree).
-// Omafiles no longer depends on the repository: if it is installed in
-// $XDG_DATA_HOME/omafiles (or wherever CMake put it), it loads from there; if
+// Kura no longer depends on the repository: if it is installed in
+// $XDG_DATA_HOME/kura (or wherever CMake put it), it loads from there; if
 // not, from the development tree. The first candidate whose Main.qml exists
 // wins, so the binary works both after `cmake --install` (even if the repo is
 // deleted) and running from the development checkout.
@@ -79,26 +79,26 @@ QString resolveResourceDir() {
   //    exists, it runs from it (live QML editing, as always). If
   //    the repo is deleted, this path stops existing and it falls back to the
   //    installation.
-  candidates << QStringLiteral(OMAFILES_SOURCE_DIR);
+  candidates << QStringLiteral(KURA_SOURCE_DIR);
   // 2. Where CMake installed the resources (respects a configure -D).
-  candidates << QStringLiteral(OMAFILES_DATA_INSTALL_DIR) + "/omafiles";
-  // 3. $XDG_DATA_HOME/omafiles at runtime (in case it differs from configure's).
+  candidates << QStringLiteral(KURA_DATA_INSTALL_DIR) + "/kura";
+  // 3. $XDG_DATA_HOME/kura at runtime (in case it differs from configure's).
   const QByteArray xdg = qgetenv("XDG_DATA_HOME");
   const QString dataHome = (!xdg.isEmpty() && xdg.startsWith('/'))
                                ? QString::fromLocal8Bit(xdg)
                                : QDir::homePath() + "/.local/share";
-  candidates << dataHome + "/omafiles";
+  candidates << dataHome + "/kura";
   for (const QString &c : candidates) {
     if (QFileInfo::exists(c + "/app/Main.qml"))
       return c;
   }
   // Fallback: the standard installation (clear error message if it is not there either).
-  return QDir::homePath() + "/.local/share/omafiles";
+  return QDir::homePath() + "/.local/share/kura";
 }
 
 // Adds to the engine the import paths the core needs: the
 // qs.Commons/qs.Ui adapters (under the resource root) and the C++ plugin
-// Omafiles.Backend. For the backend the TWO possible locations are added -- the
+// Kura.Backend. For the backend the TWO possible locations are added -- the
 // development build/ and the stable installation in ~/.local/lib/qt6/qml -- and
 // Qt ignores the one that does not exist, so it works in both modes.
 void addImportPaths(QQmlApplicationEngine &engine, const QString &resourceDir) {
@@ -106,26 +106,26 @@ void addImportPaths(QQmlApplicationEngine &engine, const QString &resourceDir) {
   // search list, so the call order here has to be the REVERSE of the
   // intended priority -- confirmed the hard way (2026-08-18): with
   // IMPORT_DIR added before INSTALL_DIR, INSTALL_DIR ends up searched
-  // FIRST, so a freshly-built dev omafiles-standalone silently loaded the
-  // stale installed Omafiles.Backend plugin instead of its own sibling
+  // FIRST, so a freshly-built dev kura-standalone silently loaded the
+  // stale installed Kura.Backend plugin instead of its own sibling
   // build/qml one -- symbols present in one .so but not the other were the
   // giveaway. Same dev-tree-wins-when-present philosophy as
   // resolveResourceDir() above; INSTALL_DIR added first so it's the
   // fallback once IMPORT_DIR is prepended in front of it.
   engine.addImportPath(resourceDir + "/app/qml_modules");
-  engine.addImportPath(QStringLiteral(OMAFILES_QML_INSTALL_DIR)); // installed (fallback)
-  engine.addImportPath(QStringLiteral(OMAFILES_QML_IMPORT_DIR));  // dev build/qml (wins if present)
+  engine.addImportPath(QStringLiteral(KURA_QML_INSTALL_DIR)); // installed (fallback)
+  engine.addImportPath(QStringLiteral(KURA_QML_IMPORT_DIR));  // dev build/qml (wins if present)
 }
 
 // Name of the single-instance socket, per user (to not clash between
 // users nor with a headless selfcheck session). It lives under
 // XDG_RUNTIME_DIR (QLocalServer resolves it by name).
 QString instanceSocketName() {
-  return QStringLiteral("omafiles-instance-%1").arg(static_cast<uint>(getuid()));
+  return QStringLiteral("kura-instance-%1").arg(static_cast<uint>(getuid()));
 }
 
 // Normalizes the command-line argument to the "payload" that
-// core/OmafilesContent.open() understands: an absolute folder path, optionally
+// core/KuraContent.open() understands: an absolute folder path, optionally
 // followed by "\n" and names to select (separated by \x1f). Rules:
 //  · empty            -> "" (open() starts a single tab on $HOME).
 //   · starts with "/"  -> forwarded AS IS. Covers both an absolute path
@@ -134,7 +134,7 @@ QString instanceSocketName() {
 //   · file:// URI      -> decoded; if it is a file, "dir\nname".
 //   · relative path    -> made absolute; if it is a file, "dir\nname".
 // The file->folder+selection logic only applies to the last two
-// (direct use `omafiles ~/x` or xdg-open); the scripts already send something clean.
+// (direct use `kura ~/x` or xdg-open); the scripts already send something clean.
 QString normalizePayload(const QString &arg) {
   if (arg.isEmpty()) return QString();
   if (arg.startsWith(QLatin1Char('/'))) return arg;
@@ -330,7 +330,7 @@ int runSelfCheck(int argc, char *argv[]) {
   }
   // The core reads this in AppBindings to NOT self-register as the file
   // manager during validation (no side effects on the system).
-  qputenv("OMAFILES_SELFCHECK", "1");
+  qputenv("KURA_SELFCHECK", "1");
 
   QGuiApplication app(argc, argv);
   QQuickStyle::setStyle("Basic");
@@ -339,14 +339,14 @@ int runSelfCheck(int argc, char *argv[]) {
   // selfcheck works both from the development tree and from the
   // installation (without the repo).
   const QString resourceDir = resolveResourceDir();
-  qputenv("OMAFILES_RESOURCE_DIR", resourceDir.toLocal8Bit());
+  qputenv("KURA_RESOURCE_DIR", resourceDir.toLocal8Bit());
 
   // Under $HOME/.cache (not /tmp): this way the fixtures live on the SAME mount
   // as the user's XDG trash, and trash/restore round-trip as in
   // real use (in /tmp, a separate tmpfs, moveToTrash and restore use
   // different trashes). It is still self-cleaning (QTemporaryDir).
   QDir().mkpath(QDir::homePath() + "/.cache");
-  QTemporaryDir tmp(QDir::homePath() + "/.cache/omafiles-selfcheck-XXXXXX");
+  QTemporaryDir tmp(QDir::homePath() + "/.cache/kura-selfcheck-XXXXXX");
   if (!tmp.isValid() || !writeSelfCheckFixtures(tmp.path())) {
     fprintf(stderr, "[selfcheck] could not create the fixtures\n");
     return 2;
@@ -389,13 +389,13 @@ int runNormal(int argc, char *argv[]) {
   startupTrace("main() entry");
   QGuiApplication app(argc, argv);
   startupTrace("QGuiApplication constructed");
-  app.setApplicationName(QStringLiteral("omafiles"));
+  app.setApplicationName(QStringLiteral("kura"));
   app.setApplicationVersion(QStringLiteral(APP_VERSION));
-  // Wayland app_id = "omafiles" (kept on purpose: any
-  // Hyprland windowrule with class:omafiles keeps working). The installed
-  // .desktop (OmaFiles.desktop) has a different basename, so it is matched to
-  // this window via StartupWMClass=omafiles in the .desktop itself -> the dock
-  // /taskbar resolves Icon=omafiles without changing the app_id.
+  // Wayland app_id = "kura" (kept on purpose: any
+  // Hyprland windowrule with class:kura keeps working). The installed
+  // .desktop (Kura.desktop) has a different basename, so it is matched to
+  // this window via StartupWMClass=kura in the .desktop itself -> the dock
+  // /taskbar resolves Icon=kura without changing the app_id.
 
 
   // First positional argument = path/URI/payload to open (empty = normal
@@ -421,12 +421,12 @@ int runNormal(int argc, char *argv[]) {
   const bool isPicker = payload.contains(QLatin1String("picker:"));
 
   if (isPicker) {
-    app.setDesktopFileName(QStringLiteral("omafiles-picker"));
+    app.setDesktopFileName(QStringLiteral("kura-picker"));
   } else {
-    app.setDesktopFileName(QStringLiteral("omafiles"));
+    app.setDesktopFileName(QStringLiteral("kura"));
   }
 
-  // Single instance: if there is already an Omafiles open, deliver it the payload
+  // Single instance: if there is already a Kura open, deliver it the payload
   // (it will navigate/select and bring itself to the front) and exit without
   // opening another window. If not, this invocation becomes the server instance.
   // --new-window skips this entirely (see the flag parsing above).
@@ -444,7 +444,7 @@ int runNormal(int argc, char *argv[]) {
   // so state/Paths.qml (resourceDir) locates the .sh scripts without knowing
   // the repo.
   const QString resourceDir = resolveResourceDir();
-  qputenv("OMAFILES_RESOURCE_DIR", resourceDir.toLocal8Bit());
+  qputenv("KURA_RESOURCE_DIR", resourceDir.toLocal8Bit());
   addImportPaths(engine, resourceDir);
   startupTrace("resourceDir resolved + import paths added");
 
@@ -455,10 +455,10 @@ int runNormal(int argc, char *argv[]) {
   // race) it simply does not receive summons; the window opens anyway.
   if (!newWindow) instance.listen();
   engine.rootContext()->setContextProperty("SingleInstance", &instance);
-  engine.rootContext()->setContextProperty("omafilesInitialPayload", payload);
+  engine.rootContext()->setContextProperty("kuraInitialPayload", payload);
 
   // V1.2 startup audit: opt-in QML-side trace point, only registered when
-  // OMAFILES_STARTUP_TRACE=1 -- see backend/StartupTrace.h. QML call sites
+  // KURA_STARTUP_TRACE=1 -- see backend/StartupTrace.h. QML call sites
   // guard with `typeof StartupTrace !== "undefined"` so they're inert
   // (a single cheap typeof check) on every normal launch.
   StartupTraceReporter startupTraceReporter;
@@ -495,10 +495,10 @@ int runNormal(int argc, char *argv[]) {
 
 int main(int argc, char *argv[]) {
   // V1.2 startup audit: the very first thing main() does, before touching
-  // Qt at all -- OMAFILES_T0_NS is the reference every startupTrace() call
+  // Qt at all -- KURA_T0_NS is the reference every startupTrace() call
   // (in this binary AND in the backend .so, across the process boundary,
   // see backend/StartupTrace.h) measures itself against. Cost when
-  // OMAFILES_STARTUP_TRACE isn't set: one clock_gettime() + one setenv(),
+  // KURA_STARTUP_TRACE isn't set: one clock_gettime() + one setenv(),
   // ~microseconds.
   {
     struct timespec ts;
@@ -506,7 +506,7 @@ int main(int argc, char *argv[]) {
     const long long t0Ns = static_cast<long long>(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
     char buf[32];
     std::snprintf(buf, sizeof(buf), "%lld", t0Ns);
-    setenv("OMAFILES_T0_NS", buf, 1);
+    setenv("KURA_T0_NS", buf, 1);
     // Raw value (not a startupTrace()-style elapsed-ms line) so an external
     // bench harness -- which reads its OWN CLOCK_MONOTONIC just before
     // spawning this process -- can correlate the two clocks (CLOCK_MONOTONIC
@@ -520,7 +520,7 @@ int main(int argc, char *argv[]) {
   }
   // Qt6 blocks, for security, file:// reads via XMLHttpRequest unless
   // they are explicitly enabled. The standalone's qs.Commons/ThemeSource
-  // adapter reads Omarchy's live theme files this way
+  // adapter reads the live theme files this way
   // (colors.toml/shell.toml). Without this, ThemeSource falls back to grey.
   // It must go before
   // creating the QML engine.

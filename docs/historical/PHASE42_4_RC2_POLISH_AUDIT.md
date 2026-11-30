@@ -1,7 +1,7 @@
 # Phase 42.4: RC2 Polish Audit
 
 ## Objective
-Final product-polish pass before releasing v0.9.0-rc2. The goal is to make OmaFiles feel effortless, applying the DHH philosophy of removing friction and unnecessary decisions.
+Final product-polish pass before releasing v0.9.0-rc2. The goal is to make Kura feel effortless, applying the DHH philosophy of removing friction and unnecessary decisions.
 
 ## 1. Empty States Audit
 Reviewed empty states across the application:

@@ -1,4 +1,4 @@
-# OmaFiles — Phase 36: In-Process Native Code Syntax Highlighting & Preview Report
+# Kura — Phase 36: In-Process Native Code Syntax Highlighting & Preview Report
 
 **Author:** Lead Architect & Performance Engineer  
 **Baseline:** `v0.9.0-rc1`  
@@ -47,7 +47,7 @@ Phase 36 successfully eliminates external Python (`pygmentize`) and Bash (`highl
 - Sets `PreviewContentState.previewHighlighted = highlighted` directly on `onTextReady`.
 
 ### 4. `CMakeLists.txt` & Build Configuration
-- Added `backend/SyntaxHighlighter.h` and `backend/SyntaxHighlighter.cpp` to `omafiles-backend` QML module target.
+- Added `backend/SyntaxHighlighter.h` and `backend/SyntaxHighlighter.cpp` to `kura-backend` QML module target.
 - Removed `highlight-preview.sh` from installed system scripts.
 
 ### 5. `src/selfcheck/checks/CheckPreview.qml`
@@ -68,6 +68,6 @@ qmllint -I . -I ~/.local/lib/qt6/qml -I build/qml logic/PreviewLoader.qml panels
 # Status: OK (clean)
 
 # 3. Headless Automated Self-Check
-~/.local/bin/omafiles --selfcheck
+~/.local/bin/kura --selfcheck
 # Result: 78 passed, 0 failed, 78 total
 ```

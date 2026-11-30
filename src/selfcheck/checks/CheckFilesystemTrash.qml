@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../../../state"
 import "../../../shared/Utils.js" as Utils
 
@@ -529,7 +529,7 @@ QtObject {
         // fix, because the dev/CI machine's mounts are all fast -- the bug
         // only manifests when discoverTrashRoots()'s per-mount stat() is
         // slow (a spun-down disk, a stalled network/FUSE mount), which none
-        // of them simulate. This one does, via the OMAFILES_SELFCHECK_SLOW_
+        // of them simulate. This one does, via the KURA_SELFCHECK_SLOW_
         // TRASH_MOUNT_MS hook in FileOpsPrivate.h::discoverTrashRoots() --
         // against the OLD synchronous trashRoots()/trashInfo() this made
         // the whole UI thread block for the delay (event loop dead, this
@@ -544,9 +544,9 @@ QtObject {
           var prevPath = NavState.currentPath
           var SLOW_MS = 2500
 
-          function cleanupEnv() { Backend.Env.set("OMAFILES_SELFCHECK_SLOW_TRASH_MOUNT_MS", "0") }
+          function cleanupEnv() { Backend.Env.set("KURA_SELFCHECK_SLOW_TRASH_MOUNT_MS", "0") }
 
-          Backend.Env.set("OMAFILES_SELFCHECK_SLOW_TRASH_MOUNT_MS", String(SLOW_MS))
+          Backend.Env.set("KURA_SELFCHECK_SLOW_TRASH_MOUNT_MS", String(SLOW_MS))
 
           var ticks = 0
           var t = Qt.createQmlObject('import QtQuick; Timer { interval: 30; repeat: true }', sc)

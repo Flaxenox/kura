@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick 2.15
 import "../shared/Utils.js" as Utils
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 QtObject {
   property bool bookmarksLoaded: false

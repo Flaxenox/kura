@@ -1,4 +1,4 @@
-# OmaFiles — Phase 34.2 Preview Regression Investigation Report
+# Kura — Phase 34.2 Preview Regression Investigation Report
 
 **Date:** 2026-08-14  
 **Author:** Lead Software Architect & Maintainer  
@@ -9,9 +9,9 @@
 
 ## 1. Executive Summary
 
-During the Phase 34.2 root API and navigation simplification refactor, file type helper functions (`extOf`, `iconFor`, `isImage`, `isVideo`, `isAudio`, `isPdf`) were centralized into [`Utils.js`](file:///home/josema/Projects/omafiles/Utils.js) and removed from the composition root (`OmafilesContent.qml`).
+During the Phase 34.2 root API and navigation simplification refactor, file type helper functions (`extOf`, `iconFor`, `isImage`, `isVideo`, `isAudio`, `isPdf`) were centralized into [`Utils.js`](file:///home/josema/Projects/kura/Utils.js) and removed from the composition root (`KuraContent.qml`).
 
-While all other call sites across `FileListRow.qml`, `Sidebar.qml`, `PreviewLoader.qml`, `SortOps.qml`, etc. were updated to call `Utils.*`, lines 287–294 of [`panels/ActiveFileList.qml`](file:///home/josema/Projects/omafiles/panels/ActiveFileList.qml) retained stale calls to `root.isImage(...)`, `root.isVideo(...)`, `root.isPdf(...)`, and `root.isAudio(...)`.
+While all other call sites across `FileListRow.qml`, `Sidebar.qml`, `PreviewLoader.qml`, `SortOps.qml`, etc. were updated to call `Utils.*`, lines 287–294 of [`panels/ActiveFileList.qml`](file:///home/josema/Projects/kura/panels/ActiveFileList.qml) retained stale calls to `root.isImage(...)`, `root.isVideo(...)`, `root.isPdf(...)`, and `root.isAudio(...)`.
 
 Because `root` in `ActiveFileList.qml` refers to `ActiveFileList` itself (which does not define these methods), evaluating these property bindings threw a runtime `TypeError`, causing all entry type booleans passed to `PreviewPanel` to evaluate to `false`. As a result, the `PreviewPanel` rendered completely blank for all file types.
 
@@ -49,7 +49,7 @@ Because `root` in `ActiveFileList.qml` refers to `ActiveFileList` itself (which 
 
 ## 3. Exact Fix
 
-In [`panels/ActiveFileList.qml`](file:///home/josema/Projects/omafiles/panels/ActiveFileList.qml), replaced stale `root.is*` invocations with `Utils.is*`:
+In [`panels/ActiveFileList.qml`](file:///home/josema/Projects/kura/panels/ActiveFileList.qml), replaced stale `root.is*` invocations with `Utils.is*`:
 
 ```diff
 --- i/panels/ActiveFileList.qml
@@ -83,7 +83,7 @@ In [`panels/ActiveFileList.qml`](file:///home/josema/Projects/omafiles/panels/Ac
 
 1. **Targeted & Minimal:** Modifies only 6 lines in `panels/ActiveFileList.qml`.
 2. **Pure Functional Contract:** `Utils.isImage`, `Utils.isVideo`, `Utils.isPdf`, `Utils.isAudio` are deterministic pure functions operating on `{ type, name }` models.
-3. **Preserves Architecture:** Does not reintroduce any deleted proxies, wrapper methods, or coupling to `OmafilesContent.qml`.
+3. **Preserves Architecture:** Does not reintroduce any deleted proxies, wrapper methods, or coupling to `KuraContent.qml`.
 4. **Verification:** All 77 selfcheck domain tests pass cleanly.
 
 ---
@@ -91,14 +91,14 @@ In [`panels/ActiveFileList.qml`](file:///home/josema/Projects/omafiles/panels/Ac
 ## 5. Verification Results
 
 ```bash
-$ cmake --build build && cmake --install build && ~/.local/bin/omafiles --selfcheck
+$ cmake --build build && cmake --install build && ~/.local/bin/kura --selfcheck
 
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck-XARtXE ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck-XARtXE ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (0ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async, Fase 23) (1ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (0ms)
-[PASS] Composition root creates (OmafilesContent) (80ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (80ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (1ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0

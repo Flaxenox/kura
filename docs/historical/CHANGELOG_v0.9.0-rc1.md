@@ -1,6 +1,6 @@
-# OmaFiles v0.9.0-rc1
+# Kura v0.9.0-rc1
 
-OmaFiles v0.9.0-rc1 is the first release candidate of the standalone Qt6 generation of OmaFiles.
+Kura v0.9.0-rc1 is the first release candidate of the standalone Qt6 generation of Kura.
 
 This release completes the transition from a shell-integrated prototype into a native Qt6 desktop application with modern Linux desktop integration, a simplified architecture, improved reliability, and a significantly cleaner codebase.
 
@@ -18,7 +18,7 @@ This release completes the transition from a shell-integrated prototype into a n
 
 ## Architecture
 
-OmaFiles has finalized its transition to a modular, standalone Qt6 / QML desktop application.
+Kura has finalized its transition to a modular, standalone Qt6 / QML desktop application.
 
 * **Eradication of Legacy Layers:** Retired legacy shell script shims and transitional proxy services in favor of direct C++ backend models (`DirectoryModel`, `FileOperations`, `PreviewProvider`, `ThumbnailProvider`).
 * **Direct Component Hierarchy:** Streamlined composition roots and top-level navigation controllers, eliminating redundant wrapper components and cyclic event relays.
@@ -38,8 +38,8 @@ OmaFiles has finalized its transition to a modular, standalone Qt6 / QML desktop
 ## Linux Integration
 
 * **Desktop File Manager Specification (`org.freedesktop.FileManager1`):** Robust implementation of `ShowFolders`, `ShowItems`, and `ShowItemProperties` over the D-Bus session bus.
-* **XDG Desktop Portal Integration:** Built-in support for `org.freedesktop.impl.portal.FileChooser` (`OpenFile`, `SaveFile`, `SaveFiles`), enabling modern sandboxed flatpak and native applications to use OmaFiles as their native system file chooser.
-* **Portable Binary Resolution:** D-Bus service scripts now dynamically resolve the `omafiles` executable across `PATH`, `/usr/bin`, `/usr/local/bin`, and `~/.local/bin`, ensuring out-of-the-box compatibility with distro packages, AUR, Flatpak, and source builds.
+* **XDG Desktop Portal Integration:** Built-in support for `org.freedesktop.impl.portal.FileChooser` (`OpenFile`, `SaveFile`, `SaveFiles`), enabling modern sandboxed flatpak and native applications to use Kura as their native system file chooser.
+* **Portable Binary Resolution:** D-Bus service scripts now dynamically resolve the `kura` executable across `PATH`, `/usr/bin`, `/usr/local/bin`, and `~/.local/bin`, ensuring out-of-the-box compatibility with distro packages, AUR, Flatpak, and source builds.
 * **XDG Trash & Storage Standards:** Full adherence to the FreeDesktop Trash Specification across multi-mount setups, with automatic discovery of root and external mount trash directories.
 
 ---
@@ -57,7 +57,7 @@ OmaFiles has finalized its transition to a modular, standalone Qt6 / QML desktop
 
 * **Significant Code Reduction:** Removed hundreds of lines of duplicated wrappers, historical fallbacks, and unused shims across both QML and C++ layers.
 * **Simplified Dependency Graph:** Logic controllers interact through well-defined contracts and state singletons, removing hidden global side effects.
-* **Test Suite Expansion:** Hardened the automated self-check test suite (`omafiles --selfcheck`) covering 77 comprehensive verification cases across filesystem operations, cancellation, error recovery, undo/redo stacks, and UI component instantiation.
+* **Test Suite Expansion:** Hardened the automated self-check test suite (`kura --selfcheck`) covering 77 comprehensive verification cases across filesystem operations, cancellation, error recovery, undo/redo stacks, and UI component instantiation.
 
 ---
 
@@ -72,7 +72,7 @@ OmaFiles has finalized its transition to a modular, standalone Qt6 / QML desktop
 
 ## Notes for Contributors
 
-With the completion of the standalone refactor, the OmaFiles codebase is now significantly more accessible:
+With the completion of the standalone refactor, the Kura codebase is now significantly more accessible:
 * QML files adhere strictly to single-responsibility declarative components.
 * C++ models encapsulate all asynchronous disk I/O, stat operations, and D-Bus interfaces.
 * The test harness (`src/selfcheck/`) makes it easy to validate new features and bug fixes locally without requiring complex mock environments.
@@ -81,4 +81,4 @@ With the completion of the standalone refactor, the OmaFiles codebase is now sig
 
 ## Closing Note
 
-OmaFiles **v0.9.0-rc1** represents our first release candidate aimed at general-purpose Linux desktop usage. We invite Linux users, packagers, and developers to test this release, report issues, and provide feedback on our GitHub repository.
+Kura **v0.9.0-rc1** represents our first release candidate aimed at general-purpose Linux desktop usage. We invite Linux users, packagers, and developers to test this release, report issues, and provide feedback on our GitHub repository.

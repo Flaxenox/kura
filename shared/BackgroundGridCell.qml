@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import qs.Commons
 import qs.Ui
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../shared"
 import "../state"
 import "../shared/Utils.js" as Utils

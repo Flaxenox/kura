@@ -1,4 +1,4 @@
-# OmaFiles — Phase 34.3: RC1 Hardening and Stability Pass Report
+# Kura — Phase 34.3: RC1 Hardening and Stability Pass Report
 
 **Date:** 2026-08-14  
 **Author:** Lead Maintainer & Release Engineer  
@@ -22,8 +22,8 @@ Phase 34.3 served as the final release-hardening and stability verification pass
    - Checked all `ProcessRunner`, `ProcessWatcher`, and `Detached` instances: proper termination on panel switch, directory unwatch, and window close.
    - Clean thread-pool usage in `ThumbnailProvider` and `PreviewProvider` with generation tracking (`m_gen`) preventing stale asynchronous updates.
 4. **Documentation & Graph Alignment:**
-   - Synchronized [`DEPENDENCY_GRAPH.md`](file:///home/josema/Projects/omafiles/DEPENDENCY_GRAPH.md) and [`state/FileTypeConfig.qml`](file:///home/josema/Projects/omafiles/state/FileTypeConfig.qml) to reflect the removal of `FileTypeUtils` in favor of pure [`Utils.js`](file:///home/josema/Projects/omafiles/Utils.js).
-   - Confirmed architecture parity across [`README.md`](file:///home/josema/Projects/omafiles/README.md), [`ARCHITECTURE.md`](file:///home/josema/Projects/omafiles/ARCHITECTURE.md), [`AGENT_BOOTSTRAP.md`](file:///home/josema/Projects/omafiles/AGENT_BOOTSTRAP.md), and [`CLAUDE.md`](file:///home/josema/Projects/omafiles/CLAUDE.md).
+   - Synchronized [`DEPENDENCY_GRAPH.md`](file:///home/josema/Projects/kura/DEPENDENCY_GRAPH.md) and [`state/FileTypeConfig.qml`](file:///home/josema/Projects/kura/state/FileTypeConfig.qml) to reflect the removal of `FileTypeUtils` in favor of pure [`Utils.js`](file:///home/josema/Projects/kura/Utils.js).
+   - Confirmed architecture parity across [`README.md`](file:///home/josema/Projects/kura/README.md), [`ARCHITECTURE.md`](file:///home/josema/Projects/kura/ARCHITECTURE.md), [`AGENT_BOOTSTRAP.md`](file:///home/josema/Projects/kura/AGENT_BOOTSTRAP.md), and [`CLAUDE.md`](file:///home/josema/Projects/kura/CLAUDE.md).
 
 ---
 
@@ -59,14 +59,14 @@ Phase 34.3 served as the final release-hardening and stability verification pass
 ## 3. Verification & Test Results
 
 ```bash
-$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/omafiles --selfcheck
+$ cmake --build build --clean-first && cmake --install build && ~/.local/bin/kura --selfcheck
 
-── omafiles --selfcheck · fixtures in /home/josema/.cache/omafiles-selfcheck-LNdpFf ──
-[PASS] Backend module loaded (Omafiles.Backend) (0ms) — HOME=/home/josema
+── kura --selfcheck · fixtures in /home/josema/.cache/kura-selfcheck-LNdpFf ──
+[PASS] Backend module loaded (Kura.Backend) (0ms) — HOME=/home/josema
 [PASS] Backend.UDisksWatcher reactive backend (0ms) — available=true
 [PASS] Backend.FolderCounter counts a directory (async, Fase 23) (0ms) — n=4 (expected 4)
 [PASS] Item count smart formatting (1ms)
-[PASS] Composition root creates (OmafilesContent) (246ms) — main tree instantiated
+[PASS] Composition root creates (KuraContent) (246ms) — main tree instantiated
 [PASS] Composition root API surface (open/close/facade) (0ms)
 [PASS] NavState is source of truth (0ms)
 [PASS] TabsState defaults (0ms) — tabs=1 active=0
@@ -149,10 +149,10 @@ $ cmake --build build --clean-first && cmake --install build && ~/.local/bin/oma
 
 | Area | Status | Notes |
 | :--- | :---: | :--- |
-| **Architecture** | **Ready** | Direct native C++ backend (`Omafiles.Backend`), modular controllers (<300 loc), centralized singletons. |
+| **Architecture** | **Ready** | Direct native C++ backend (`Kura.Backend`), modular controllers (<300 loc), centralized singletons. |
 | **Integrations** | **Ready** | `org.freedesktop.FileManager1` and File Chooser portal operational. |
 | **Reliability & Tests** | **Ready** | 77/77 domain selfchecks passing consistently. Clean build with 0 warnings. |
 | **Performance** | **Ready** | Zero redundant JSON stringifications; native QFileSystemWatcher + QThreadPool thumbnails. |
 | **Edge Cases** | **Ready** | Broken symlinks, unicode, hyphen-prefixed names, read-only permissions handled cleanly. |
 
-**Verdict:** The OmaFiles codebase is fully stabilized, hardened, and ready for **RC1**.
+**Verdict:** The Kura codebase is fully stabilized, hardened, and ready for **RC1**.

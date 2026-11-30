@@ -2,7 +2,7 @@
 # Mounts a .iso via a loop device (udisksctl loop-setup) and exposes the resulting
 # mount path. Prints "Mounted X at Y." -- same format that
 # plain "udisksctl mount -b" already uses when mounting a normal drive, so
-# Omafiles.qml parses the path with the same regex it already had for
+# Kura.qml parses the path with the same regex it already had for
 # mountProc, without needing a new output format.
 #
 # $1 = path to the .iso

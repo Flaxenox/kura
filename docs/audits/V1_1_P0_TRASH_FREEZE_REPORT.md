@@ -130,7 +130,7 @@ Real backtrace, captured live, both breakpoint hits on **Thread 1** (the Qt
 UI/main thread — confirmed by gdb's own thread label, not inferred):
 
 ```
-Thread 1 "omafiles-standa" hit Breakpoint 1.1, FileOperations::trashRoots() const@plt ()
+Thread 1 "kura-standa" hit Breakpoint 1.1, FileOperations::trashRoots() const@plt ()
 #0  FileOperations::trashRoots() const@plt ()
 #1  FileOperations::qt_static_metacall(QObject*, QMetaObject::Call, int, void**) ()
 #2  FileOperations::qt_metacall(QMetaObject::Call, int, void**) ()
@@ -218,7 +218,7 @@ codebase** (`requestX()` / `xReady(...)` signal pairs, e.g.
 
 - **`backend/FileOpsPrivate.h`**: added a selfcheck-only delay hook inside
   `discoverTrashRoots()` (env var
-  `OMAFILES_SELFCHECK_SLOW_TRASH_MOUNT_MS`), used only by the new
+  `KURA_SELFCHECK_SLOW_TRASH_MOUNT_MS`), used only by the new
   regression test below — see Regression test section. Zero effect in
   production (the var is never set outside the selfcheck harness).
 
@@ -269,7 +269,7 @@ is slow (V1_1_P0_TRASH_FREEZE regression)"**
 
 It goes through the real production path — `c.commandFacade.openBookmark({
 path: Paths.trashDir, type: "dir" })`, the same call the sidebar bookmark
-row's click makes — with `OMAFILES_SELFCHECK_SLOW_TRASH_MOUNT_MS` set to
+row's click makes — with `KURA_SELFCHECK_SLOW_TRASH_MOUNT_MS` set to
 inject a controlled 2500ms delay into `discoverTrashRoots()` (the new
 selfcheck-only hook in `FileOpsPrivate.h`, described above). A free-running
 30ms repeating `Timer` counts how many times it fires while a wall-clock
@@ -355,7 +355,7 @@ and `docs/audits/PR7_CONFLICT_AUDIT.md` remain exactly as they were
 were created or deleted; no commits were made as part of the investigation
 itself (this report documents the state of the working tree, to be
 committed separately per the next instruction). The temporary `build-debug/`
-directory and the temporary swap of `~/.local/lib/qt6/qml/Omafiles/Backend/`
+directory and the temporary swap of `~/.local/lib/qt6/qml/Kura/Backend/`
 (used to make the locally-built debug plugin loadable for live testing)
 were both cleaned up / restored to their original, pre-investigation state
 before this report was written.

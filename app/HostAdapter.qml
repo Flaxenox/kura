@@ -1,12 +1,12 @@
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../state"
 
 
-// Omafiles host contract -- the ONLY artifact that
+// Kura host contract -- the ONLY artifact that
 // formalizes what a host frontend must provide to the core. The official
 // implementation is app/Main.qml (over ApplicationWindow);
-// (core/OmafilesContent.qml) exposes open()/close()/opened + the closeRequested()
+// (core/KuraContent.qml) exposes open()/close()/opened + the closeRequested()
 // signal and nothing else.
 
 //
@@ -41,9 +41,9 @@ QtObject {
   property var window: null
 
   // Window state file, shared by the two frontends (the size
-  // is an "Omafiles window" preference, not a host one). Same directory
-  // ~/.local/state/omafiles/ as the rest of the persistence.
-  readonly property string _file: Backend.Env.get("HOME") + "/.local/state/omafiles/window.json"
+  // is an "Kura window" preference, not a host one). Same directory
+  // ~/.local/state/kura/ as the rest of the persistence.
+  readonly property string _file: Backend.Env.get("HOME") + "/.local/state/kura/window.json"
 
   // Emitted by restore() when there is a valid saved size -- the host applies it
   // to its concrete size property.

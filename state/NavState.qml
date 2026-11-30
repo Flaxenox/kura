@@ -1,6 +1,6 @@
 pragma Singleton
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
 // Hot navigation state: the current path, its
 // listing and the visible search filter. It was the main coupling
@@ -45,7 +45,7 @@ QtObject {
   }
 
   // ---------- Runtime navigation/search state ----------
-  // They were mutable properties of OmafilesContent that did not belong to the
+  // They were mutable properties of KuraContent that did not belong to the
   // composition root: they are all hot state of the same domain (nav +
   // search) that this singleton already governs. logic/ and the visual layer
   // read/write them directly via NavState.*, without `property Item root`.

@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import qs.Commons
 import "../state"
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 import "../shared/Utils.js" as Utils
 
 // Archive browsing -- list/enter/open files inside a .zip/.7z/.rar/tar
@@ -111,7 +111,7 @@ Item {
   function openFile(entry) {
     var full = ArchiveState.archiveSubPath ? ArchiveState.archiveSubPath + "/" + entry.name : entry.name
     var ext = Utils.extOf(ArchiveState.archivePath)
-    var out = Paths.homeDir + "/.cache/omafiles/archive-open/" + Backend.ThumbnailProvider.cacheKey(ArchiveState.archivePath + "|" + full) + "/" + entry.name
+    var out = Paths.homeDir + "/.cache/kura/archive-open/" + Backend.ThumbnailProvider.cacheKey(ArchiveState.archivePath + "|" + full) + "/" + entry.name
     var outDir = out.substring(0, out.lastIndexOf("/"))
     var cmd
     if (ext === "zip") cmd = "unzip -p -- " + Util.shellQuote(ArchiveState.archivePath) + " " + Util.shellQuote(full) + " > " + Util.shellQuote(out)

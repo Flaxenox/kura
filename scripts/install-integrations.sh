@@ -1,5 +1,5 @@
 #!/bin/bash
-# Self-registers Omafiles as the system file manager: .desktop with
+# Self-registers Kura as the system file manager: .desktop with
 # MimeType=inode/directory (xdg-open/"Open folder") + the D-Bus service
 # org.freedesktop.FileManager1 ("Show in file manager" of Firefox/GTK/Qt).
 # It's launched by the app on startup (core/AppBindings.qml) from
@@ -21,23 +21,25 @@ set -euo pipefail
 # mute failure repeating on every startup without anyone noticing.
 on_error() {
   command -v notify-send >/dev/null 2>&1 && notify-send \
-    "OmaFiles" "Failed to set up default-file-manager integrations. Will retry on next launch." >/dev/null 2>&1
+    "Kura" "Failed to set up default-file-manager integrations. Will retry on next launch." >/dev/null 2>&1
 }
 trap on_error ERR
 
 # Phase 29: v4 moved the .desktop Exec paths and the D-Bus services from the repo
-# to the stable XDG location ($XDG_DATA_HOME/omafiles); v5 added the official
-# icon + its symbolic variant; v6 adds StartupWMClass=omafiles (so that the
+# to the stable XDG location ($XDG_DATA_HOME/kura); v5 added the official
+# icon + its symbolic variant; v6 adds StartupWMClass=kura (so that the
 # dock/taskbar matches the window with this .desktop and paints the icon); v7
 # fixes D-Bus service section headers and system python shebangs; v8 adds the
 # org.freedesktop.impl.portal.FileChooser integration; v9 makes the FileChooser
 # portal remember the last-used folder: a re-open of the picker within a few
 # seconds jumps back there instead of resetting to $HOME; v10 renames the desktop
-# entry to OmaFiles.desktop and drops the reverse-DNS id that embedded the
+# entry to Kura.desktop and drops the reverse-DNS id that embedded the
 # upstream owner's name (see the desktop block below for the D-Bus tradeoff);
-# v11 makes the .desktop launch with --new-window (a fresh window every time).
+# v11 makes the .desktop launch with --new-window (a fresh window every time);
+# v12 rebrands the app to Kura (binary, desktop entry, icons, D-Bus and portal
+# ids, XDG data/state dirs), forcing a rewrite of earlier installations.
 # Bumping the version forces the rewrite and re-copy in earlier installations.
-INTEGRATION_VERSION=11
+INTEGRATION_VERSION=12
 
 # SELF_RES: the resource root where THIS script actually lives (BASH_SOURCE[0]
 # is the exact path it was invoked with -- core/AppBindings.qml launches it as
@@ -53,13 +55,13 @@ SELF_RES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # final, stable location -- SELF_RES IS that location, for any real install,
 # regardless of prefix. The one case it ISN'T the right answer: running
 # straight from an uninstalled dev/build checkout (`cmake -B build &&
-# ./build/omafiles-standalone`, never `cmake --install`ed), detected here by
+# ./build/kura-standalone`, never `cmake --install`ed), detected here by
 # the presence of CMakeLists.txt (install() only ever copies core/logic/
 # state/panels/dialogs/shared/app/src/scripts/assets, never the repo root
 # itself, so a real install never has this file) -- there we still fall back
 # to a stable per-user copy so Exec= survives the checkout being deleted.
 #
-# Before this fix, RES_DIR was hardcoded to $HOME/.local/share/omafiles
+# Before this fix, RES_DIR was hardcoded to $HOME/.local/share/kura
 # unconditionally: correct for the historical manual-install-only workflow,
 # but wrong (and a stray write into $HOME) for any system package installed
 # under /usr or a custom prefix -- Exec= pointed at a per-user path that was
@@ -67,12 +69,12 @@ SELF_RES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # file picker portal for that install (V1_1_P1_PACKAGING, post-P0 sanity
 # audit follow-up).
 if [[ -f "$SELF_RES/CMakeLists.txt" ]]; then
-  RES_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/omafiles"
+  RES_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kura"
 else
   RES_DIR="$SELF_RES"
 fi
 
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omafiles"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kura"
 STATE_FILE="$STATE_DIR/integrations-version"
 
 
@@ -95,39 +97,39 @@ if [[ "$SELF_RES" != "$RES_DIR" && -d "$SELF_RES/scripts" ]]; then
   cp -r "$SELF_RES/scripts" "$RES_DIR/"
 fi
 
-# Real bug: the .desktop below references Icon=omafiles, but nothing
+# Real bug: the .desktop below references Icon=kura, but nothing
 # ever installed the SVG itself -- it was placed by hand on this specific
 # machine, so a new machine (or a rebuilt ~/.local/share/icons)
 # would be left with the generic "file manager" icon
 # without any notice. Now the SVG lives in the repo itself
-# (assets/omafiles.svg) and this script installs it like any other
+# (assets/kura.svg) and this script installs it like any other
 # integration.
-for _ic in omafiles.svg omafiles-symbolic.svg; do
+for _ic in kura.svg kura-symbolic.svg; do
   [[ -f "$SELF_RES/assets/$_ic" ]] && cp -f "$SELF_RES/assets/$_ic" "$ICON_DIR/$_ic"
 done
 
-# The desktop entry is named OmaFiles.desktop (v10: no more reverse-DNS id that
+# The desktop entry is named Kura.desktop (v10: no more reverse-DNS id that
 # embeds the upstream owner's name). Note: "open containing folder" from
 # Firefox/Zen (org.freedesktop.Application activation) needs a dotted desktop
-# id to activate over D-Bus, which "OmaFiles" cannot provide -- those apps fall
+# id to activate over D-Bus, which "Kura" cannot provide -- those apps fall
 # back to another DBusActivatable manager, while xdg-open/"Show in file
 # manager" keep working through MimeType/FileManager1 below.
-rm -f "$APPS_DIR/omafiles.desktop"
-rm -f "$APPS_DIR/io.github.percius04.omafiles.desktop"
-rm -f "$DBUS_SERVICES_DIR/io.github.percius04.omafiles.service"
+rm -f "$APPS_DIR/kura.desktop"
+rm -f "$APPS_DIR/io.github.percius04.kura.desktop"
+rm -f "$DBUS_SERVICES_DIR/io.github.percius04.kura.service"
 rm -f "$RES_DIR/scripts/dbus-app-open.py"
-cat >"$APPS_DIR/OmaFiles.desktop" <<EOF
+cat >"$APPS_DIR/Kura.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=OmaFiles
+Name=Kura
 GenericName=File manager
 Comment=Custom Qt6 file manager
 Exec=$RES_DIR/scripts/open-path.sh --new-window %u
-Icon=omafiles
+Icon=kura
 Terminal=false
 Categories=System;FileManager;
 MimeType=inode/directory;
-StartupWMClass=omafiles
+StartupWMClass=kura
 EOF
 
 # D-Bus service org.freedesktop.FileManager1 ("Show in file manager" of
@@ -138,17 +140,17 @@ Name=org.freedesktop.FileManager1
 Exec=$RES_DIR/scripts/dbus-filemanager1.py
 EOF
 
-# D-Bus service org.freedesktop.impl.portal.desktop.omafiles
-cat >"$DBUS_SERVICES_DIR/org.freedesktop.impl.portal.desktop.omafiles.service" <<EOF
+# D-Bus service org.freedesktop.impl.portal.desktop.kura
+cat >"$DBUS_SERVICES_DIR/org.freedesktop.impl.portal.desktop.kura.service" <<EOF
 [D-BUS Service]
-Name=org.freedesktop.impl.portal.desktop.omafiles
+Name=org.freedesktop.impl.portal.desktop.kura
 Exec=$RES_DIR/scripts/dbus-filechooser.py
 EOF
 
 # xdg-desktop-portal backend configuration file
-cat >"$PORTALS_DIR/omafiles.portal" <<EOF
+cat >"$PORTALS_DIR/kura.portal" <<EOF
 [portal]
-DBusName=org.freedesktop.impl.portal.desktop.omafiles
+DBusName=org.freedesktop.impl.portal.desktop.kura
 Interfaces=org.freedesktop.impl.portal.FileChooser;
 UseIn=Hyprland;
 EOF
@@ -168,12 +170,12 @@ ensure_filechooser_portal() {
 
   if ! grep -q "org.freedesktop.impl.portal.FileChooser" "$conf_file"; then
     if grep -q "\[preferred\]" "$conf_file"; then
-      sed -i '/\[preferred\]/a org.freedesktop.impl.portal.FileChooser=omafiles' "$conf_file"
+      sed -i '/\[preferred\]/a org.freedesktop.impl.portal.FileChooser=kura' "$conf_file"
     else
-      echo -e "\n[preferred]\norg.freedesktop.impl.portal.FileChooser=omafiles" >> "$conf_file"
+      echo -e "\n[preferred]\norg.freedesktop.impl.portal.FileChooser=kura" >> "$conf_file"
     fi
   else
-    sed -i 's/^org.freedesktop.impl.portal.FileChooser=.*/org.freedesktop.impl.portal.FileChooser=omafiles/' "$conf_file"
+    sed -i 's/^org.freedesktop.impl.portal.FileChooser=.*/org.freedesktop.impl.portal.FileChooser=kura/' "$conf_file"
   fi
 }
 
@@ -181,7 +183,7 @@ ensure_filechooser_portal "$USER_HYPRLAND_PORTALS_CONF" "[preferred]\ndefault=hy
 ensure_filechooser_portal "$USER_PORTALS_CONF" "[preferred]\ndefault=gtk"
 
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS_DIR" >/dev/null 2>&1
-command -v xdg-mime >/dev/null 2>&1 && xdg-mime default "OmaFiles.desktop" inode/directory >/dev/null 2>&1
+command -v xdg-mime >/dev/null 2>&1 && xdg-mime default "Kura.desktop" inode/directory >/dev/null 2>&1
 
 # If something (typically Nautilus) already activated and took the bus name before
 # our .service existed, we force a rescan so that the next
@@ -196,8 +198,8 @@ systemctl --user restart xdg-desktop-portal >/dev/null 2>&1 || true
 echo -n "$INTEGRATION_VERSION" >"$STATE_FILE"
 
 # Standard notify-send (freedesktop), independent. The icon is the
-# app's own (Icon=omafiles already installed in hicolor).
-command -v notify-send >/dev/null 2>&1 && notify-send -i omafiles \
-  "OmaFiles" "Set as the default file manager and FileChooser portal." >/dev/null 2>&1
+# app's own (Icon=kura already installed in hicolor).
+command -v notify-send >/dev/null 2>&1 && notify-send -i kura \
+  "Kura" "Set as the default file manager and FileChooser portal." >/dev/null 2>&1
 
 exit 0

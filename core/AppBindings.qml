@@ -1,8 +1,8 @@
 import "../state"
 import QtQuick 2.15
-import Omafiles.Backend as Backend
+import Kura.Backend as Backend
 
-// AppBindings -- lifecycle and timer wiring of Omafiles (Phase
+// AppBindings -- lifecycle and timer wiring of Kura (Phase
 // 11.C, josema: complete the frontend decoupling). It gathers the
 // reactions/timers that are neither UI (MainLayout/DialogLayer) nor
 // operational facade (CommandFacade): the self-registration as file manager
@@ -23,12 +23,12 @@ Item {
   // the plugin. The script is idempotent (scripts/install-integrations.sh),
   // so calling it on every shell startup is cheap and safe.
   Component.onCompleted: {
-    // Under the validation harness (omafiles --selfcheck, Phase 12) it does NOT
+    // Under the validation harness (kura --selfcheck, Phase 12) it does NOT
     // self-register as file manager: the selfcheck instantiates the core
     // many times and must not have side effects on the system. On a
-    // normal startup OMAFILES_SELFCHECK does not exist and the behavior is the
+    // normal startup KURA_SELFCHECK does not exist and the behavior is the
     // usual one.
-    if (Backend.Env.get("OMAFILES_SELFCHECK") === "1") return
+    if (Backend.Env.get("KURA_SELFCHECK") === "1") return
     Backend.Detached.run([Paths.resourceDir + "/scripts/install-integrations.sh"])
   }
 
@@ -36,7 +36,7 @@ Item {
   // The native watcher (backend/UDisksWatcher, D-Bus subscription) emits
   // devicesChanged() coalesced on any connection/ejection/mount/
   // label change, and here it responds by listing again -- no polling. The
-  // initial load is done by OmafilesContent.open(); `enabled: root.opened` avoids
+  // initial load is done by KuraContent.open(); `enabled: root.opened` avoids
   // re-listing with the window closed (on reopening, open() catches up).
   Connections {
     target: Backend.UDisksWatcher
@@ -47,7 +47,7 @@ Item {
   // NETWORK mounts (GVfs): reactive via the same pattern (V1.1), closing the
   // previously-documented gap here -- a mount created/removed from ANOTHER
   // app (Nautilus, gio mount, a file picker...) used to stay invisible
-  // until the next internal event (connect/disconnect server in Omafiles,
+  // until the next internal event (connect/disconnect server in Kura,
   // navigate to network) or reopening the window. backend/GvfsWatcher
   // subscribes to org.gtk.vfs.MountTracker's Mounted/Unmounted on the
   // session bus (verified present, 2026-08-18) and emits mountsChanged(),
