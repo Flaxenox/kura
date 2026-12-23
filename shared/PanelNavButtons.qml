@@ -29,9 +29,8 @@ Row {
 
     OpticalGlyph {
       anchors.centerIn: parent
-      // md-arrow_left, verified against the font's real cmap.
-      text: "\u{F004D}"
-      fontFamily: Style.font.family
+      text: "\uE5C4" // arrow_back
+      fontFamily: Style.font.iconFamily
       fontSize: Style.font.icon
       color: parent.foreground
     }
@@ -48,9 +47,8 @@ Row {
 
     OpticalGlyph {
       anchors.centerIn: parent
-      // md-arrow_right, verified against the font's real cmap.
-      text: "\u{F0054}"
-      fontFamily: Style.font.family
+      text: "\uE5C8" // arrow_forward
+      fontFamily: Style.font.iconFamily
       fontSize: Style.font.icon
       color: parent.foreground
     }

@@ -88,14 +88,14 @@ QtObject {
   }
 
   function iconForBookmark(modelData) {
-    if (modelData.path === Paths.homeDir) return "\u{F015}"
-    if (modelData.path === Paths.trashDir) return "\u{F0A7A}"
+    if (modelData.path === Paths.homeDir) return "\uE88A" // home
+    if (modelData.path === Paths.trashDir) return "\uE872" // delete
     if (modelData.type === "file") return Utils.iconFor({ type: "file", name: modelData.path.substring(modelData.path.lastIndexOf("/") + 1) })
     var label = modelData.label.toLowerCase()
     if (label.indexOf("picture") >= 0 || label.indexOf("imagen") >= 0) return Utils.iconFor({ name: "x.jpg" })
     if (label.indexOf("video") >= 0) return Utils.iconFor({ name: "x.mp4" })
     if (label.indexOf("music") >= 0 || label.indexOf("música") >= 0) return Utils.iconFor({ name: "x.mp3" })
-    return "\u{F024B}"
+    return "\uE2C7" // folder
   }
 
   function isBookmarked(path) {
@@ -107,10 +107,10 @@ QtObject {
     var optical = fs === "iso9660" || fs === "udf"
       || (mount.device || "").indexOf("/dev/loop") === 0
     if (optical) return Utils.iconFor({ type: "file", name: "x.iso" })
-    return mount.removable ? "\u{F0553}" : "\u{F02CA}"
+    return mount.removable ? "\uE1E0" : "\uF80E" // usb / hard_drive
   }
 
   function iconForNetworkMount(mount) {
-    return "\u{F0870}"
+    return "\uE2BD" // cloud
   }
 }

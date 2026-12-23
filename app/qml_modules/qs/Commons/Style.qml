@@ -284,6 +284,7 @@ QtObject {
   // Themes can override per-token via [font] in shell.toml, but the
   // family stays system-wide.
   property string fontFamily: "monospace"
+  property string iconFontFamily: "Material Symbols Rounded"
 
   // The concrete family `monospace` resolves to right now, e.g.
   // "JetBrainsMono Nerd Font". Bind `font.family` to `fontFamily`, but
@@ -331,6 +332,7 @@ QtObject {
 
   readonly property QtObject font: QtObject {
     readonly property string family: root.fontFamily
+    readonly property string iconFamily: root.iconFontFamily
     readonly property string resolvedFamily: root.resolvedFontFamily
     readonly property string menuFamily: root.menuFontFamily
     readonly property int baseSize: root.fontBaseSize

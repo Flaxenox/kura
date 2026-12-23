@@ -34,6 +34,7 @@ Item {
   // Only used when !isDir && !isBroken (root.iconFor(modelData) already
   // resolved by the caller).
   property string fileIconGlyph: ""
+  property string codeIconSource: ""
   // Thumbnail already resolved (real image or cached video thumbnail) --
   // "" if it does not apply, same ternary as before but computed by the
   // caller (knows basePath/root.currentPath, this component does not).
@@ -95,10 +96,26 @@ Item {
     OpticalGlyph {
       anchors.fill: parent
       visible: root.isDir && !root.isBroken
-      text: "󰉋"
-      fontFamily: Style.font.family
+      text: "\uE2C7" // folder
+      fontFamily: Style.font.iconFamily
       fontSize: Style.font.iconLarge
+      iconFill: 1
       color: root.highlighted ? Color.menu.selectedText : Color.menu.text
+    }
+
+    Image {
+      id: codeIconImage
+      anchors.centerIn: parent
+      width: Style.font.iconLarge + 2
+      height: Style.font.iconLarge + 2
+      visible: !root.isDir && !thumbImage.visible && !root.isBroken && root.codeIconSource !== "" && status !== Image.Error
+      source: (!root.isDir && !root.isBroken) ? root.codeIconSource : ""
+      fillMode: Image.PreserveAspectFit
+      asynchronous: true
+      smooth: true
+      mipmap: true
+      sourceSize.width: width * 2
+      sourceSize.height: height * 2
     }
 
     // Previously it was hidden with "!hasThumb", which decides by EXTENSION -- a
@@ -109,9 +126,9 @@ Item {
     // Image itself.
     OpticalGlyph {
       anchors.fill: parent
-      visible: !root.isDir && !thumbImage.visible && !root.isBroken
+      visible: !root.isDir && !thumbImage.visible && !codeIconImage.visible && !root.isBroken
       text: root.fileIconGlyph
-      fontFamily: Style.font.family
+      fontFamily: Style.font.iconFamily
       fontSize: Style.font.iconLarge
       color: root.highlighted ? Color.menu.selectedText : Color.menu.text
     }
@@ -123,8 +140,8 @@ Item {
     OpticalGlyph {
       anchors.fill: parent
       visible: root.isBroken
-      text: "\u{F033A}"
-      fontFamily: Style.font.family
+      text: "\uE16F" // link_off
+      fontFamily: Style.font.iconFamily
       fontSize: Style.font.iconLarge
       color: Color.urgent
     }

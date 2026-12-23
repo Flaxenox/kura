@@ -5,6 +5,7 @@ import Kura.Backend as Backend
 import "../shared"
 import "../state"
 import "../shared/Utils.js" as Utils
+import "../shared/GitStatusColors.js" as GitStatusColors
 
 // Grid-view delegate for the BACKGROUND panels (non-active tabs) -- the
 // grid counterpart of panels/BackgroundListDelegate.qml, itself the
@@ -66,6 +67,8 @@ CursorSurface {
     readonly property string vidThumb: vidKey ? (VideoThumbState.videoThumbReady[vidKey] || "") : ""
 
     readonly property string myPath: Utils.entryPath(panelPath, modelData)
+    readonly property string gitStatus: cellSurface.isDir
+      ? GitStatusState.statusForFolder(myPath) : GitStatusState.statusFor(myPath)
     readonly property bool wantsThumb: Boolean(Utils.isImage(modelData) || Utils.isPdf(modelData)
       || (modelData.name && modelData.name.toLowerCase().slice(-4) === ".svg"))
     property string imgThumb: ""
@@ -122,17 +125,34 @@ CursorSurface {
       OpticalGlyph {
         anchors.fill: parent
         visible: cellSurface.isDir && !cellSurface.isBroken
-        text: "󰉋"
-        fontFamily: Style.font.family
+        text: "\uE2C7" // folder
+        fontFamily: Style.font.iconFamily
         fontSize: cellSurface.thumbGlyphSize
+        iconFill: 1
         color: Color.menu.text
+      }
+
+      Image {
+        id: codeIconImage
+        anchors.centerIn: parent
+        width: cellSurface.thumbGlyphSize
+        height: cellSurface.thumbGlyphSize
+        readonly property string iconUrl: (!cellSurface.isDir && !cellSurface.isBroken) ? MaterialIcons.iconUrlFor(modelData) : ""
+        visible: iconUrl !== "" && !thumbImage.visible && status !== Image.Error
+        source: iconUrl
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
+        smooth: true
+        mipmap: true
+        sourceSize.width: Math.max(32, Math.round(width * 2))
+        sourceSize.height: Math.max(32, Math.round(height * 2))
       }
 
       OpticalGlyph {
         anchors.fill: parent
-        visible: !cellSurface.isDir && !thumbImage.visible && !cellSurface.isBroken
+        visible: !cellSurface.isDir && !thumbImage.visible && !codeIconImage.visible && !cellSurface.isBroken
         text: Utils.iconFor(modelData)
-        fontFamily: Style.font.family
+        fontFamily: Style.font.iconFamily
         fontSize: cellSurface.thumbGlyphSize
         color: Color.menu.text
       }
@@ -140,10 +160,22 @@ CursorSurface {
       OpticalGlyph {
         anchors.fill: parent
         visible: cellSurface.isBroken
-        text: "\u{F033A}"
-        fontFamily: Style.font.family
+        text: "\uE16F" // link_off
+        fontFamily: Style.font.iconFamily
         fontSize: cellSurface.thumbGlyphSize
         color: Color.urgent
+      }
+
+      Rectangle {
+        visible: cellContent.gitStatus.length > 0
+        width: Math.max(8, cellSurface.thumbSlotSize * 0.12)
+        height: width
+        radius: width / 2
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        border.width: 1
+        border.color: Color.background
+        color: GitStatusColors.colorFor(cellContent.gitStatus, Color.urgent, Color.muted)
       }
     }
 

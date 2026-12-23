@@ -163,8 +163,15 @@ QtObject {
   function _parseHyprInt(raw) {
     try {
       var json = JSON.parse(String(raw || "{}"))
-      var n = Number(json.int)
-      return isFinite(n) ? n : null
+      if (json.int !== undefined && json.int !== null) {
+        var n = Number(json.int)
+        if (isFinite(n)) return n
+      }
+      if (typeof json.css === "string") {
+        var m = json.css.trim().match(/^(-?\d+)/)
+        if (m) return Number(m[1])
+      }
+      return null
     } catch (e) {
       return null
     }

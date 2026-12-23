@@ -27,7 +27,7 @@ ApplicationWindow {
   minimumWidth: 560
   minimumHeight: 380
   title: "Kura"
-  color: Color.menu.background
+  color: "transparent"
 
   HostAdapter {
     id: adapter

@@ -29,4 +29,5 @@ singleton KeyboardDefaults 1.0 KeyboardDefaults.qml
 singleton ViewState 1.0 ViewState.qml
 singleton GitStatusState 1.0 GitStatusState.qml
 singleton DuplicatesState 1.0 DuplicatesState.qml
+singleton MaterialIcons 1.0 MaterialIcons.qml
 

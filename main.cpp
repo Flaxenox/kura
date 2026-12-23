@@ -334,6 +334,7 @@ int runSelfCheck(int argc, char *argv[]) {
 
   QGuiApplication app(argc, argv);
   QQuickStyle::setStyle("Basic");
+  QQuickWindow::setDefaultAlphaBuffer(true);
 
   // Phase 29: same resource resolution as normal mode, so the
   // selfcheck works both from the development tree and from the
@@ -437,6 +438,7 @@ int runNormal(int argc, char *argv[]) {
   // qs.Ui uses QtQuick.Controls (Button/TextField) -- Basic is the style that
   // does not depend on any extra native backend, the safest.
   QQuickStyle::setStyle("Basic");
+  QQuickWindow::setDefaultAlphaBuffer(true);
 
   QQmlApplicationEngine engine;
   startupTrace("QQmlApplicationEngine constructed");

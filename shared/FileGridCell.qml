@@ -143,17 +143,34 @@ CursorSurface {
       OpticalGlyph {
         anchors.fill: parent
         visible: cellSurface.isDir && !cellSurface.isBroken
-        text: "󰉋"
-        fontFamily: Style.font.family
+        text: "\uE2C7" // folder
+        fontFamily: Style.font.iconFamily
         fontSize: cellSurface.thumbGlyphSize
+        iconFill: 1
         color: cellSurface.current ? Color.menu.selectedText : Color.menu.text
+      }
+
+      Image {
+        id: codeIconImage
+        anchors.centerIn: parent
+        width: cellSurface.thumbGlyphSize
+        height: cellSurface.thumbGlyphSize
+        readonly property string iconUrl: (!cellSurface.isDir && !cellSurface.isBroken) ? MaterialIcons.iconUrlFor(modelData) : ""
+        visible: iconUrl !== "" && !thumbImage.visible && status !== Image.Error
+        source: iconUrl
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
+        smooth: true
+        mipmap: true
+        sourceSize.width: Math.max(32, Math.round(width * 2))
+        sourceSize.height: Math.max(32, Math.round(height * 2))
       }
 
       OpticalGlyph {
         anchors.fill: parent
-        visible: !cellSurface.isDir && !thumbImage.visible && !cellSurface.isBroken
+        visible: !cellSurface.isDir && !thumbImage.visible && !codeIconImage.visible && !cellSurface.isBroken
         text: Utils.iconFor(modelData)
-        fontFamily: Style.font.family
+        fontFamily: Style.font.iconFamily
         fontSize: cellSurface.thumbGlyphSize
         color: cellSurface.current ? Color.menu.selectedText : Color.menu.text
       }
@@ -163,8 +180,8 @@ CursorSurface {
       OpticalGlyph {
         anchors.fill: parent
         visible: cellSurface.isBroken
-        text: "\u{F033A}"
-        fontFamily: Style.font.family
+        text: "\uE16F" // link_off
+        fontFamily: Style.font.iconFamily
         fontSize: cellSurface.thumbGlyphSize
         color: Color.urgent
       }

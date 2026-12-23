@@ -154,6 +154,7 @@ CursorSurface {
       highlighted: rowSurface.current
       dimmed: ClipboardState.clipboardMode === "cut" && ClipboardState.clipboardPaths.indexOf(Utils.entryPath(NavState.currentPath, modelData)) >= 0
       fileIconGlyph: Utils.iconFor(modelData)
+      codeIconSource: MaterialIcons.iconUrlFor(modelData)
       thumbSource: rowContent.imgThumb ? Util.fileUrl(rowContent.imgThumb)
         : (rowContent.vidThumb ? Util.fileUrl(rowContent.vidThumb) : "")
       metaText: hostFileMeta.metaFor(modelData)

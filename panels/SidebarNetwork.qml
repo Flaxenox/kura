@@ -73,7 +73,7 @@ Column {
         width: Style.font.title + 1
         height: Style.font.title + 1
         text: root.iconForNetworkMount ? root.iconForNetworkMount(parent.modelData) : ""
-        fontFamily: Style.font.family
+        fontFamily: Style.font.iconFamily
         fontSize: Style.font.icon + 1
         color: parent.isCurrent ? Color.menu.selectedText : Color.menu.text
       }
@@ -127,8 +127,8 @@ Column {
       anchors.leftMargin: Style.spacing.sm
       width: Style.font.title + 1
       height: Style.font.title + 1
-      text: "\u{F0490}"
-      fontFamily: Style.font.family
+      text: "\uE178" // add_link
+      fontFamily: Style.font.iconFamily
       fontSize: Style.font.icon + 1
       color: Color.menu.text
     }

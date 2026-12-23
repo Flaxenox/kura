@@ -65,6 +65,8 @@ CursorSurface {
 
     // Native thumbnail (images/SVG/PDF) via ThumbnailProvider
     readonly property string myPath: Utils.entryPath(panelPath, modelData)
+    readonly property string gitStatus: modelData.type === "dir"
+      ? GitStatusState.statusForFolder(myPath) : GitStatusState.statusFor(myPath)
     readonly property bool wantsThumb: Boolean(Utils.isImage(modelData) || Utils.isPdf(modelData)
       || (modelData.name && modelData.name.toLowerCase().slice(-4) === ".svg"))
     property string imgThumb: ""
@@ -108,10 +110,12 @@ CursorSurface {
       isDir: modelData.type === "dir"
       isBroken: modelData.link === "broken"
       fileIconGlyph: Utils.iconFor(modelData)
+      codeIconSource: MaterialIcons.iconUrlFor(modelData)
       thumbSource: bgRowContent.imgThumb ? Util.fileUrl(bgRowContent.imgThumb)
         : (bgRowContent.vidThumb ? Util.fileUrl(bgRowContent.vidThumb) : "")
       metaText: hostFileMeta ? hostFileMeta.metaFor(modelData, panelPath) : ""
       metaTooltip: hostFileMeta ? hostFileMeta.metaTooltipFor(modelData, panelPath) : ""
+      gitStatus: bgRowContent.gitStatus
     }
   }
 

@@ -113,28 +113,59 @@ var AUDIO_EXTS = ["mp3", "flac", "wav", "ogg", "m4a", "opus"]
 var ARCHIVE_EXTS = ["zip", "tar", "gz", "xz", "rar", "7z", "bz2", "zst"]
 var CODE_EXTS = ["js", "ts", "py", "lua", "sh", "c", "cpp", "h", "rs", "go", "html", "css", "json", "qml", "md", "yml", "yaml", "toml"]
 
+var MARKDOWN_EXTS = ["md", "mdx", "markdown"]
+var HTML_EXTS = ["html", "htm", "xhtml", "xml"]
+var CSS_EXTS = ["css", "scss", "sass", "less"]
+var JS_EXTS = ["js", "mjs", "cjs", "jsx", "ts", "tsx"]
+var JSON_EXTS = ["json", "jsonc", "json5"]
+var CSV_EXTS = ["csv", "tsv"]
+var SHEET_EXTS = ["xls", "xlsx", "ods"]
+var SLIDE_EXTS = ["ppt", "pptx", "odp"]
+var SHELL_EXTS = ["sh", "bash", "zsh", "fish", "ps1", "bat"]
+var DB_EXTS = ["sql", "sqlite", "sqlite3", "db"]
+var CONFIG_EXTS = ["toml", "yml", "yaml", "ini", "conf", "cfg", "env", "properties"]
+var TEXT_EXTS = ["txt", "log", "rst", "doc", "docx", "odt", "rtf"]
+var FONT_EXTS = ["ttf", "otf", "woff", "woff2"]
+var KEY_EXTS = ["pem", "key", "pub", "crt", "cer", "gpg"]
+var PKG_EXTS = ["deb", "rpm", "flatpak", "appimage", "pkg"]
+
 function extOf(name) {
   var idx = (name || "").lastIndexOf(".")
   return idx > 0 ? name.substring(idx + 1).toLowerCase() : ""
 }
 
 function iconFor(entry) {
-  if (!entry) return "󰈤"
+  if (!entry) return "\uE873" // description
+  var lower = (entry.name || "").toLowerCase()
+  if (lower === "makefile" || lower === "dockerfile") return "\uEB8E" // terminal
+  if (lower === "license" || lower === "readme" || lower === "changelog") return "\uEF42" // article
   var ext = extOf(entry.name)
-  if (ext === "iso") return "󰗮"
-  // md-magnet, verified against the icon font's real cmap (rendered +
-  // visually checked before use) -- the standard "torrent" association
-  // (magnet links are the direct alternative to .torrent files for the
-  // same protocol), and closer to what other file managers use for this
-  // extension than a generic file glyph.
-  if (ext === "torrent") return "\u{F0347}"
-  if (IMAGE_EXTS.indexOf(ext) >= 0) return "󰺰"
-  if (VIDEO_EXTS.indexOf(ext) >= 0) return "󰸬"
-  if (AUDIO_EXTS.indexOf(ext) >= 0) return "󰸪"
-  if (ARCHIVE_EXTS.indexOf(ext) >= 0) return "󰗄"
-  if (ext === "pdf") return "󰈦"
-  if (CODE_EXTS.indexOf(ext) >= 0) return "󱀫"
-  return "󰈤"
+  if (ext === "iso" || ext === "img") return "\uE019" // album
+  if (ext === "torrent") return "\uF000" // download_for_offline
+  if (ext === "pdf") return "\uE415" // picture_as_pdf
+  if (ext === "svg" || IMAGE_EXTS.indexOf(ext) >= 0) return "\uE3F4" // image
+  if (VIDEO_EXTS.indexOf(ext) >= 0) return "\uE02C" // movie
+  if (AUDIO_EXTS.indexOf(ext) >= 0) return "\uE405" // music_note
+  if (ARCHIVE_EXTS.indexOf(ext) >= 0) return "\uEB2C" // folder_zip
+  if (MARKDOWN_EXTS.indexOf(ext) >= 0) return "\uF552" // markdown
+  if (HTML_EXTS.indexOf(ext) >= 0) return "\uEB7E" // html
+  if (CSS_EXTS.indexOf(ext) >= 0) return "\uEB93" // css
+  if (JS_EXTS.indexOf(ext) >= 0) return "\uEB7C" // javascript
+  if (ext === "php") return "\uEB8F" // php
+  if (JSON_EXTS.indexOf(ext) >= 0) return "\uF3BB" // file_json
+  if (CSV_EXTS.indexOf(ext) >= 0) return "\uE6CF" // csv
+  if (SHEET_EXTS.indexOf(ext) >= 0) return "\uE265" // table_chart
+  if (SLIDE_EXTS.indexOf(ext) >= 0) return "\uE41B" // slideshow
+  if (SHELL_EXTS.indexOf(ext) >= 0) return "\uEB8E" // terminal
+  if (DB_EXTS.indexOf(ext) >= 0) return "\uF20E" // database
+  if (CONFIG_EXTS.indexOf(ext) >= 0) return "\uE8B8" // settings
+  if (TEXT_EXTS.indexOf(ext) >= 0) return "\uEF42" // article
+  if (FONT_EXTS.indexOf(ext) >= 0) return "\uE167" // font_download
+  if (KEY_EXTS.indexOf(ext) >= 0) return "\uE73C" // key
+  if (ext === "apk") return "\uF88E" // apk_document
+  if (PKG_EXTS.indexOf(ext) >= 0) return "\uF720" // deployed_code
+  if (CODE_EXTS.indexOf(ext) >= 0) return "\uE86F" // code
+  return "\uE873" // description
 }
 
 function isImage(entry) {

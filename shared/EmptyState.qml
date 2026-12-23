@@ -26,11 +26,12 @@ Column {
   spacing: Style.spacing.sm
 
   Text {
-    text: "\u{F0209}"
+    text: "\uEB83" // folder_off
     color: Color.menu.selectedText
     opacity: Style.emphasis.strong
-    font.family: Style.font.family
+    font.family: Style.font.iconFamily
     font.pixelSize: Style.font.displayLarge
+    font.variableAxes: ({ "FILL": 0, "GRAD": 0, "opsz": 48, "wght": 400 })
     horizontalAlignment: Text.AlignHCenter
     width: parent.width
   }

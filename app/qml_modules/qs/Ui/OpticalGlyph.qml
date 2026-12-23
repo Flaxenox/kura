@@ -5,12 +5,21 @@ Item {
   id: root
 
   property string text: ""
-  property string fontFamily: Style.font.family
+  property string fontFamily: Style.font.iconFamily
   property real fontSize: Style.font.body
+  property real iconFill: 0
+  property int iconWeight: 500
   property color color: Color.foreground
   property bool debugBounds: false
 
   readonly property int renderedFontSize: Math.max(1, Math.round(fontSize))
+  readonly property int renderedOpsz: Math.min(48, Math.max(20, renderedFontSize))
+  readonly property var renderedAxes: ({
+    "FILL": root.iconFill,
+    "GRAD": 0,
+    "opsz": root.renderedOpsz,
+    "wght": root.iconWeight
+  })
   readonly property real tightWidth: Math.max(1, glyphMetrics.tightBoundingRect.width)
   readonly property real horizontalCorrection: glyph.implicitWidth / 2 - (glyphMetrics.tightBoundingRect.x + tightWidth / 2)
   readonly property real paintedCenterX: glyph.x + glyphMetrics.tightBoundingRect.x + tightWidth / 2
@@ -20,6 +29,7 @@ Item {
     id: glyphMetrics
     font.family: root.fontFamily
     font.pixelSize: root.renderedFontSize
+    font.variableAxes: root.renderedAxes
     text: root.text
   }
 
@@ -33,6 +43,7 @@ Item {
     color: root.color
     font.family: root.fontFamily
     font.pixelSize: root.renderedFontSize
+    font.variableAxes: root.renderedAxes
     renderType: Text.NativeRendering
   }
 

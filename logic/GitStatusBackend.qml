@@ -24,10 +24,18 @@ Item {
   property bool _pendingForce: false
 
   function ensureRequested(folderPath) {
+    if (!folderPath) return
     if (!GitStatusState.needsRepoLookup(folderPath)) return
     GitStatusState.markRepoPending(folderPath)
     _queue.push({ folder: folderPath, force: false })
     _drain()
+  }
+
+  function ensureTabsRequested() {
+    var tabs = TabsState.tabs || []
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i] && tabs[i].path) ensureRequested(tabs[i].path)
+    }
   }
 
   // Forces a fresh status check for the CURRENT folder's already-known
@@ -76,11 +84,6 @@ Item {
         }
         var repoRoot = String(result.stdout || "").trim()
         GitStatusState.setRepoRoot(root._pendingFolder, repoRoot)
-        if (GitStatusState.statusByRepo[repoRoot] !== undefined && !root._pendingForce) {
-          root._stage = ""
-          root._drain()
-          return
-        }
         root._pendingRepoRoot = repoRoot
         root._stage = "status"
         proc.start(["git", "-C", repoRoot, "status", "--porcelain=v1", "-z", "--untracked-files=all"])
@@ -103,11 +106,33 @@ Item {
     onTriggered: root.refreshCurrent()
   }
 
+  // Keep git dots fresh when files change outside Kura (editor/terminal),
+  // but only poll when the active folder is inside a known git repo.
+  Timer {
+    id: liveGitPoll
+    interval: 3000
+    repeat: true
+    running: true
+    onTriggered: {
+      if (!proc.busy && GitStatusState.repoRootByFolder[NavState.currentPath]) {
+        root.refreshCurrent()
+      }
+    }
+  }
+
   Connections {
     target: NavState
     function onCurrentPathChanged() { root.ensureRequested(NavState.currentPath) }
     function onRefreshTickChanged() { refreshDebounce.restart() }
   }
 
-  Component.onCompleted: root.ensureRequested(NavState.currentPath)
+  Connections {
+    target: TabsState
+    function onTabsChanged() { root.ensureTabsRequested() }
+  }
+
+  Component.onCompleted: {
+    root.ensureRequested(NavState.currentPath)
+    root.ensureTabsRequested()
+  }
 }

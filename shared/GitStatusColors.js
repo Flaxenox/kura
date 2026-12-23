@@ -11,8 +11,8 @@ function colorFor(status, urgentColor, mutedColor) {
   switch (status) {
     case "U": return urgentColor // conflict
     case "D": return urgentColor // deleted
-    case "A": return "#6e9c5c"   // added (muted green)
-    case "M": return "#c2984a"   // modified (muted amber)
+    case "A": return "#72c268"   // added (green)
+    case "M": return "#e0a848"   // modified (amber)
     default: return mutedColor   // "?" untracked
   }
 }

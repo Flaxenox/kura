@@ -99,8 +99,8 @@ Row {
 
         OpticalGlyph {
           anchors.centerIn: parent
-          text: "\u{F0349}" // nf-md-magnify
-          fontFamily: Style.font.family
+          text: "\uE8B6" // search
+          fontFamily: Style.font.iconFamily
           fontSize: Style.font.icon
           color: Color.menu.selectedText
         }

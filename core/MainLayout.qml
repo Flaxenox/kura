@@ -214,11 +214,8 @@ Item {
 
             OpticalGlyph {
               anchors.centerIn: parent
-              // md-view_grid / md-format_list_bulleted, verified against
-              // the font's real cmap (rendered + visually checked before
-              // use, per this project's own glyph discipline).
-              text: ViewState.mode === "grid" ? "\u{F0279}" : "\u{F0570}"
-              fontFamily: Style.font.family
+              text: ViewState.mode === "grid" ? "\uE241" : "\uE9B0" // format_list_bulleted / grid_view
+              fontFamily: Style.font.iconFamily
               fontSize: Style.font.icon
               color: parent.foreground
             }

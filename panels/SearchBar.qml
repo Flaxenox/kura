@@ -165,8 +165,8 @@ Item {
     OpticalGlyph {
       anchors.centerIn: parent
       visible: !NavState.searchBusy
-      text: "\u{F0349}" // nf-md-magnify
-      fontFamily: Style.font.family
+      text: "\uE8B6" // search
+      fontFamily: Style.font.iconFamily
       fontSize: Style.font.icon
       color: NavState.searching ? Color.menu.selectedText : Color.menu.text
       opacity: NavState.searching ? 1 : Style.emphasis.strong

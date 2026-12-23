@@ -190,7 +190,7 @@ Item {
         width: Style.font.title + 1
         height: Style.font.title + 1
         text: root.iconForBookmark ? root.iconForBookmark(parent.modelData) : ""
-        fontFamily: Style.font.family
+        fontFamily: Style.font.iconFamily
         fontSize: Style.font.icon + 1
         color: parent.isCurrent ? Color.menu.selectedText : Color.menu.text
       }

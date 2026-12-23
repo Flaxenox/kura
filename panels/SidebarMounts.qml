@@ -102,7 +102,7 @@ Column {
         height: Style.font.title + 1
         opacity: parent.modelData.mounted ? 1.0 : 0.5
         text: root.iconForMount ? root.iconForMount(parent.modelData) : ""
-        fontFamily: Style.font.family
+        fontFamily: Style.font.iconFamily
         fontSize: Style.font.icon + 1
         color: parent.isCurrent ? Color.menu.selectedText : Color.menu.text
       }
@@ -167,8 +167,8 @@ Column {
           width: Style.font.title + 1
           height: Style.font.title + 1
           visible: !ejectSlot.ejecting
-          text: "\u{F01EA}" // nf-md-eject
-          fontFamily: Style.font.family
+          text: "\uE8FB" // eject
+          fontFamily: Style.font.iconFamily
           fontSize: Style.font.icon + 1
           color: ejectSlot.isCurrent ? Color.menu.selectedText : Color.menu.text
           opacity: ejectSlot.hovered ? 0.95 : Style.emphasis.muted
