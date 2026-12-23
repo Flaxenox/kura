@@ -1,5 +1,7 @@
 # Kura
 
+**KURA — Keep, Use, Retrieve, Arrange (File Manager)
+
 **A fast, keyboard-first file manager for Arch Linux on Hyprland/Wayland.**
 
 Built on Qt6 / QML with a lightweight C++ core. Tabs, split preview, grid and
