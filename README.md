@@ -43,6 +43,11 @@ It's the file manager I wanted: mine, on my terms, tuned to my workflow.
 - **Duplicate finder** — content-based duplicate detection in any folder.
 - **Global search** — instant filename search over `tracker3`/`plocate` when
   installed.
+- **Icons** — `Material Symbols Rounded` UI/folder icons paired with the
+  vendored MIT-licensed Material Icon Theme SVGs (`assets/material-icons/`) for
+  code, markup, config, and dev files (no VSCodium required).
+- **Live git status** — colored status dots in both active and background
+  panels (list and grid views), auto-refreshed while inside a git repo.
 - **File-chooser portal** — replaces the GTK picker in every app, and
   *remembers* the last folder you used for quick re-opens.
 - **Mouse side buttons** — back/forward history, Nautilus style.
@@ -61,8 +66,17 @@ Kura follows the desktop's live palette. It reads, in order:
 
 The file is polled every 1.5 s, so a wallpaper/theme switch applies without
 restarting Kura. Corner radius and outer gap are read live from Hyprland
-(`decoration:rounding`, `general:gaps_out`). To install the Kura template, add
-this to `~/.config/matugen/config.toml`:
+(`decoration:rounding`, `general:gaps_out`).
+
+For a blurred translucent background (with crisp, opaque text and icons), create
+`~/.config/kura/shell.toml`:
+
+```toml
+[menu]
+background-alpha = 0.9
+```
+
+To install the Kura matugen template, add this to `~/.config/matugen/config.toml`:
 
 ```toml
 [templates.kura]
@@ -81,23 +95,37 @@ The matching template is `~/.config/matugen/templates/kura.toml`.
 | `qt6-base` | Qt6 Core/Gui/Qml/Quick/DBus/Network |
 | `qt6-declarative` | Quick/QuickControls2 + QML tooling |
 | `qt6-webengine` | Provides `Qt6::Pdf` |
+| `qt6-multimedia` | Inline audio/video preview (`qt6-multimedia-ffmpeg` backend) |
+| `qt6-svg` | Rendering vendored Material Icon Theme SVGs |
+| `ttf-material-symbols-variable` | `Material Symbols Rounded` UI & folder icons |
 | `glib2` | GIO (GVfs mounting, network) |
 | `zip` `unzip` | Compress/Extract (`.zip`) |
 | `python-gobject` | D-Bus integration scripts |
 | `cmake` `ninja` | Build time |
 
-**Optional** (graceful without): `tracker3`/`plocate` (global search),
-`ffmpegthumbnailer` (video thumbnails), `gvfs`/`gvfs-smb` (network mounts),
-`p7zip`/`unrar` (extra archive formats), `xdg-mime` (default-file-manager
-registration).
+**Optional** (graceful without):
+
+| Package | Purpose |
+|---|---|
+| `tinysparql` | Global filename search (`tracker3`) |
+| `plocate` | Global filename search (fallback when `tinysparql` is absent) |
+| `ffmpegthumbnailer` | Video thumbnails |
+| `gvfs` | Network mounts (SFTP, FTP, WebDAV; pulls in `udisks2`) |
+| `gvfs-smb` | SMB network mounts |
+| `7zip` | Extract `.7z` archives |
+| `unrar` | Extract `.rar` archives |
+| `xdg-utils` | `xdg-mime` default-file-manager registration |
 
 ---
 
 ## Install
 
 ```bash
-# Dependencies (Arch)
-sudo pacman -S --needed qt6-base qt6-declarative qt6-webengine glib2 zip unzip python-gobject cmake ninja
+# Required dependencies (Arch)
+sudo pacman -S --needed qt6-base qt6-declarative qt6-webengine qt6-multimedia qt6-svg ttf-material-symbols-variable glib2 zip unzip python-gobject cmake ninja
+
+# Optional dependencies (Arch)
+sudo pacman -S --needed tinysparql plocate ffmpegthumbnailer gvfs gvfs-smb 7zip unrar xdg-utils
 
 # Clone, configure, build
 git clone https://github.com/Flaxenox/kura.git
@@ -111,8 +139,8 @@ kura
 ```
 
 On first launch the app registers itself as the default file manager and the
-file-chooser portal. To fire it from Hyprland: bind
-`SUPER + SHIFT + F` → `kura --new-window`.
+file-chooser portal. To fire it from Hyprland: bind `SUPER + E` (or
+`SUPER + SHIFT + F`) → `kura --new-window`.
 
 Rebuilding after a pull: `cmake --build build && cmake --install build`. QML
 changes apply on next launch without a rebuild; C++ changes (`main.cpp`,
