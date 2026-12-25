@@ -1,10 +1,12 @@
 #!/usr/bin/python3
 # org.freedesktop.impl.portal.FileChooser backend for Kura.
 
+import os
 import sys
 import json
 import time
 import shutil
+import subprocess
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -15,6 +17,49 @@ from gi.repository import Gio, GLib
 BUS_NAME = "org.freedesktop.impl.portal.desktop.kura"
 OBJECT_PATH = "/org/freedesktop/portal/desktop"
 KURA_BIN = shutil.which("kura") or str(Path.home() / ".local" / "bin" / "kura")
+
+_FORWARDED_ENV_VARS = (
+    "WAYLAND_DISPLAY",
+    "DISPLAY",
+    "XAUTHORITY",
+    "XDG_RUNTIME_DIR",
+    "XDG_CURRENT_DESKTOP",
+    "XDG_SESSION_TYPE",
+    "XDG_SESSION_DESKTOP",
+    "QT_QPA_PLATFORM",
+    "QT_QPA_PLATFORMTHEME",
+    "DBUS_SESSION_BUS_ADDRESS",
+)
+
+
+def _create_kura_launcher():
+    """Build a SubprocessLauncher with session display env vars.
+
+    When D-Bus activates this backend early in login before the compositor
+    updates the D-Bus activation environment, os.environ lacks WAYLAND_DISPLAY
+    and DISPLAY, causing Qt6 to abort with 'could not connect to display'.
+    """
+    launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.NONE)
+    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY"):
+        return launcher
+    try:
+        res = subprocess.run(
+            ["systemctl", "--user", "show-environment"],
+            capture_output=True,
+            text=True,
+            timeout=2.0,
+            check=False,
+        )
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                if key in _FORWARDED_ENV_VARS and val and not os.environ.get(key):
+                    launcher.setenv(key, val, True)
+    except Exception as e:
+        print(f"kura FileChooser: failed to read systemd user env: {e}", file=sys.stderr)
+    return launcher
 
 INTROSPECTION_XML = """
 <node>
@@ -219,14 +264,25 @@ def on_filechooser_method_call(connection, sender, object_path, interface_name, 
             pass
         req = active_requests.get(req_handle)
         if req:
-            # Process exited without submitting a response (e.g. window closed or killed) -> Cancel (1)
-            req['invocation'].return_value(GLib.Variant('(ua{sv})', (1, {})))
+            # Distinguish crashes/abnormal exits (portal error 2) from normal close/cancel (1).
+            if proc.get_if_signaled() or (proc.get_if_exited() and proc.get_exit_status() != 0):
+                detail = (
+                    f"signal {proc.get_term_sig()}"
+                    if proc.get_if_signaled()
+                    else f"exit code {proc.get_exit_status()}"
+                )
+                print(f"kura FileChooser: kura exited abnormally ({detail})", file=sys.stderr)
+                code = 2
+            else:
+                code = 1
+            req['invocation'].return_value(GLib.Variant('(ua{sv})', (code, {})))
             cleanup_request(req_handle)
 
-    # Summon Kura (single instance)
+    # Summon Kura (single instance) with verified session display environment
     payload = f"{folder_path}\npicker:{handle}:{mode}:{multiple_str}:{suggested_name_str}"
     try:
-        proc = Gio.Subprocess.new([KURA_BIN, payload], Gio.SubprocessFlags.NONE)
+        launcher = _create_kura_launcher()
+        proc = launcher.spawnv([KURA_BIN, payload])
         proc.wait_async(None, on_proc_finished, handle)
     except GLib.Error as e:
         print(f"kura FileChooser: failed to launch kura: {e}", file=sys.stderr)

@@ -9,8 +9,10 @@
 # D-Bus on demand, takes its place by forwarding the request to the
 # Kura binary (single instance).
 
+import os
 import sys
 import shutil
+import subprocess
 import urllib.parse
 from pathlib import Path
 
@@ -22,6 +24,43 @@ BUS_NAME = "org.freedesktop.FileManager1"
 OBJECT_PATH = "/org/freedesktop/FileManager1"
 # The standalone Qt6 binary (single instance) is launched from its portable path.
 KURA_BIN = shutil.which("kura") or str(Path.home() / ".local" / "bin" / "kura")
+
+_FORWARDED_ENV_VARS = (
+    "WAYLAND_DISPLAY",
+    "DISPLAY",
+    "XAUTHORITY",
+    "XDG_RUNTIME_DIR",
+    "XDG_CURRENT_DESKTOP",
+    "XDG_SESSION_TYPE",
+    "XDG_SESSION_DESKTOP",
+    "QT_QPA_PLATFORM",
+    "QT_QPA_PLATFORMTHEME",
+    "DBUS_SESSION_BUS_ADDRESS",
+)
+
+
+def _create_kura_launcher():
+    launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.NONE)
+    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY"):
+        return launcher
+    try:
+        res = subprocess.run(
+            ["systemctl", "--user", "show-environment"],
+            capture_output=True,
+            text=True,
+            timeout=2.0,
+            check=False,
+        )
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                if key in _FORWARDED_ENV_VARS and val and not os.environ.get(key):
+                    launcher.setenv(key, val, True)
+    except Exception as e:
+        print("kura FileManager1: failed to read systemd user env:", e, file=sys.stderr)
+    return launcher
 
 INTROSPECTION_XML = """
 <node>
@@ -58,10 +97,8 @@ def summon(folder, select_name=""):
     # (single instance) navigates to that folder bringing the window to the front.
     payload = folder if not select_name else folder + "\n" + select_name
     try:
-        Gio.Subprocess.new(
-            [KURA_BIN, payload],
-            Gio.SubprocessFlags.NONE,
-        )
+        launcher = _create_kura_launcher()
+        launcher.spawnv([KURA_BIN, payload])
     except GLib.Error as e:
         print("kura FileManager1: failed to launch kura:", e, file=sys.stderr)
 
