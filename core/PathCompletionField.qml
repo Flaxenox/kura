@@ -24,6 +24,7 @@ Item {
   property Item root: null
   property var navController: null
   property Item list: null // to return focus on hiding
+  property Item backdropSource: null
 
   property var suggestions: []
   property int highlight: -1
@@ -135,8 +136,17 @@ Item {
     width: input.width
     height: Math.min(suggestList.contentHeight + 2 * Style.spacing.xs, 240)
     radius: Style.cornerRadius
-    color: Color.menu.background
+    color: dropdownGlass.fillsSurface ? "transparent" : Color.menu.background
     borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
+
+    GlassBackdrop {
+      id: dropdownGlass
+      anchors.fill: parent
+      anchors.margins: dropdown.border.width
+      radius: Math.max(0, dropdown.radius - dropdown.border.width)
+      sourceItem: dropdown.visible ? field.backdropSource : null
+      targetItem: dropdown
+    }
 
     ListView {
       id: suggestList

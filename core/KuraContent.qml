@@ -233,6 +233,7 @@ Item {
     anchors.fill: parent
     root: root
     list: mainLayout.list
+    backdropSource: mainLayout
     controllers: registry
     commandFacade: commandFacade
   }

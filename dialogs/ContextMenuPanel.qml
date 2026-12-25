@@ -16,6 +16,7 @@ Item {
   property real menuX: 0
   property real menuY: 0
   property var actions: []
+  property Item backdropSource: null
 
   signal closeRequested()
 
@@ -151,10 +152,19 @@ Item {
     width: root.menuW
     height: root.menuH
     radius: Style.cornerRadius
-    color: Color.menu.background
+    color: menuGlass.fillsSurface ? "transparent" : Color.menu.background
     borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
     padding: Style.spacing.popupPadding
     z: 20
+
+    GlassBackdrop {
+      id: menuGlass
+      anchors.fill: parent
+      anchors.margins: contextMenu.border.width
+      radius: Math.max(0, contextMenu.radius - contextMenu.border.width)
+      sourceItem: root.open ? root.backdropSource : null
+      targetItem: contextMenu
+    }
 
       Flickable {
         id: menuFlickable
@@ -287,16 +297,26 @@ Item {
 
     // ---- Hover flyout submenu (sibling of the menu, may overflow it) ----
     BorderSurface {
+      id: submenuSurface
       visible: root.submenuOpen && root.open
       x: root.submenuX
       y: root.submenuY
       width: root.submenuWidth
       height: root.submenuHeight
       radius: Style.cornerRadius
-      color: Color.menu.background
+      color: submenuGlass.fillsSurface ? "transparent" : Color.menu.background
       borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
       padding: Style.spacing.popupPadding
       z: 30
+
+      GlassBackdrop {
+        id: submenuGlass
+        anchors.fill: parent
+        anchors.margins: submenuSurface.border.width
+        radius: Math.max(0, submenuSurface.radius - submenuSurface.border.width)
+        sourceItem: submenuSurface.visible ? root.backdropSource : null
+        targetItem: submenuSurface
+      }
 
       MouseArea {
         anchors.fill: parent

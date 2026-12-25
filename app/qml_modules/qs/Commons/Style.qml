@@ -297,8 +297,29 @@ QtObject {
 
   property var fontOverrides: ({})
   property var barOverrides: ({})
+  property var glassOverrides: ({})
   property bool barScaleWithFont: true
   readonly property real fontScale: Math.max(1 / 12, fontBaseSize / 12)
+
+  function glassNum(key, fallback) {
+    var v = glassOverrides[key]
+    var n = Number(v)
+    return (v !== undefined && v !== null && isFinite(n)) ? n : fallback
+  }
+
+  function glassAlpha(key, fallback) {
+    return Util.clampAlpha(glassNum(key, fallback))
+  }
+
+  readonly property QtObject glass: QtObject {
+    readonly property bool enabled: root.boolToken(root.glassOverrides["enabled"], true)
+    readonly property real blur: Util.clamp(root.glassNum("blur", 0.72), 0, 1)
+    readonly property int blurMax: Math.max(0, Math.round(root.glassNum("blur-max", 32)))
+    readonly property real overlayAlpha: root.glassAlpha("overlay-alpha", 0.72)
+    readonly property real highlightAlpha: root.glassAlpha("highlight-alpha", 0.14)
+    readonly property real sheenAlpha: root.glassAlpha("sheen-alpha", 0.05)
+    readonly property real saturation: Util.clamp(root.glassNum("saturation", 0.12), -1, 1)
+  }
 
   function fontPx(mult) {
     return Math.max(1, Math.round(fontBaseSize * mult))
@@ -368,6 +389,7 @@ QtObject {
     var barOut = {}
     var styleOut = {}
     var spacingOut = {}
+    var glassOut = {}
     var nextBase = 12
     var nextSpacingScale = 1.0
     var nextSpacingScaleWithFont = true
@@ -404,6 +426,8 @@ QtObject {
         // Strings are passed through; styleRawNum/styleString coerce on read.
         // [style] is the legacy name for [controls].
         styleOut[key] = raw
+      } else if (section === "glass") {
+        glassOut[key] = raw
       }
     }
     // Keep only a 1px sanity floor. Per-token overrides aren't clamped
@@ -419,6 +443,7 @@ QtObject {
     barScaleWithFont = nextBarScaleWithFont
     spacingOverrides = spacingOut
     styleOverrides = styleOut
+    glassOverrides = glassOut
   }
 
   // Resolve the fontconfig alias to a concrete family name on startup.

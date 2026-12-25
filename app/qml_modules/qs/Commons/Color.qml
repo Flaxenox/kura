@@ -68,12 +68,12 @@ QtObject {
     property color border: root.composed("popups.border", "popups.border-alpha", root.accent, 1.0)
   }
   readonly property QtObject tooltip: QtObject {
-    property color background: root.composed("tooltip.background", "tooltip.background-alpha", root.background, 1.0)
+    property color background: root.composed("tooltip.background", "tooltip.background-alpha", root.background, 0.85)
     property color text: root.pick("tooltip.text", root.foreground)
     property color border: root.composed("tooltip.border", "tooltip.border-alpha", root.foreground, 1.0)
   }
   readonly property QtObject menu: QtObject {
-    property color background: root.composed("menu.background", "menu.background-alpha", root.background, 1.0)
+    property color background: root.composed("menu.background", "menu.background-alpha", root.background, 0.78)
     property color text: root.pick("menu.text", root.foreground)
     property color border: root.composed("menu.border", "menu.border-alpha", root.foreground, 1.0)
     property color scrim: root.composed("menu.scrim", "menu.scrim-alpha", root.background, 0.5)

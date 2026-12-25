@@ -84,6 +84,17 @@ Item {
     borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
     padding: Style.spacing.sm
 
+    Rectangle {
+      anchors.fill: parent
+      anchors.margins: previewPanel.border.width
+      radius: Math.max(0, previewPanel.radius - previewPanel.border.width)
+      visible: Style.glass.enabled && Style.glass.sheenAlpha > 0
+      gradient: Gradient {
+        GradientStop { position: 0.0; color: Util.alpha(Color.foreground, Style.glass.sheenAlpha) }
+        GradientStop { position: 0.4; color: "transparent" }
+      }
+    }
+
     MouseArea { anchors.fill: parent; onClicked: {} }
 
     Column {

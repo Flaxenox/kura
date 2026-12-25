@@ -18,6 +18,7 @@ Item {
   property string query: ""
   property int index: 0
   property var commands: []
+  property Item backdropSource: null
 
   signal queryEdited(string text)
   signal closeRequested()
@@ -41,12 +42,21 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     y: Style.spacing.huge
     radius: Style.cornerRadius
-    color: Color.menu.background
+    color: paletteGlass.fillsSurface ? "transparent" : Color.menu.background
     borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
     // Same popup padding as the context menu (popupPadding, 14): the
     // two menus share the system spacing instead of the tight sm (4).
     padding: Style.spacing.popupPadding
     z: 30
+
+    GlassBackdrop {
+      id: paletteGlass
+      anchors.fill: parent
+      anchors.margins: palette.border.width
+      radius: Math.max(0, palette.radius - palette.border.width)
+      sourceItem: root.open ? root.backdropSource : null
+      targetItem: palette
+    }
 
     MouseArea { anchors.fill: parent; onClicked: {} }
 

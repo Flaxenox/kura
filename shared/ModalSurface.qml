@@ -25,6 +25,20 @@ Item {
   anchors.fill: parent
 
   property bool open: false
+  // Optional backdrop Item to blur behind the frosted glass card. When null,
+  // walks ancestors for a `backdropSource` property (e.g. DialogLayer).
+  property Item backdropSource: null
+
+  function _resolveBackdropSource() {
+    if (root.backdropSource) return root.backdropSource
+    var p = root.parent
+    while (p) {
+      if (p.backdropSource !== undefined && p.backdropSource)
+        return p.backdropSource
+      p = p.parent
+    }
+    return null
+  }
   // Maximum width of the card (each dialog chooses its own according to its
   // content). The HEIGHT always comes from the content, bounded to the window.
   property real maxWidth: Style.space(360)
@@ -73,9 +87,18 @@ Item {
     Behavior on opacity { NumberAnimation { duration: root.transitionDuration; easing.type: Easing.OutCubic } }
     Behavior on scale { NumberAnimation { duration: root.transitionDuration; easing.type: Easing.OutCubic } }
     radius: Style.cornerRadius
-    color: Color.menu.background
+    color: modalGlass.fillsSurface ? "transparent" : Color.menu.background
     borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
     padding: Style.spacing.panelPadding
+
+    GlassBackdrop {
+      id: modalGlass
+      anchors.fill: parent
+      anchors.margins: card.border.width
+      radius: Math.max(0, card.radius - card.border.width)
+      sourceItem: card.visible ? root._resolveBackdropSource() : null
+      targetItem: card
+    }
 
     // Eats clicks inside the card so they do not close the dialog.
     MouseArea { anchors.fill: parent; onClicked: {} }

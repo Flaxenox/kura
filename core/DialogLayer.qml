@@ -25,6 +25,7 @@ Item {
 
   property Item root
   property Item list
+  property Item backdropSource: null
   property var controllers
   property var commandFacade
 
@@ -171,13 +172,23 @@ Item {
     Repeater {
       model: controllers && controllers.actionEngine ? controllers.actionEngine._transferQueue : []
       delegate: BorderSurface {
+        id: queuedCard
         width: actionBusyStack.width
         height: pendingLabel.implicitHeight + contentTopInset + contentBottomInset
         radius: Style.cornerRadius
-        color: Color.menu.background
+        color: queuedGlass.fillsSurface ? "transparent" : Color.menu.background
         borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
         padding: Style.spacing.sm
         opacity: 0.7
+
+        GlassBackdrop {
+          id: queuedGlass
+          anchors.fill: parent
+          anchors.margins: queuedCard.border.width
+          radius: Math.max(0, queuedCard.radius - queuedCard.border.width)
+          sourceItem: actionBusyStack.visible ? dialogLayer.backdropSource : null
+          targetItem: queuedCard
+        }
 
         Row {
           anchors.fill: parent
@@ -225,9 +236,18 @@ Item {
       width: parent.width
       height: actionBusyColumn.implicitHeight + contentTopInset + contentBottomInset
       radius: Style.cornerRadius
-      color: Color.menu.background
+      color: busyGlass.fillsSurface ? "transparent" : Color.menu.background
       borderSpec: Border.flat(Color.menu.border, Style.normalBorderWidth)
       padding: Style.spacing.sm
+
+      GlassBackdrop {
+        id: busyGlass
+        anchors.fill: parent
+        anchors.margins: actionBusyCard.border.width
+        radius: Math.max(0, actionBusyCard.radius - actionBusyCard.border.width)
+        sourceItem: actionBusyStack.visible ? dialogLayer.backdropSource : null
+        targetItem: actionBusyCard
+      }
 
       Column {
         id: actionBusyColumn
@@ -324,6 +344,7 @@ Item {
     menuX: ContextMenuState.contextMenuX
     menuY: ContextMenuState.contextMenuY
     actions: ContextMenuState.contextMenuActions
+    backdropSource: dialogLayer.backdropSource
     onCloseRequested: ContextMenuState.contextMenuOpen = false
   }
 
@@ -332,6 +353,7 @@ Item {
     anchors.fill: parent
     z: 10
     opened: ActionState.pendingDeleteNames.length > 0
+    backdropSource: dialogLayer.backdropSource
     message: ActionState.pendingDeleteMode === "permanent"
       ? (ActionState.pendingDeleteNames.length === 1
         ? "Delete \"" + ActionState.pendingDeleteNames[0] + "\" PERMANENTLY? This cannot be undone."
@@ -355,6 +377,7 @@ Item {
     anchors.fill: parent
     z: 10
     opened: ConflictState.renameConflictOpen
+    backdropSource: dialogLayer.backdropSource
     message: ConflictState.pendingRename
       ? "\"" + ConflictState.pendingRename.newPath.substring(ConflictState.pendingRename.newPath.lastIndexOf("/") + 1) + "\" already exists here. Overwrite?"
       : ""
@@ -371,6 +394,7 @@ Item {
     anchors.fill: parent
     z: 10
     opened: ConflictState.newFileConflictOpen
+    backdropSource: dialogLayer.backdropSource
     message: ConflictState.pendingNewFile
       ? "\"" + ConflictState.pendingNewFile.name + "\" already exists here. Overwrite?"
       : ""
@@ -387,6 +411,7 @@ Item {
     anchors.fill: parent
     z: 10
     opened: ConflictState.newFolderConflictOpen
+    backdropSource: dialogLayer.backdropSource
     message: ConflictState.pendingNewFolder
       ? "\"" + ConflictState.pendingNewFolder.name + "\" already exists here. Overwrite?"
       : ""
@@ -403,6 +428,7 @@ Item {
     anchors.fill: parent
     z: 10
     opened: ConflictState.extractConflictOpen
+    backdropSource: dialogLayer.backdropSource
     message: ConflictState.extractConflictNames.length === 1
       ? "\"" + ConflictState.extractConflictNames[0] + "\" already exists here and will be overwritten."
       : ConflictState.extractConflictNames.length + " items already exist here and will be overwritten."
@@ -419,6 +445,7 @@ Item {
     anchors.fill: parent
     z: 10
     opened: ConflictState.compressConflictOpen
+    backdropSource: dialogLayer.backdropSource
     message: ConflictState.pendingCompress ? "\"" + ConflictState.pendingCompress.archiveName + "\" already exists. Overwrite it?" : ""
     confirmText: "Overwrite"
     cancelText: "Cancel"
@@ -433,6 +460,7 @@ Item {
     anchors.fill: parent
     z: 10
     opened: ConflictState.bulkRenameConflictOpen
+    backdropSource: dialogLayer.backdropSource
     message: ConflictState.bulkRenameConflictCount === 1
       ? "1 rename would collide with an existing name and will be skipped. Rename the rest?"
       : ConflictState.bulkRenameConflictCount + " renames would collide with existing or duplicate names and will be skipped. Rename the rest?"
@@ -471,6 +499,7 @@ Item {
     query: PaletteState.paletteQuery
     index: PaletteState.paletteIndex
     commands: PaletteState.paletteOpen && commandFacade ? commandFacade.filteredPaletteCommands() : []
+    backdropSource: dialogLayer.backdropSource
     onQueryEdited: function (text) { PaletteState.paletteQuery = text; PaletteState.paletteIndex = 0 }
     onCloseRequested: if (commandFacade) commandFacade.closePalette()
     onIndexRequested: function (idx) { PaletteState.paletteIndex = idx }

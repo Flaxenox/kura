@@ -21,9 +21,38 @@ Item {
     id: card
     anchors.fill: parent
     color: Color.menu.background
-    borderSpec: Border.none()
+    borderSpec: Style.glass.enabled
+      ? Border.flat(Util.alpha(Color.foreground, Style.glass.highlightAlpha), Style.spacing.hairline)
+      : Border.none()
     radius: Style.cornerRadius
     padding: Style.spacing.panelPadding
+
+    // Subtle frosted glass sheen layered behind content, over compositor blur.
+    Rectangle {
+      anchors.fill: parent
+      anchors.margins: card.border.width
+      radius: Math.max(0, card.radius - card.border.width)
+      visible: Style.glass.enabled && Style.glass.sheenAlpha > 0
+      gradient: Gradient {
+        GradientStop { position: 0.0; color: Util.alpha(Color.foreground, Style.glass.sheenAlpha) }
+        GradientStop { position: 0.35; color: Util.alpha(Color.foreground, Style.glass.sheenAlpha * 0.25) }
+        GradientStop { position: 1.0; color: "transparent" }
+      }
+    }
+
+    // Subtle elevated glass rail behind the sidebar.
+    Rectangle {
+      readonly property real insetPad: Math.round(Style.spacing.panelPadding * 0.5)
+      x: cardRow.x - insetPad
+      y: cardRow.y - insetPad
+      width: sidebar.width + insetPad * 2
+      height: cardRow.height + insetPad * 2
+      radius: Math.max(0, card.radius - 4)
+      color: Util.alpha(Color.foreground, 0.028)
+      border.width: Style.spacing.hairline
+      border.color: Util.alpha(Color.foreground, Style.glass.highlightAlpha * 0.5)
+      visible: Style.glass.enabled
+    }
 
     Row {
       id: cardRow
@@ -190,6 +219,7 @@ Item {
               root: mainLayout.root
               navController: controllers ? controllers.navController : null
               list: list
+              backdropSource: listContainer
             }
           }
 

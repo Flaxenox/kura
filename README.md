@@ -68,12 +68,23 @@ The file is polled every 1.5 s, so a wallpaper/theme switch applies without
 restarting Kura. Corner radius and outer gap are read live from Hyprland
 (`decoration:rounding`, `general:gaps_out`).
 
-For a blurred translucent background (with crisp, opaque text and icons), create
+Frosted glass blur is enabled by default (translucent window background for
+compositor blur, plus live blurred backdrops on menus, dialogs, command
+palette, and dropdowns). To tune or disable it, create
 `~/.config/kura/shell.toml`:
 
 ```toml
 [menu]
-background-alpha = 0.9
+background-alpha = 0.78
+
+[glass]
+enabled = true
+blur = 0.72
+blur-max = 32
+overlay-alpha = 0.72
+highlight-alpha = 0.14
+sheen-alpha = 0.05
+saturation = 0.12
 ```
 
 To install the Kura matugen template, add this to `~/.config/matugen/config.toml`:

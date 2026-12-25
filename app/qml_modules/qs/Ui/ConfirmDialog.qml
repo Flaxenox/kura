@@ -16,6 +16,7 @@ Item {
   property color selectedText: Color.accent
   property string fontFamily: Style.font.family
   property int cornerRadius: Style.cornerRadius
+  property Item backdropSource: null
 
   signal canceled()
   signal confirmed()
@@ -66,10 +67,19 @@ Item {
       scale: root.opened ? 1 : 0.98
       Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
       Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-      color: root.background
+      color: confirmGlass.fillsSurface ? "transparent" : root.background
       borderSpec: Border.flat(root.selectedText, Style.normalBorderWidth)
       padding: Style.space(18)
       radius: root.cornerRadius
+
+      GlassBackdrop {
+        id: confirmGlass
+        anchors.fill: parent
+        anchors.margins: card.border.width
+        radius: Math.max(0, card.radius - card.border.width)
+        sourceItem: root.visible ? root.backdropSource : null
+        targetItem: card
+      }
 
       MouseArea { anchors.fill: parent; onClicked: {} }
 

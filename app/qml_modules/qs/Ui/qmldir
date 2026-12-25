@@ -4,6 +4,7 @@ BorderSurface 1.0 BorderSurface.qml
 Button 1.0 Button.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 CursorSurface 1.0 CursorSurface.qml
+GlassBackdrop 1.0 GlassBackdrop.qml
 OpticalGlyph 1.0 OpticalGlyph.qml
 PanelSectionHeader 1.0 PanelSectionHeader.qml
 PanelSeparator 1.0 PanelSeparator.qml
